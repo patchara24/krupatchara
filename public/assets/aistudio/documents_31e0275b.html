@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>รายการหลักฐาน / เอกสาร</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Sarabun', sans-serif; padding: 24px; background: #f4f6f9; color: #333; margin: 0; }
+    .container { max-width: 1100px; margin: auto; background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h2 { color: #1a73e8; margin: 0 0 16px 0; border-bottom: 2px solid #e8eaed; padding-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid #e0e0e0; }
+    th { background: #f8f9fa; color: #3c4043; font-weight: 600; text-align: left; }
+    tr:hover { background: #f1f3f4; }
+    .text-center { text-align: center; }
+    .badge { padding: 4px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; background: #e6f4ea; color: #137333; display: inline-block; }
+    .btn-link { display: inline-block; padding: 6px 12px; background: #1a73e8; color: #fff; text-decoration: none; border-radius: 6px; font-size: 13px; }
+    .btn-link:hover { background: #1557b0; }
+    .status-msg { text-align: center; color: #5f6368; padding: 30px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 id="pageTitle">📄 รายการหลักฐาน / เอกสาร</h2>
+    <div id="statusMsg" class="status-msg">กำลังโหลดรายการเอกสาร...</div>
+
+    <table id="docTable" style="display:none;">
+      <thead>
+        <tr>
+          <th class="text-center" style="width: 65px;">ลำดับ</th>
+          <th>รายการหลักฐาน / เอกสาร</th>
+          <th style="width: 150px;">ประเภท</th>
+          <th style="width: 130px;">วันที่บันทึก</th>
+          <th class="text-center" style="width: 120px;">สถานะ</th>
+          <th class="text-center" style="width: 140px;">เชื่อมโยงเอกสาร</th>
+        </tr>
+      </thead>
+      <tbody id="docBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyzKrANC8b61cxMoo0MemZVuoPiNV1LU9dwwycNqB4/dev'; // <-- ใส่ลิงก์ Web App ที่นี่
+
+    async function loadDocuments() {
+      try {
+        const res = await fetch(`${API_URL}?mode=docs`);
+        const data = await res.json();
+
+        if (data.error) {
+          document.getElementById('statusMsg').innerText = data.error;
+          return;
+        }
+
+        if (data.folderName) {
+          document.getElementById('pageTitle').innerText = `📄 ${data.folderName}`;
+        }
+
+        const files = data.files || [];
+        if (files.length === 0) {
+          document.getElementById('statusMsg').innerText = 'ไม่พบรายการเอกสารในโฟลเดอร์นี้';
+          return;
+        }
+
+        const tbody = document.getElementById('docBody');
+        tbody.innerHTML = files.map((file, i) => `
+          <tr>
+            <td class="text-center">${i + 1}</td>
+            <td>${file.name}</td>
+            <td>${file.type}</td>
+            <td>${file.createdDate}</td>
+            <td class="text-center"><span class="badge">${file.status}</span></td>
+            <td class="text-center"><a href="${file.url}" target="_blank" class="btn-link">เปิดเอกสาร</a></td>
+          </tr>
+        `).join('');
+
+        document.getElementById('statusMsg').style.display = 'none';
+        document.getElementById('docTable').style.display = 'table';
+      } catch (err) {
+        document.getElementById('statusMsg').innerText = 'เกิดข้อผิดพลาดในการโหลดข้อมูล';
+        console.error(err);
+      }
+    }
+
+    loadDocuments();
+  </script>
+</body>
+</html>

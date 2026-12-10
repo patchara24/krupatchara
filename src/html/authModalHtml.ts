@@ -49,8 +49,8 @@ export function renderAuthModalHtml(opts: AuthModalViewOptions): string {
       <p class="mt-3 text-xs leading-relaxed text-zinc-600">
         ${
           isSetup
-            ? 'กรุณาตั้งรหัสผ่านผู้ดูแลระบบสำหรับปกป้องการแก้ไข เพิ่ม ลบข้อมูลบนเว็บไซต์และการเขียนข้อมูลไปยัง Google Sheets (รหัสผ่านจะถูกเข้ารหัส scrypt บนเซิร์ฟเวอร์)'
-            : 'กรุณากรอกรหัสผ่านผู้ดูแลระบบเพื่อปลดล็อกสิทธิ์การแก้ไข เพิ่ม ลบข้อมูล และซิงโครไนซ์ฐานข้อมูล Google Sheets'
+            ? 'กรุณาตั้งรหัสผ่านผู้ดูแลระบบสำหรับปกป้องการแก้ไข เพิ่ม ลบข้อมูลบนเว็บไซต์และการจัดการไฟล์บน Google Drive (รหัสผ่านจะถูกเข้ารหัส scrypt บนเซิร์ฟเวอร์)'
+            : 'กรุณากรอกรหัสผ่านผู้ดูแลระบบเพื่อปลดล็อกสิทธิ์การแก้ไข เพิ่ม ลบข้อมูล และจัดการไฟล์บน Google Drive'
         }
       </p>
 
@@ -98,7 +98,7 @@ export function renderAuthModalHtml(opts: AuthModalViewOptions): string {
             checked
             class="mt-0.5 h-3.5 w-3.5 rounded border-zinc-300 text-[#742B90]"
           />
-          <span>ใช้รหัสผ่านนี้สำหรับยืนยันการเขียน/แก้ไขข้อมูลบน Google Sheets (Code.gs) ในเซสชันนี้ด้วย</span>
+          <span>ใช้รหัสผ่านนี้สำหรับยืนยันการอัปโหลด/แก้ไขไฟล์บน Google Drive (Code.gs) ในเซสชันนี้ด้วย</span>
         </label>
 
         <div class="flex items-center justify-end gap-2.5 pt-2">
@@ -144,8 +144,8 @@ export function renderScriptPasswordPromptModalHtml(errorMsg = ''): string {
             ${iconSvg('shield-check', 'h-5 w-5')}
           </div>
           <div>
-            <div class="text-[11px] font-bold tracking-wide text-[#742B90]">GOOGLE SHEETS WRITE AUTH</div>
-            <h3 id="script-pw-modal-title" class="text-base font-bold text-black">ยืนยันรหัสผ่าน Google Sheets (Code.gs)</h3>
+            <div class="text-[11px] font-bold tracking-wide text-[#742B90]">APPS SCRIPT WRITE AUTH</div>
+            <h3 id="script-pw-modal-title" class="text-base font-bold text-black">ยืนยันรหัสผ่าน Google Apps Script (Code.gs)</h3>
           </div>
         </div>
         <button
@@ -159,7 +159,7 @@ export function renderScriptPasswordPromptModalHtml(errorMsg = ''): string {
       </div>
 
       <p class="mt-3 text-xs leading-relaxed text-zinc-600">
-        กรุณากรอกรหัสผ่านที่ตั้งไว้ใน Apps Script (KM_WRITE_PASSWORD) เพื่ออนุญาตให้แก้ไข เพิ่ม หรือลบข้อมูลบน Google Sheets และ Google Drive
+        กรุณากรอกรหัสผ่านที่ตั้งไว้ใน Apps Script (KM_WRITE_PASSWORD) เพื่ออนุญาตให้จัดการไฟล์และสร้างเอกสารบน Google Drive &amp; Docs
       </p>
 
       ${
@@ -170,7 +170,7 @@ export function renderScriptPasswordPromptModalHtml(errorMsg = ''): string {
 
       <form id="script-pw-modal-form" class="mt-4 space-y-4">
         <div>
-          <label for="script-pw-prompt-input" class="block text-xs font-semibold text-black">รหัสผ่าน Google Sheets (Apps Script) *</label>
+          <label for="script-pw-prompt-input" class="block text-xs font-semibold text-black">รหัสผ่าน Google Apps Script (Code.gs) *</label>
           <input
             id="script-pw-prompt-input"
             type="password"

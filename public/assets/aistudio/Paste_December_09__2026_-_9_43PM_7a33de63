@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบจัดการความรู้ (KM) - นางสาวพัชรา ทาเอื้อ | โรงเรียนนครสวรรค์</title>
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nssc: {
+              primary: '#742B90',    /* สีม่วงหลักโรงเรียนนครสวรรค์ */
+              dark: '#531D69',       /* สีม่วงเข้ม */
+              light: '#F6EFF9',      /* สีม่วงอ่อนสำหรับพื้นหลังการ์ด */
+              soft: '#E6D2F0',       /* สีม่วงอ่อนปานกลางสำหรับขอบ */
+              accent: '#D97706',     /* สีทองตัด */
+            }
+          },
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            heading: ['Prompt', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #FAF8FC;
+      color: #1F2937;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6EFF9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B886CC;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #742B90;
+    }
+    .tab-content {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tt-cell {
+      transition: all 0.2s ease;
+    }
+    .tt-cell:hover {
+      transform: scale(1.02);
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- Top Utility Bar -->
+  <div class="bg-nssc-dark text-white text-xs sm:text-sm py-2 px-4 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span class="font-heading font-medium">ระบบสารสนเทศเพื่อการบริหารจัดการองค์ความรู้ (Knowledge Management : KM) โรงเรียนนครสวรรค์</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openEmbedModal()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 px-3 py-1 rounded-full text-xs font-heading flex items-center gap-1.5 transition cursor-pointer">
+          <i class="fa-solid fa-code"></i>
+          <span>คัดลอกโค้ดสำหรับ Google Sites</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Header / Teacher Profile Banner -->
+  <header class="bg-gradient-to-br from-nssc-primary via-[#662380] to-nssc-dark text-white shadow-lg relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10 pointer-events-none">
+      <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" stroke="white" stroke-width="1.5" fill="none"/>
+        <circle cx="50" cy="50" r="28" stroke="white" stroke-width="1" fill="none"/>
+      </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 relative z-10">
+      <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+        
+        <!-- Profile Photo Container -->
+        <div class="relative shrink-0">
+          <div class="w-28 h-36 sm:w-32 sm:h-40 rounded-2xl overflow-hidden border-4 border-white/90 shadow-xl bg-nssc-light">
+            <img src="teacher.jpg" alt="นางสาวพัชรา ทาเอื้อ" 
+                 onerror="this.onerror=null; this.src='https://placehold.co/300x380/742B90/FFFFFF?text=ครูพัชรา+ทาเอื้อ';"
+                 class="w-full h-full object-cover object-top">
+          </div>
+          <div class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 bg-amber-400 text-nssc-dark text-[11px] font-heading font-bold px-3 py-0.5 rounded-full shadow whitespace-nowrap">
+            NSSC KM PORTAL
+          </div>
+        </div>
+
+        <!-- Teacher Info -->
+        <div class="flex-1 text-center md:text-left">
+          <div class="inline-flex flex-wrap items-center justify-center md:justify-start gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs sm:text-sm mb-2 border border-white/20">
+            <i class="fa-solid fa-landmark text-amber-300"></i>
+            <span>กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม | โรงเรียนนครสวรรค์</span>
+          </div>
+          
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight mb-1">
+            นางสาวพัชรา ทาเอื้อ
+          </h1>
+          <p class="text-purple-100 text-sm sm:text-base mb-1">
+            ตำแหน่ง ครู | สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครสวรรค์
+          </p>
+          <p class="text-amber-300 text-xs sm:text-sm font-heading mb-4">
+            วิสัยทัศน์สถานศึกษา: “โรงเรียนนครสวรรค์ ก้าวล้ำนำหน้าสู่สากล” | ภาคเรียนที่ 2 ปีการศึกษา 2569
+          </p>
+
+          <!-- Key Metrics Badges -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-4xl">
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-2.5 text-center md:text-left">
+              <div class="text-purple-200 text-xs">คาบสอนหลัก</div>
+              <div class="font-heading font-bold text-lg sm:text-xl text-white">17 <span class="text-xs font-normal">คาบ/สัปดาห์</span></div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-2.5 text-center md:text-left">
+              <div class="text-purple-200 text-xs">ส22107 เศรษฐศาสตร์ 2</div>
+              <div class="font-heading font-bold text-lg sm:text-xl text-amber-300">12 <span class="text-xs font-normal text-white">คาบ (ม.2/1-2/12)</span></div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-2.5 text-center md:text-left">
+              <div class="text-purple-200 text-xs">ส23105 พระพุทธฯ 6</div>
+              <div class="font-heading font-bold text-lg sm:text-xl text-amber-300">5 <span class="text-xs font-normal text-white">คาบ (ม.3/6-3/10)</span></div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-2.5 text-center md:text-left">
+              <div class="text-purple-200 text-xs">กิจกรรม & เพิ่มเติม</div>
+              <div class="font-heading font-bold text-xs sm:text-sm text-white mt-1">ส20232 / โฮมรูม / ชุมนุม / ลูกเสือ</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Navigation Tabs (4 Standard KM Categories) -->
+  <nav class="bg-white border-b border-nssc-soft sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+      <div class="flex overflow-x-auto no-scrollbar py-2 gap-1.5 sm:gap-2" role="tablist">
+        
+        <button onclick="switchMainTab('tab-profile')" id="btn-tab-profile"
+          class="main-tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl font-heading text-sm font-medium whitespace-nowrap transition-all bg-nssc-primary text-white shadow-sm cursor-pointer">
+          <i class="fa-solid fa-id-card"></i>
+          <span>1. ข้อมูลพื้นฐาน & ภาระงาน</span>
+        </button>
+
+        <button onclick="switchMainTab('tab-curriculum')" id="btn-tab-curriculum"
+          class="main-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-heading text-sm font-medium whitespace-nowrap transition-all text-gray-600 hover:bg-nssc-light hover:text-nssc-primary cursor-pointer">
+          <i class="fa-solid fa-book-open-reader"></i>
+          <span>2. การจัดการเรียนรู้ & หลักสูตร</span>
+        </button>
+
+        <button onclick="switchMainTab('tab-research')" id="btn-tab-research"
+          class="main-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-heading text-sm font-medium whitespace-nowrap transition-all text-gray-600 hover:bg-nssc-light hover:text-nssc-primary cursor-pointer">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>3. พัฒนาวิชาชีพ & คุณภาพ (PA/PLC)</span>
+        </button>
+
+        <button onclick="switchMainTab('tab-students')" id="btn-tab-students"
+          class="main-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl font-heading text-sm font-medium whitespace-nowrap transition-all text-gray-600 hover:bg-nssc-light hover:text-nssc-primary cursor-pointer">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>4. คุณภาพผู้เรียน & กิจกรรม</span>
+        </button>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- =====================================================================
+         หมวดที่ 1: ข้อมูลพื้นฐาน & ภาระงาน (Profile & Duties)
+         ===================================================================== -->
+    <section id="tab-profile" class="tab-content space-y-6">
+      
+      <!-- Profile & Duty Overview Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Card 1: ข้อมูลประจำตัวครูและคำสั่งปฏิบัติการสอน -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-4 pb-3 border-b border-nssc-light">
+              <div class="w-10 h-10 rounded-xl bg-nssc-light text-nssc-primary flex items-center justify-center text-lg">
+                <i class="fa-solid fa-user-tie"></i>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-nssc-primary">ข้อมูลประจำตัวและคำสั่งสอน</h2>
+                <p class="text-xs text-gray-500">สำนักงานเขตพื้นที่การศึกษามัธยมศึกษานครสวรรค์</p>
+              </div>
+            </div>
+            <ul class="space-y-2.5 text-sm">
+              <li class="flex justify-between py-1 border-b border-gray-100">
+                <span class="text-gray-500">ชื่อ - นามสกุล:</span>
+                <span class="font-semibold text-gray-800">นางสาวพัชรา ทาเอื้อ</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-gray-100">
+                <span class="text-gray-500">ตำแหน่ง:</span>
+                <span class="font-semibold text-gray-800">ครู</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-gray-100">
+                <span class="text-gray-500">กลุ่มสาระฯ:</span>
+                <span class="font-semibold text-gray-800 text-right">สังคมศึกษา ศาสนา และวัฒนธรรม</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-gray-100">
+                <span class="text-gray-500">สถานศึกษา:</span>
+                <span class="font-semibold text-nssc-primary">โรงเรียนนครสวรรค์</span>
+              </li>
+              <li class="flex justify-between py-1 border-b border-gray-100">
+                <span class="text-gray-500">ปีการศึกษา:</span>
+                <span class="font-semibold text-gray-800">ภาคเรียนที่ 2 ปีการศึกษา 2569</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="mt-4 p-3 rounded-xl bg-nssc-light/80 border border-nssc-soft text-xs text-gray-700 leading-relaxed">
+            <div class="font-heading font-bold text-nssc-primary mb-0.5">
+              <i class="fa-solid fa-file-contract mr-1"></i> คำสั่งปฏิบัติการสอน
+            </div>
+            คำสั่งโรงเรียนนครสวรรค์ ที่ <strong>301/2569</strong> เรื่อง มอบหมายหน้าที่ในการปฏิบัติการสอนของครู ภาคเรียนที่ 2 ปีการศึกษา 2569 ลงวันที่ 7 ตุลาคม 2569
+          </div>
+        </div>
+
+        <!-- Card 2: สรุปภาระงานสอนรายวิชา (17 คาบหลัก) -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4 pb-3 border-b border-nssc-light">
+            <div class="w-10 h-10 rounded-xl bg-nssc-light text-nssc-primary flex items-center justify-center text-lg">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-nssc-primary">ภาระงานสอนรายวิชา (17 คาบหลัก)</h2>
+              <p class="text-xs text-gray-500">ตามตารางสอน ภาคเรียนที่ 2 ปีการศึกษา 2569</p>
+            </div>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div class="p-3.5 rounded-xl bg-nssc-light/70 border border-nssc-soft">
+              <div class="flex items-center justify-between font-heading font-semibold text-nssc-primary">
+                <span>ส22107 เศรษฐศาสตร์ 2</span>
+                <span class="bg-nssc-primary text-white text-xs px-2.5 py-0.5 rounded-full">12 คาบ/สัปดาห์</span>
+              </div>
+              <p class="text-xs text-gray-600 mt-1">ระดับชั้น ม.2 จำนวน 12 ห้องเรียน (ม.2/1 - ม.2/12) | 0.5 หน่วยกิต (20 ชม./ภาคเรียน)</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-purple-50/80 border border-purple-200">
+              <div class="flex items-center justify-between font-heading font-semibold text-purple-900">
+                <span>ส23105 ศาสนา ศีลธรรม จริยธรรม 6</span>
+                <span class="bg-purple-700 text-white text-xs px-2.5 py-0.5 rounded-full">5 คาบ/สัปดาห์</span>
+              </div>
+              <p class="text-xs text-gray-600 mt-1">ระดับชั้น ม.3 จำนวน 5 ห้องเรียน (ม.3/6 - ม.3/10) | 0.5 หน่วยกิต (20 ชม./ภาคเรียน)</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200">
+              <div class="flex items-center justify-between font-heading font-semibold text-amber-900">
+                <span>ส20232 รายวิชาเพิ่มเติม</span>
+                <span class="bg-amber-600 text-white text-xs px-2.5 py-0.5 rounded-full">1 คาบ/สัปดาห์</span>
+              </div>
+              <p class="text-xs text-gray-600 mt-1">วันอังคาร คาบที่ 0 (เวลา 07:40 - 08:35 น.)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: กิจกรรมพัฒนาผู้เรียนและงานกลุ่มสาระฯ -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4 pb-3 border-b border-nssc-light">
+            <div class="w-10 h-10 rounded-xl bg-nssc-light text-nssc-primary flex items-center justify-center text-lg">
+              <i class="fa-solid fa-people-group"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-nssc-primary">กิจกรรมพัฒนาผู้เรียน & งานอื่นๆ</h2>
+              <p class="text-xs text-gray-500">ภาระงานนอกเหนือจากการสอนรายวิชาพื้นฐาน</p>
+            </div>
+          </div>
+          <div class="space-y-2.5 text-sm">
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+              <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-house-user"></i></span>
+              <div>
+                <div class="font-semibold text-gray-800">กิจกรรมโฮมรูม (Homeroom)</div>
+                <div class="text-xs text-gray-500">วันพฤหัสบดี คาบ 0 (07:40 - 08:35 น.)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+              <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-puzzle-piece"></i></span>
+              <div>
+                <div class="font-semibold text-gray-800">กิจกรรมชุมนุม</div>
+                <div class="text-xs text-gray-500">วันอังคาร คาบ 7 (14:05 - 15:00 น.)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+              <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i class="fa-solid fa-campground"></i></span>
+              <div>
+                <div class="font-semibold text-gray-800">กิจกรรมลูกเสือ - เนตรนารี ม.2</div>
+                <div class="text-xs text-gray-500">วันพุธ คาบ 8 (15:00 - 15:55 น.)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-gray-50 border border-gray-100">
+              <span class="w-8 h-8 rounded-lg bg-purple-100 text-nssc-primary flex items-center justify-center shrink-0"><i class="fa-solid fa-comments"></i></span>
+              <div>
+                <div class="font-semibold text-gray-800">ประชุมกลุ่มสาระฯ สังคมศึกษา</div>
+                <div class="text-xs text-gray-500">วันศุกร์ คาบ 5 (12:15 - 13:10 น.)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Interactive Teaching Timetable Card -->
+      <div class="bg-white rounded-2xl border border-nssc-soft p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="bg-nssc-primary text-white text-xs font-heading px-2.5 py-0.5 rounded-md">ตารางสอนจริง</span>
+              <h2 class="text-xl font-bold text-nssc-primary">ตารางสอน ภาคเรียนที่ 2 ปีการศึกษา 2569</h2>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">
+              ครูผู้สอน: นางสาวพัชรา ทาเอื้อ | กลุ่มสาระฯ: สังคมศึกษา ศาสนา และวัฒนธรรม | จำนวนคาบสอน: 17 คาบ
+            </p>
+          </div>
+
+          <!-- Filter Buttons for Timetable -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-nssc-light p-1.5 rounded-xl border border-nssc-soft">
+            <button onclick="filterTimetable('all')" id="filter-all" class="tt-filter-btn px-3 py-1.5 rounded-lg text-xs font-heading font-medium bg-nssc-primary text-white shadow-sm transition cursor-pointer">
+              แสดงทั้งหมด
+            </button>
+            <button onclick="filterTimetable('s22107')" id="filter-s22107" class="tt-filter-btn px-3 py-1.5 rounded-lg text-xs font-heading font-medium text-gray-700 hover:bg-white transition cursor-pointer">
+              ส22107 (ม.2)
+            </button>
+            <button onclick="filterTimetable('s23105')" id="filter-s23105" class="tt-filter-btn px-3 py-1.5 rounded-lg text-xs font-heading font-medium text-gray-700 hover:bg-white transition cursor-pointer">
+              ส23105 (ม.3)
+            </button>
+            <button onclick="filterTimetable('activity')" id="filter-activity" class="tt-filter-btn px-3 py-1.5 rounded-lg text-xs font-heading font-medium text-gray-700 hover:bg-white transition cursor-pointer">
+              กิจกรรม/เพิ่มเติม
+            </button>
+          </div>
+        </div>
+
+        <!-- Responsive Timetable Table -->
+        <div class="overflow-x-auto rounded-xl border border-nssc-soft">
+          <table class="w-full min-w-[920px] text-center border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-nssc-primary text-white font-heading">
+                <th class="p-2.5 border border-purple-700/50 w-24">วัน / คาบ</th>
+                <th class="p-2 border border-purple-700/50">
+                  <div class="font-bold">คาบ 0</div>
+                  <div class="text-[11px] font-normal text-purple-200">07:40-08:35</div>
+                </th>
+                <th class="p-2 border border-purple-700/50">
+                  <div class="font-bold">คาบ 1</div>
+                  <div class="text-[11px] font-normal text-purple-200">08:35-09:30</div>
+                </th>
+                <th class="p-2 border border-purple-700/50">
+                  <div class="font-bold">คาบ 2</div>
+                  <div class="text-[11px] font-normal text-purple-200">09:30-10:25</div>
+                </th>
+                <th class="p-2 border border-purple-700/50">
+                  <div class="font-bold">คาบ 3</div>
+                  <div class="text-[11px] font-normal text-purple-200">10:25-11:20</div>
+                </th>
+                <th class="p-2 border border-purple-700/50">
+                  <div class="font-bold">คาบ 4</div>
+                  <div class="text-[11px] font-normal text-purple-200">11:20-12:15</div>
+                </th>
+                <th class="p-2 border border-purple-700/50">
+                  <div class="font-bold">คาบ 5</div>
+                  <div class="text-[11px] font-normal text-purple-200">12:15-13:10</div>
+                </th>
+                <th class="p-2 border border-purple-700/50">
+                  <div class="font-bold">คาบ 6</div>
+                  <div class="text-[11px] font-normal text-purple-200">13:10-14:05</div>
+                </th>
+                <th class="p-2 border border-purple-700/50">
+                  <div class="font-bold">คาบ 7</div>
+                  <div class="text-[11px] font-normal text-purple-200">14:05-15:00</div>
+                </th>
+                <th class="p-2 border border-purple-700/50">
+                  <div class="font-bold">คาบ 8</div>
+                  <div class="text-[11px] font-normal text-purple-200">15:00-15:55</div>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-nssc-soft bg-white">
+              
+              <!-- วันจันทร์ -->
+              <tr>
+                <td class="p-3 font-heading font-bold bg-nssc-light text-nssc-primary border-r border-nssc-soft">จันทร์</td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s23105" class="tt-cell rounded-lg p-2 bg-purple-100 border border-purple-300 text-purple-950 shadow-xs">
+                    <div class="font-bold text-nssc-primary">ส23105</div>
+                    <div class="font-medium">ม.3/9</div>
+                    <div class="text-[11px] text-purple-700">233</div>
+                  </div>
+                </td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s23105" class="tt-cell rounded-lg p-2 bg-purple-100 border border-purple-300 text-purple-950 shadow-xs">
+                    <div class="font-bold text-nssc-primary">ส23105</div>
+                    <div class="font-medium">ม.3/7</div>
+                    <div class="text-[11px] text-purple-700">231</div>
+                  </div>
+                </td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s23105" class="tt-cell rounded-lg p-2 bg-purple-100 border border-purple-300 text-purple-950 shadow-xs">
+                    <div class="font-bold text-nssc-primary">ส23105</div>
+                    <div class="font-medium">ม.3/10</div>
+                    <div class="text-[11px] text-purple-700">234</div>
+                  </div>
+                </td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s23105" class="tt-cell rounded-lg p-2 bg-purple-100 border border-purple-300 text-purple-950 shadow-xs">
+                    <div class="font-bold text-nssc-primary">ส23105</div>
+                    <div class="font-medium">ม.3/6</div>
+                    <div class="text-[11px] text-purple-700">932</div>
+                  </div>
+                </td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-2 bg-gray-50/40"></td>
+              </tr>
+
+              <!-- วันอังคาร -->
+              <tr>
+                <td class="p-3 font-heading font-bold bg-nssc-light text-nssc-primary border-r border-nssc-soft">อังคาร</td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="activity" class="tt-cell rounded-lg p-2 bg-amber-50 border border-amber-300 text-amber-950">
+                    <div class="font-bold text-amber-800">ส20232</div>
+                    <div class="text-[11px] text-amber-700">เพิ่มเติม</div>
+                  </div>
+                </td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/1</div>
+                    <div class="text-[11px] text-gray-600">831</div>
+                  </div>
+                </td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/4</div>
+                    <div class="text-[11px] text-gray-600">838</div>
+                  </div>
+                </td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/2</div>
+                    <div class="text-[11px] text-gray-600">832</div>
+                  </div>
+                </td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="activity" class="tt-cell rounded-lg p-2 bg-emerald-50 border border-emerald-200 text-emerald-900">
+                    <div class="font-bold">ชุมนุม</div>
+                    <div class="text-[11px] text-emerald-700">กิจกรรม</div>
+                  </div>
+                </td>
+                <td class="p-2 bg-gray-50/40"></td>
+              </tr>
+
+              <!-- วันพุธ -->
+              <tr>
+                <td class="p-3 font-heading font-bold bg-nssc-light text-nssc-primary border-r border-nssc-soft">พุธ</td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/9</div>
+                    <div class="text-[11px] text-gray-600">S1/2</div>
+                  </div>
+                </td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/8</div>
+                    <div class="text-[11px] text-gray-600">S1/1</div>
+                  </div>
+                </td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/11</div>
+                    <div class="text-[11px] text-gray-600">1022</div>
+                  </div>
+                </td>
+                <td class="p-1.5">
+                  <div data-type="activity" class="tt-cell rounded-lg p-2 bg-emerald-50 border border-emerald-200 text-emerald-900">
+                    <div class="font-bold">ลูกเสือ ม.2</div>
+                    <div class="text-[11px] text-emerald-700">กิจกรรม</div>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- วันพฤหัสบดี -->
+              <tr>
+                <td class="p-3 font-heading font-bold bg-nssc-light text-nssc-primary border-r border-nssc-soft">พฤหัสบดี</td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="activity" class="tt-cell rounded-lg p-2 bg-emerald-50 border border-emerald-200 text-emerald-900">
+                    <div class="font-bold">โฮมรูม</div>
+                    <div class="text-[11px] text-emerald-700">ที่ปรึกษา</div>
+                  </div>
+                </td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/7</div>
+                    <div class="text-[11px] text-gray-600">332</div>
+                  </div>
+                </td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s23105" class="tt-cell rounded-lg p-2 bg-purple-100 border border-purple-300 text-purple-950 shadow-xs">
+                    <div class="font-bold text-nssc-primary">ส23105</div>
+                    <div class="font-medium">ม.3/8</div>
+                    <div class="text-[11px] text-purple-700">232</div>
+                  </div>
+                </td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/5</div>
+                    <div class="text-[11px] text-gray-600">839</div>
+                  </div>
+                </td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-2 bg-gray-50/40"></td>
+              </tr>
+
+              <!-- วันศุกร์ -->
+              <tr>
+                <td class="p-3 font-heading font-bold bg-nssc-light text-nssc-primary border-r border-nssc-soft">ศุกร์</td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/3</div>
+                    <div class="text-[11px] text-gray-600">833</div>
+                  </div>
+                </td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/6</div>
+                    <div class="text-[11px] text-gray-600">834</div>
+                  </div>
+                </td>
+                <td class="p-2 border-r border-gray-100 bg-gray-50/40"></td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="activity" class="tt-cell rounded-lg p-2 bg-sky-50 border border-sky-200 text-sky-900">
+                    <div class="font-bold">ประชุม สังคมฯ</div>
+                    <div class="text-[11px] text-sky-700">กลุ่มสาระฯ</div>
+                  </div>
+                </td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/10</div>
+                    <div class="text-[11px] text-gray-600">1021</div>
+                  </div>
+                </td>
+                <td class="p-1.5 border-r border-gray-100">
+                  <div data-type="s22107" class="tt-cell rounded-lg p-2 bg-fuchsia-50 border border-fuchsia-200 text-gray-900">
+                    <div class="font-bold text-nssc-dark">ส22107</div>
+                    <div class="font-medium">ม.2/12</div>
+                    <div class="text-[11px] text-gray-600">1023</div>
+                  </div>
+                </td>
+                <td class="p-2 bg-gray-50/40"></td>
+              </tr>
+
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Timetable Legend & Footnote -->
+        <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-gray-600 bg-nssc-light/60 p-3 rounded-xl border border-nssc-soft">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-circle-info text-nssc-primary"></i>
+            <span><strong>หมายเหตุ:</strong> ตารางเรียน ทดลองใช้งาน ระหว่างวันที่ 26 - 30 ตุลาคม 2569 (ปรับปรุงแก้ไข ณ วันที่ 24 ต.ค. 69)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-fuchsia-100 border border-fuchsia-300"></span> ส22107 (ม.2)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-200 border border-purple-400"></span> ส23105 (ม.3)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-300"></span> กิจกรรม/เพิ่มเติม</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         หมวดที่ 2: การจัดการเรียนรู้ & หลักสูตร (Course Syllabus & Lesson Plans)
+         ===================================================================== -->
+    <section id="tab-curriculum" class="tab-content hidden space-y-6">
+      
+      <!-- Sub-Navigation for Curriculum -->
+      <div class="bg-white rounded-2xl border border-nssc-soft p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-nssc-primary">โครงการสอนและแผนการจัดการเรียนรู้</h2>
+          <p class="text-xs sm:text-sm text-gray-500">ภาคเรียนที่ 2 ปีการศึกษา 2569 | เลือกรายวิชาเพื่อดูโครงการสอน ตัวชี้วัด แผนรายหน่วย และผลตรวจแผนฯ</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchCourse('course-s22107')" id="btn-course-s22107"
+            class="course-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold bg-nssc-primary text-white shadow-sm transition cursor-pointer">
+            ส22107 เศรษฐศาสตร์ 2 (ม.2)
+          </button>
+          <button onclick="switchCourse('course-s23105')" id="btn-course-s23105"
+            class="course-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold bg-nssc-light text-nssc-primary hover:bg-nssc-soft transition cursor-pointer">
+            ส23105 พระพุทธฯ 6 (ม.3)
+          </button>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           COURSE 1: ส22107 เศรษฐศาสตร์ 2 (ม.2)
+           =================================================================== -->
+      <div id="course-s22107" class="space-y-6">
+        
+        <!-- Course Header & Description -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-nssc-light">
+            <div>
+              <span class="bg-nssc-light text-nssc-primary text-xs font-heading font-bold px-3 py-1 rounded-full border border-nssc-soft">โครงการสอน & แผนการจัดการเรียนรู้</span>
+              <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-2">รหัสวิชา ส22107 รายวิชา เศรษฐศาสตร์ 2</h3>
+            </div>
+            <div class="text-left sm:text-right text-sm bg-nssc-light/60 px-4 py-2.5 rounded-xl border border-nssc-soft">
+              <div class="font-semibold text-nssc-primary">ระดับชั้นมัธยมศึกษาปีที่ 2 | 0.5 หน่วยกิต</div>
+              <div class="text-xs text-gray-600">เวลาเรียน 1 ชั่วโมง/สัปดาห์ (20 ชั่วโมง/ภาคเรียน) | ครูผู้สอน: นางสาวพัชรา ทาเอื้อ</div>
+            </div>
+          </div>
+
+          <!-- บันทึกข้อความและผลการตรวจแผนการจัดการเรียนรู้ (จริงจากหน้า 2-5) -->
+          <div class="mb-6 bg-gradient-to-r from-nssc-light to-purple-50 border border-nssc-soft rounded-2xl p-4 sm:p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-nssc-primary bg-white px-2.5 py-0.5 rounded-full border border-nssc-soft">
+                  <i class="fa-solid fa-circle-check text-emerald-600"></i> บันทึกข้อความ ที่ ศธ 04308.15/พิเศษ (วันที่ 22 ตุลาคม 2569)
+                </div>
+                <h4 class="font-bold text-base sm:text-lg text-gray-900">ผลการประเมินแผนการจัดการเรียนรู้และโครงการสอน</h4>
+                <p class="text-xs sm:text-sm text-gray-700">
+                  ประเมินโดย <strong>นางญานี อนันตอาจ</strong> (หัวหน้ากลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม) เมื่อวันที่ 22 ตุลาคม 2569 (ส่งตรงเวลาที่กำหนด)
+                </p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0 bg-white px-4 py-3 rounded-xl border border-nssc-soft shadow-xs">
+                <div class="text-center pr-3 border-r border-gray-200">
+                  <div class="text-[11px] text-gray-500">คะแนนรวม</div>
+                  <div class="font-heading font-bold text-xl text-nssc-primary">29 <span class="text-xs font-normal text-gray-500">/ 30</span></div>
+                </div>
+                <div class="text-center pr-3 border-r border-gray-200">
+                  <div class="text-[11px] text-gray-500">คะแนนเฉลี่ย</div>
+                  <div class="font-heading font-bold text-xl text-emerald-600">2.90</div>
+                </div>
+                <div>
+                  <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-heading font-bold px-3 py-1 rounded-full">
+                    ระดับดีมาก
+                  </span>
+                  <div class="text-[10px] text-gray-500 mt-0.5 text-center">(เกณฑ์ 2.50 - 3.00)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-5">
+            <h4 class="font-heading font-semibold text-nssc-primary mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-align-left"></i> คำอธิบายรายวิชาพื้นฐาน
+            </h4>
+            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 text-sm leading-relaxed text-gray-700 space-y-2">
+              <p>ศึกษาวิเคราะห์ ระบบเศรษฐกิจแบบต่างๆ การพึ่งพาอาศัยกันและการแข่งขันกันทางเศรษฐกิจ ในภูมิภาคเอเชีย การกระจายของทรัพยากรในโลกที่ส่งผลต่อความสัมพันธ์ทางเศรษฐกิจระหว่างประเทศและกลุ่มประเทศสมาชิกอาเซียน การแข่งขันทางการค้าในประเทศต่างประเทศ และกลุ่มประเทศสมาชิกอาเซียนที่ส่งผลต่อคุณภาพสินค้า ปริมาณการผลิตและราคาสินค้า ปัจจัยที่มีผลต่อการลงทุนและการออม ปัจจัยการผลิตสินค้าและบริการ ปัจจัยที่มีอิทธิพลต่อการผลิตสินค้าและบริการ เสนอแนวทางการพัฒนาการผลิตในท้องถิ่นตามปรัชญาของเศรษฐกิจพอเพียง การคุ้มครองสิทธิของตนเองในฐานะผู้บริโภค</p>
+              <p>โดยใช้กระบวนการคิด กระบวนการสืบค้นข้อมูล กระบวนการทางสังคม กระบวนการเผชิญสถานการณ์และแก้ปัญหา กระบวนการปฏิบัติ กระบวนการกลุ่ม</p>
+              <p>เพื่อให้มีความรู้ความเข้าใจ ความสัมพันธ์ทางเศรษฐกิจ สามารถใช้ทรัพยากรที่มีอยู่จำกัด ได้อย่างมีประสิทธิภาพและคุ้มค่า เข้าใจหลักการของเศรษฐกิจพอเพียงเพื่อการดำรงชีวิต สามารถสื่อสารสิ่งที่เรียนรู้ มีคุณธรรม จริยธรรม และมีคุณลักษณะอันพึงประสงค์ในด้านมีวินัย ใฝ่เรียนรู้ มุ่งมั่นในการทำงาน มีจิตสาธารณะ อยู่อย่างพอเพียง</p>
+            </div>
+          </div>
+
+          <!-- 8 Indicators -->
+          <div>
+            <h4 class="font-heading font-semibold text-nssc-primary mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-bullseye"></i> มาตรฐานการเรียนรู้และตัวชี้วัด (รวมทั้งหมด 8 ตัวชี้วัด)
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 3.1 ม.2/1</span>
+                <span>วิเคราะห์ปัจจัยที่มีผลต่อการลงทุนและการออม</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 3.1 ม.2/2</span>
+                <span>อธิบายปัจจัยและการผลิตสินค้าและบริการ และปัจจัยที่มีอิทธิพลต่อการผลิตสินค้าและบริการ</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 3.1 ม.2/3</span>
+                <span>เสนอแนวทางการพัฒนาการผลิตในท้องถิ่นตามปรัชญาของเศรษฐกิจพอเพียง</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 3.1 ม.2/4</span>
+                <span>อภิปรายแนวทางการคุ้มครองสิทธิของตนเองในฐานะผู้บริโภค</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 3.2 ม.2/1</span>
+                <span>อภิปรายระบบเศรษฐกิจแบบต่างๆ</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 3.2 ม.2/2</span>
+                <span>ยกตัวอย่างที่สะท้อนให้เห็นถึงการพึ่งพาอาศัยกันและการแข่งขันกันทางเศรษฐกิจในภูมิภาคเอเชีย</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 3.2 ม.2/3</span>
+                <span>วิเคราะห์การกระจายของทรัพยากรในโลกที่ส่งผลต่อความสัมพันธ์ทางเศรษฐกิจระหว่างประเทศ</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 3.2 ม.2/4</span>
+                <span>วิเคราะห์การแข่งขันทางการค้าในประเทศและต่างประเทศที่ส่งผลต่อคุณภาพสินค้า ปริมาณการผลิต และราคาสินค้า</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- โครงสร้างรายวิชาและแผนการวัดและประเมินผล (10 รายการตามหน้า 15-18) -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <h4 class="font-heading font-bold text-lg text-nssc-primary mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-table-list"></i> โครงสร้างรายวิชา กำหนดการสอน และแผนการวัดประเมินผล (10 รายการ / 20 ชั่วโมง)
+          </h4>
+          <div class="overflow-x-auto rounded-xl border border-nssc-soft">
+            <table class="w-full min-w-[850px] text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-nssc-primary text-white font-heading text-xs sm:text-sm">
+                  <th class="p-3 text-center w-16">ที่</th>
+                  <th class="p-3 w-44">ชื่อหน่วยการเรียนรู้</th>
+                  <th class="p-3 text-center w-28">ตัวชี้วัด</th>
+                  <th class="p-3">สาระสำคัญ / แผนการจัดการเรียนรู้</th>
+                  <th class="p-3 w-44">ภาระงาน / ชิ้นงาน</th>
+                  <th class="p-3 text-center w-20">เวลา (ชม.)</th>
+                  <th class="p-3 text-center w-24">น้ำหนักคะแนน</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">1</td>
+                  <td class="p-3 font-semibold text-nssc-primary">การลงทุนและการออม</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 3.1 ม.2/1</span></td>
+                  <td class="p-3 text-gray-600">การบริหารจัดการการออมและการลงทุนภาคครัวเรือน ปัจจัยของการลงทุนและการออม ปัญหาการลงทุนและการออม</td>
+                  <td class="p-3 text-xs text-gray-700">- ใบงาน (1.1, 1.8)<br>- แบบบันทึกรายรับรายจ่าย</td>
+                  <td class="p-3 text-center">2</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">2</td>
+                  <td class="p-3 font-semibold text-nssc-primary">ปัจจัยการผลิต</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 3.1 ม.2/2</span></td>
+                  <td class="p-3 text-gray-600">ความหมาย ความสำคัญ และหลักการผลิตสินค้าและบริการ การสำรวจการผลิตสินค้าในท้องถิ่น การนำเทคโนโลยีมาช่วยผลิต</td>
+                  <td class="p-3 text-xs text-gray-700">- การเขียนแผนผังความคิด<br>- ใบงาน (2.1 - 2.4) / แบบทดสอบ</td>
+                  <td class="p-3 text-center">3</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">3</td>
+                  <td class="p-3 font-semibold text-nssc-primary">เศรษฐกิจพอเพียง</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 3.1 ม.2/3</span></td>
+                  <td class="p-3 text-gray-600">เป้าหมายและหลักการของเศรษฐกิจพอเพียง การสำรวจ วิเคราะห์ปัญหาการผลิต และการประยุกต์ใช้ปรัชญาเศรษฐกิจพอเพียง</td>
+                  <td class="p-3 text-xs text-gray-700">- แผ่นพับ / ป้ายนิเทศ<br>- ใบงาน (3.1 - 3.4)</td>
+                  <td class="p-3 text-center">2</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">4</td>
+                  <td class="p-3 font-semibold text-nssc-primary">การคุ้มครองสิทธิผู้บริโภค</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 3.1 ม.2/4</span></td>
+                  <td class="p-3 text-gray-600">กฎหมายคุ้มครองสิทธิผู้บริโภค การดำเนินกิจกรรมพิทักษ์สิทธิและผลประโยชน์ตามกฎหมาย</td>
+                  <td class="p-3 text-xs text-gray-700">- กิจกรรมกลุ่ม (เล่าเรื่องรอบวง)<br>- ใบงาน (4.1 - 4.4)</td>
+                  <td class="p-3 text-center">2</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="bg-amber-50/80 font-semibold text-amber-900">
+                  <td class="p-3 text-center">5</td>
+                  <td class="p-3" colspan="3"><i class="fa-solid fa-pen-to-square mr-1.5"></i> สอบกลางภาค (ปรนัย 4 ตัวเลือก 28 ข้อ, อัตนัย 2 ข้อ)</td>
+                  <td class="p-3 text-xs">แบบทดสอบ</td>
+                  <td class="p-3 text-center">1</td>
+                  <td class="p-3 text-center">20</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">6</td>
+                  <td class="p-3 font-semibold text-nssc-primary">ระบบเศรษฐกิจ</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 3.2 ม.2/1</span></td>
+                  <td class="p-3 text-gray-600">ระบบเศรษฐกิจแบบต่างๆ (แบบทุนนิยม แบบสังคมนิยม แบบผสม) มีความสำคัญต่อเศรษฐกิจของประเทศและภูมิภาค</td>
+                  <td class="p-3 text-xs text-gray-700">- การเขียนแผนผังความคิด<br>- ใบงาน (5.1 - 5.3) / แผ่นพับ</td>
+                  <td class="p-3 text-center">3</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">7</td>
+                  <td class="p-3 font-semibold text-nssc-primary">เศรษฐกิจในภูมิภาคเอเชีย</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 3.2 ม.2/2</span></td>
+                  <td class="p-3 text-gray-600">การพึ่งพาอาศัยกันและการแข่งขันทางเศรษฐกิจในภูมิภาคเอเชีย เกิดผลกระทบหลายประการ จำเป็นต้องมีหลักการจัดการ</td>
+                  <td class="p-3 text-xs text-gray-700">- ใบงาน (5.4)<br>- อภิปรายกลุ่ม</td>
+                  <td class="p-3 text-center">2</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">8</td>
+                  <td class="p-3 font-semibold text-nssc-primary">ทรัพยากรกับเศรษฐกิจ</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 3.2 ม.2/3</span></td>
+                  <td class="p-3 text-gray-600">การกระจายของทรัพยากรในโลก เช่น น้ำมัน ป่าไม้ ทองคำ ถ่านหิน แร่ ฯลฯ ส่งผลต่อความสัมพันธ์ทางเศรษฐกิจระหว่างประเทศ</td>
+                  <td class="p-3 text-xs text-gray-700">- ใบงาน / ป้ายนิเทศ / สมุดเล่มเล็ก</td>
+                  <td class="p-3 text-center">2</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">9</td>
+                  <td class="p-3 font-semibold text-nssc-primary">การแข่งขันทางการค้า</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 3.2 ม.2/4</span></td>
+                  <td class="p-3 text-gray-600">การแข่งขันทางการค้าในประเทศและต่างประเทศ ส่งผลต่อคุณภาพสินค้า ปริมาณการผลิต และราคาสินค้า</td>
+                  <td class="p-3 text-xs text-gray-700">- ใบงาน / วิเคราะห์ข่าวเศรษฐกิจ</td>
+                  <td class="p-3 text-center">2</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="bg-amber-50/80 font-semibold text-amber-900">
+                  <td class="p-3 text-center">10</td>
+                  <td class="p-3" colspan="3"><i class="fa-solid fa-pen-to-square mr-1.5"></i> สอบปลายภาค (ปรนัย 4 ตัวเลือก 40 ข้อ, อัตนัย 5 ข้อ)</td>
+                  <td class="p-3 text-xs">แบบทดสอบ</td>
+                  <td class="p-3 text-center">1</td>
+                  <td class="p-3 text-center">30</td>
+                </tr>
+                <tr class="bg-nssc-light font-bold text-nssc-primary">
+                  <td class="p-3 text-center" colspan="5">รวมตลอดภาคเรียน (สัดส่วนคะแนน ระหว่างภาค 70 : ปลายภาค 30 | K:P:A = 60:20:20 | จิตพิสัย 10 คะแนน)</td>
+                  <td class="p-3 text-center">20</td>
+                  <td class="p-3 text-center">100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- แผนการจัดการเรียนรู้รายหน่วยทั้ง 8 แผน (ข้อมูลจริงจากหน้า 19-88) -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h4 class="font-heading font-bold text-lg text-nssc-primary flex items-center gap-2">
+                <i class="fa-solid fa-layer-group"></i> รายละเอียดแผนการจัดการเรียนรู้รายหน่วย (ครบทั้ง 8 แผน)
+              </h4>
+              <p class="text-xs text-gray-500">สรุปรูปแบบการสอน Active Learning สื่อ/ใบงาน และเกณฑ์การประเมิน (Rubric) จากเล่มแผนการจัดการเรียนรู้ ส22107</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            
+            <!-- แผนที่ 1 -->
+            <div class="p-4 rounded-2xl bg-nssc-light/40 border border-nssc-soft hover:border-nssc-primary transition">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-nssc-primary text-white text-xs font-heading font-bold px-2.5 py-0.5 rounded-md">แผนฯ ที่ 1 (2 ชม.)</span>
+                <span class="text-xs font-semibold text-nssc-primary">ตัวชี้วัด ส 3.1 ม.2/1</span>
+              </div>
+              <h5 class="font-bold text-gray-900 text-base mb-1">เรื่อง ความสำคัญของการออมและการลงทุน</h5>
+              <p class="text-xs text-gray-600 mb-2"><strong>กระบวนการสอน:</strong> กระบวนการเรียนรู้ 5 ขั้นตอน (5 STEPs) และวิธีสอนแบบสืบเสาะหาความรู้ (5E) บูรณาการเศรษฐกิจพอเพียง</p>
+              <div class="text-xs text-gray-700 bg-white p-2.5 rounded-xl border border-nssc-soft space-y-1">
+                <div><strong>ใบงาน/ชิ้นงาน:</strong> ใบงานที่ 1.1 (ความสำคัญและปัจจัยการออม), ใบงานที่ 1.8 (การลงทุน), แบบบันทึกรายรับ-รายจ่าย 1 เดือน, แผ่นพับ</div>
+                <div><strong>เกณฑ์ประเมิน (5 คะแนน):</strong> วิเคราะห์ปัจจัยการออม (1), วิเคราะห์ปัจจัยการลงทุน (2), อธิบายความสำคัญ 4-5 ประเด็น (2)</div>
+              </div>
+            </div>
+
+            <!-- แผนที่ 2 -->
+            <div class="p-4 rounded-2xl bg-nssc-light/40 border border-nssc-soft hover:border-nssc-primary transition">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-nssc-primary text-white text-xs font-heading font-bold px-2.5 py-0.5 rounded-md">แผนฯ ที่ 2 (3 ชม.)</span>
+                <span class="text-xs font-semibold text-nssc-primary">ตัวชี้วัด ส 3.1 ม.2/2</span>
+              </div>
+              <h5 class="font-bold text-gray-900 text-base mb-1">เรื่อง การผลิตสินค้าและบริการ (บูรณาการเศรษฐกิจพอเพียง)</h5>
+              <p class="text-xs text-gray-600 mb-2"><strong>กระบวนการสอน:</strong> สืบเสาะหาความรู้ (5E), กระบวนการสร้างความตระหนัก และกระบวนการเผชิญสถานการณ์</p>
+              <div class="text-xs text-gray-700 bg-white p-2.5 rounded-xl border border-nssc-soft space-y-1">
+                <div><strong>ใบงาน/ชิ้นงาน:</strong> ใบงานที่ 2.1 (ขั้นตอนการผลิต), 2.2 (ปัจจัยในการผลิต), 2.3 (หลักการผลิตฯ), 2.4 (สำรวจการผลิตสินค้า), บทความ</div>
+                <div><strong>เกณฑ์ประเมิน (5 คะแนน):</strong> อธิบายปัจจัยการผลิต (1), อธิบายหลักการผลิตฯ (2), อธิบายปัจจัยที่มีอิทธิพลต่อการผลิต (2)</div>
+              </div>
+            </div>
+
+            <!-- แผนที่ 3 -->
+            <div class="p-4 rounded-2xl bg-nssc-light/40 border border-nssc-soft hover:border-nssc-primary transition">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-nssc-primary text-white text-xs font-heading font-bold px-2.5 py-0.5 rounded-md">แผนฯ ที่ 3 (2 ชม.)</span>
+                <span class="text-xs font-semibold text-nssc-primary">ตัวชี้วัด ส 3.1 ม.2/3</span>
+              </div>
+              <h5 class="font-bold text-gray-900 text-base mb-1">เรื่อง เศรษฐกิจพอเพียง (บูรณาการเศรษฐกิจพอเพียง)</h5>
+              <p class="text-xs text-gray-600 mb-2"><strong>กระบวนการสอน:</strong> กระบวนการสร้างเจตคติ และกระบวนการเรียนความรู้ความเข้าใจ (วิเคราะห์การผลิต SMEs ในท้องถิ่น)</p>
+              <div class="text-xs text-gray-700 bg-white p-2.5 rounded-xl border border-nssc-soft space-y-1">
+                <div><strong>ใบงาน/ชิ้นงาน:</strong> ใบงานที่ 3.1 (หลักการและเป้าหมายฯ), 3.2 (รูปแบบการผลิตในท้องถิ่น), 3.3 (ปัญหาและแนวทางแก้ไข), 3.4, ป้ายนิเทศ</div>
+                <div><strong>เกณฑ์ประเมิน (5 คะแนน):</strong> อธิบายหลักการและเป้าหมาย (1), วิเคราะห์ปัญหา 5 ประเด็น (2), เสนอแนวทางพัฒนา 5 แนวทาง (2)</div>
+              </div>
+            </div>
+
+            <!-- แผนที่ 4 -->
+            <div class="p-4 rounded-2xl bg-nssc-light/40 border border-nssc-soft hover:border-nssc-primary transition">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-nssc-primary text-white text-xs font-heading font-bold px-2.5 py-0.5 rounded-md">แผนฯ ที่ 4 (2 ชม.)</span>
+                <span class="text-xs font-semibold text-nssc-primary">ตัวชี้วัด ส 3.1 ม.2/4</span>
+              </div>
+              <h5 class="font-bold text-gray-900 text-base mb-1">เรื่อง การคุ้มครองสิทธิผู้บริโภค</h5>
+              <p class="text-xs text-gray-600 mb-2"><strong>กระบวนการสอน:</strong> การจัดการเรียนรู้แบบร่วมมือ (เทคนิคเล่าเรื่องรอบวง ศึกษา พ.ร.บ. คุ้มครองผู้บริโภค 6 ฉบับ)</p>
+              <div class="text-xs text-gray-700 bg-white p-2.5 rounded-xl border border-nssc-soft space-y-1">
+                <div><strong>ใบงาน/ชิ้นงาน:</strong> ใบงานที่ 4.1 (สิทธิผู้บริโภค), 4.2 (กฎหมายคุ้มครองฯ), 4.3 (หน่วยงานคุ้มครองฯ), 4.4 (แนวทางปกป้องสิทธิฯ)</div>
+                <div><strong>เกณฑ์ประเมิน (5 คะแนน):</strong> การคุ้มครองสิทธิตนเอง 4 ประเด็น (1), การดำเนินกิจกรรมพิทักษ์สิทธิ (2), แนวทางปกป้อง 4 หน่วยงาน (2)</div>
+              </div>
+            </div>
+
+            <!-- แผนที่ 5 -->
+            <div class="p-4 rounded-2xl bg-nssc-light/40 border border-nssc-soft hover:border-nssc-primary transition">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-nssc-primary text-white text-xs font-heading font-bold px-2.5 py-0.5 rounded-md">แผนฯ ที่ 5 (3 ชม.)</span>
+                <span class="text-xs font-semibold text-nssc-primary">ตัวชี้วัด ส 3.2 ม.2/1</span>
+              </div>
+              <h5 class="font-bold text-gray-900 text-base mb-1">เรื่อง ระบบเศรษฐกิจ (แบบทุนนิยม สังคมนิยม ผสม)</h5>
+              <p class="text-xs text-gray-600 mb-2"><strong>กระบวนการสอน:</strong> โมเดลซิปปา (CIPPA Model) ร่วมกับเทคนิคกลุ่มผู้เชี่ยวชาญ (Jigsaw) และกระบวนการเรียนความรู้ความเข้าใจ</p>
+              <div class="text-xs text-gray-700 bg-white p-2.5 rounded-xl border border-nssc-soft space-y-1">
+                <div><strong>ใบงาน/ชิ้นงาน:</strong> ใบงานที่ 5.1 (ระบบทุนนิยม), 5.2 (ระบบสังคมนิยม), 5.3 (ระบบผสม), แผ่นพับวิเคราะห์เศรษฐกิจประเทศที่สนใจ</div>
+                <div><strong>เกณฑ์ประเมิน (5 คะแนน):</strong> อภิปรายและยกตัวอย่างลักษณะสำคัญ ข้อดี ข้อเสียของระบบเศรษฐกิจแต่ละประเภทอย่างมีเหตุผล (5)</div>
+              </div>
+            </div>
+
+            <!-- แผนที่ 6 -->
+            <div class="p-4 rounded-2xl bg-nssc-light/40 border border-nssc-soft hover:border-nssc-primary transition">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-nssc-primary text-white text-xs font-heading font-bold px-2.5 py-0.5 rounded-md">แผนฯ ที่ 6 (2 ชม.)</span>
+                <span class="text-xs font-semibold text-nssc-primary">ตัวชี้วัด ส 3.2 ม.2/2</span>
+              </div>
+              <h5 class="font-bold text-gray-900 text-base mb-1">เรื่อง เศรษฐกิจในภูมิภาคเอเชีย</h5>
+              <p class="text-xs text-gray-600 mb-2"><strong>กระบวนการสอน:</strong> วัฏจักรการเรียนรู้ 8 ขั้นตอน (4 MAT พัฒนาสมองซีกซ้ายและซีกขวา) บูรณาการอาเซียนศึกษา</p>
+              <div class="text-xs text-gray-700 bg-white p-2.5 rounded-xl border border-nssc-soft space-y-1">
+                <div><strong>ใบงาน/ชิ้นงาน:</strong> ใบงานที่ 5.4 (การพึ่งพาและการแข่งขันทางเศรษฐกิจในทวีปเอเชีย), ป้ายนิเทศ/แผ่นพับ/สมุดเล่มเล็ก</div>
+                <div><strong>เกณฑ์ประเมิน (5 คะแนน):</strong> อธิบายและยกตัวอย่างการพึ่งพาอาศัยกันและการแข่งขันทางเศรษฐกิจในภูมิภาคเอเชียอย่างมีเหตุผล (5)</div>
+              </div>
+            </div>
+
+            <!-- แผนที่ 7 -->
+            <div class="p-4 rounded-2xl bg-nssc-light/40 border border-nssc-soft hover:border-nssc-primary transition">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-nssc-primary text-white text-xs font-heading font-bold px-2.5 py-0.5 rounded-md">แผนฯ ที่ 7 (2 ชม.)</span>
+                <span class="text-xs font-semibold text-nssc-primary">ตัวชี้วัด ส 3.2 ม.2/3</span>
+              </div>
+              <h5 class="font-bold text-gray-900 text-base mb-1">เรื่อง ทรัพยากรกับเศรษฐกิจ</h5>
+              <p class="text-xs text-gray-600 mb-2"><strong>กระบวนการสอน:</strong> วัฏจักรการเรียนรู้ (4 MAT) และโมเดลซิปปา (CIPPA Model) วิเคราะห์การกระจายทรัพยากรโลก (น้ำมัน ป่าไม้ ทองคำ ถ่านหิน)</p>
+              <div class="text-xs text-gray-700 bg-white p-2.5 rounded-xl border border-nssc-soft space-y-1">
+                <div><strong>ใบงาน/ชิ้นงาน:</strong> ใบงานที่ 5.4, ป้ายนิเทศ/สมุดเล่มเล็กวิเคราะห์การกระจายทรัพยากรโลกที่ส่งผลต่อความสัมพันธ์ระหว่างประเทศ</div>
+                <div><strong>เกณฑ์ประเมิน (5 คะแนน):</strong> วิเคราะห์การกระจายของทรัพยากรในโลกที่ส่งผลต่อความสัมพันธ์ทางเศรษฐกิจระหว่างประเทศครบถ้วน (5)</div>
+              </div>
+            </div>
+
+            <!-- แผนที่ 8 -->
+            <div class="p-4 rounded-2xl bg-nssc-light/40 border border-nssc-soft hover:border-nssc-primary transition">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-nssc-primary text-white text-xs font-heading font-bold px-2.5 py-0.5 rounded-md">แผนฯ ที่ 8 (2 ชม.)</span>
+                <span class="text-xs font-semibold text-nssc-primary">ตัวชี้วัด ส 3.2 ม.2/4</span>
+              </div>
+              <h5 class="font-bold text-gray-900 text-base mb-1">เรื่อง การแข่งขันทางการค้า</h5>
+              <p class="text-xs text-gray-600 mb-2"><strong>กระบวนการสอน:</strong> วัฏจักรการเรียนรู้ (4 MAT) และโมเดลซิปปา (CIPPA Model) วิเคราะห์ผลกระทบต่อคุณภาพ ปริมาณ และราคาสินค้า</p>
+              <div class="text-xs text-gray-700 bg-white p-2.5 rounded-xl border border-nssc-soft space-y-1">
+                <div><strong>ใบงาน/ชิ้นงาน:</strong> ใบงานที่ 5.4, ป้ายนิเทศ/แผ่นพับ/สมุดเล่มเล็กวิเคราะห์การแข่งขันทางการค้าในประเทศและต่างประเทศ</div>
+                <div><strong>เกณฑ์ประเมิน (5 คะแนน):</strong> วิเคราะห์การแข่งขันทางการค้าที่ส่งผลต่อคุณภาพสินค้า ปริมาณการผลิต และราคาสินค้า 3 ประเด็น (5)</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- การรับรองโครงการสอนและแผนการจัดการเรียนรู้ -->
+        <div class="bg-nssc-light/70 rounded-2xl border border-nssc-soft p-6">
+          <h4 class="font-heading font-bold text-base text-nssc-primary mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-file-signature"></i> การลงนามรับรองแผนการจัดการเรียนรู้และโครงการสอน (ภาคเรียนที่ 2 ปีการศึกษา 2569)
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
+            <div class="bg-white p-3.5 rounded-xl border border-nssc-soft">
+              <div class="text-gray-500 text-xs">ครูผู้สอน / ผู้จัดทำแผนฯ</div>
+              <div class="font-bold text-gray-800 mt-0.5">นางสาวพัชรา ทาเอื้อ</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-nssc-soft">
+              <div class="text-gray-500 text-xs">หัวหน้ากลุ่มสาระฯ สังคมศึกษาฯ</div>
+              <div class="font-bold text-gray-800 mt-0.5">นางญานี อนันตอาจ</div>
+              <div class="text-[11px] text-emerald-700 mt-0.5">เห็นควรใช้เป็นแผนการจัดการเรียนรู้ได้</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-nssc-soft">
+              <div class="text-gray-500 text-xs">รองผู้อำนวยการฯ กลุ่มบริหารวิชาการ</div>
+              <div class="font-bold text-gray-800 mt-0.5">นางธิชาพร ยอดกัณหา</div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-nssc-soft">
+              <div class="text-gray-500 text-xs">ผู้อำนวยการโรงเรียนนครสวรรค์</div>
+              <div class="font-bold text-nssc-primary mt-0.5">นายสังวร ยมรัตน์</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================
+           COURSE 2: ส23105 ศาสนา ศีลธรรม จริยธรรม 6 (ม.3)
+           =================================================================== -->
+      <div id="course-s23105" class="hidden space-y-6">
+        
+        <!-- Course Header & Description -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-nssc-light">
+            <div>
+              <span class="bg-nssc-light text-nssc-primary text-xs font-heading font-bold px-3 py-1 rounded-full border border-nssc-soft">โครงการสอน (Course Syllabus)</span>
+              <h3 class="text-xl sm:text-2xl font-bold text-gray-900 mt-2">รหัสวิชา ส23105 รายวิชา ศาสนา ศีลธรรม จริยธรรม 6</h3>
+            </div>
+            <div class="text-left sm:text-right text-sm bg-nssc-light/60 px-4 py-2.5 rounded-xl border border-nssc-soft">
+              <div class="font-semibold text-nssc-primary">ระดับชั้นมัธยมศึกษาปีที่ 3 | 0.5 หน่วยกิต</div>
+              <div class="text-xs text-gray-600">เวลาเรียน 1 ชั่วโมง/สัปดาห์ (20 ชั่วโมง/ภาคเรียน) | ภาคเรียนที่ 2 ปีการศึกษา 2569</div>
+            </div>
+          </div>
+
+          <div class="mb-4 p-3.5 rounded-xl bg-purple-50 border border-purple-200 text-sm">
+            <span class="font-bold text-nssc-primary"><i class="fa-solid fa-users mr-1.5"></i> คณะครูผู้สอนร่วม:</span>
+            <span class="text-gray-800">1. นายเจษฎา พินจอง &nbsp;|&nbsp; 2. นางกนกวรรณ ตันวิสุทธิ์ &nbsp;|&nbsp; 3. <strong>นางสาวพัชรา ทาเอื้อ</strong></span>
+          </div>
+
+          <div class="mb-5">
+            <h4 class="font-heading font-semibold text-nssc-primary mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-align-left"></i> คำอธิบายรายวิชา
+            </h4>
+            <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 text-sm leading-relaxed text-gray-700 space-y-2">
+              <p>ศึกษาวิเคราะห์ การพัฒนาจิตเพื่อการเรียนรู้และดำเนินชีวิตด้วยวิธีคิดแบบโยนิโสมนสิการ วิธีการคิดตามหลักการของปรัชญาเศรษฐกิจพอเพียง การสวดมนต์แปล แผ่เมตตา การบริหารจิตและเจริญปัญญาตามหลักศาสนาในอาเซียน ศาสนิกชนของศาสนาอื่นๆ หน้าที่และบทบาทของสาวก การปฏิบัติตนต่อสาวก ปฏิบัติตนอย่างเหมาะสมต่อบุคคลต่างๆ ตามหลักศาสนาตามที่กำหนด ปฏิบัติหน้าที่ของศาสนิกชนที่ดี ปฏิบัติตนในศาสนพิธี วันสำคัญทางพระพุทธศาสนา การธำรงรักษาพระพุทธศาสนา และการแสดงตนเป็นพุทธมามกะ</p>
+              <p>โดยใช้กระบวนการสร้างความรู้ ความเข้าใจ กระบวนการกลุ่ม กระบวนการวิเคราะห์แก้ปัญหา กระบวนการสำรวจการสืบค้น กระบวนการสร้างความตระหนัก กระบวนการนำเสนอข้อมูล กระบวนการใช้เทคโนโลยี เพื่อให้เกิดความรู้และเข้าใจประวัติ ความสำคัญของศาสนา หลักธรรมของพระพุทธศาสนาหรือศาสนาที่ตนนับถือ มีศรัทธาที่ถูกต้อง ยึดมั่นและปฏิบัติตามหลักธรรมเพื่ออยู่ร่วมกันอย่างสันติสุข เข้าใจตระหนักและปฏิบัติตนเป็นศาสนิกชนที่ดี และธำรงรักษาพุทธศาสนาหรือศาสนาที่ตนนับถือ</p>
+            </div>
+          </div>
+
+          <!-- 10 Indicators -->
+          <div>
+            <h4 class="font-heading font-semibold text-nssc-primary mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-bullseye"></i> มาตรฐานการเรียนรู้และตัวชี้วัด (รวมทั้งหมด 10 ตัวชี้วัด)
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm">
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.1 ม.3/8</span>
+                <span>เห็นคุณค่าของการพัฒนาจิตเพื่อการเรียนรู้และดำเนินชีวิตด้วยวิธีคิดแบบโยนิโสมนสิการ คือ วิธีคิดแบบอริยสัจ วิธีการคิดตามหลักการของปรัชญาเศรษฐกิจพอเพียง</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.1 ม.3/9</span>
+                <span>สวดมนต์แปลและแผ่เมตตา รู้และเข้าใจวิธีปฏิบัติและประโยชน์ของการบริหารจิตและการเจริญปัญญาตามแนวทางของศาสนาที่ตนนับถือ</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.1 ม.3/10</span>
+                <span>วิเคราะห์ความแตกต่างและยอมรับวิถีการดำเนินชีวิตของศาสนิกชนในศาสนาอื่นๆ</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.2 ม.3/1</span>
+                <span>วิเคราะห์หน้าที่และบทบาทของสาวกและปฏิบัติตนต่อสาวกตามที่กำหนดได้ถูกต้อง</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.2 ม.3/2</span>
+                <span>ปฏิบัติตนอย่างเหมาะสมต่อบุคคลต่างๆ ตามหลักศาสนาตามที่กำหนด</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.2 ม.3/3</span>
+                <span>ปฏิบัติหน้าที่ของศาสนิกชนที่ดี</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.2 ม.3/4</span>
+                <span>ปฏิบัติตนในศาสนพิธี พิธีกรรมได้ถูกต้อง</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.2 ม.3/5</span>
+                <span>อธิบายประวัติวันสำคัญทางศาสนาตามที่กำหนดและปฏิบัติตนได้ถูกต้อง</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.2 ม.3/6</span>
+                <span>แสดงตนเป็นพุทธมามกะหรือแสดงตนเป็นศาสนิกชนของศาสนาที่ตนนับถือ</span>
+              </div>
+              <div class="p-3 rounded-xl bg-nssc-light/50 border border-nssc-soft flex items-start gap-2.5">
+                <span class="bg-nssc-primary text-white text-xs font-bold px-2 py-0.5 rounded shrink-0 mt-0.5">ส 1.2 ม.3/7</span>
+                <span>นำเสนอแนวทางในการธำรงรักษาศาสนาที่ตนนับถือ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Units Schedule Table -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <h4 class="font-heading font-bold text-lg text-nssc-primary mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-calendar-days"></i> กำหนดการสอนและกิจกรรมตลอดภาคเรียน (7 รายการ / 20 ชั่วโมง)
+          </h4>
+          <div class="overflow-x-auto rounded-xl border border-nssc-soft">
+            <table class="w-full min-w-[750px] text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-nssc-primary text-white font-heading text-xs sm:text-sm">
+                  <th class="p-3 text-center w-20">หน่วยที่</th>
+                  <th class="p-3 w-48">ชื่อหน่วยการเรียนรู้</th>
+                  <th class="p-3 text-center w-32">ตัวชี้วัด</th>
+                  <th class="p-3">สาระสำคัญ / ความคิดรวบยอด</th>
+                  <th class="p-3 text-center w-20">เวลา (ชม.)</th>
+                  <th class="p-3 text-center w-24">น้ำหนักคะแนน</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200">
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">1</td>
+                  <td class="p-3 font-semibold text-nssc-primary">การสวดมนต์ แผ่เมตตา บริหารจิตและเจริญปัญญา</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 1.1 ม.3/8, ม.3/9</span></td>
+                  <td class="p-3 text-gray-600">การสวดมนต์แปลและแผ่เมตตา การบริหารจิตและเจริญปัญญา การพัฒนาจิตด้วยวิธีคิดแบบโยนิโสมนสิการตามปรัชญาเศรษฐกิจพอเพียง</td>
+                  <td class="p-3 text-center">3</td>
+                  <td class="p-3 text-center font-semibold">10</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">2</td>
+                  <td class="p-3 font-semibold text-nssc-primary">การปฏิบัติตนในศาสนพิธี</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 1.2 ม.3/4, ม.3/6</span></td>
+                  <td class="p-3 text-gray-600">พิธีทำบุญงานมงคลและงานอวมงคล ข้อปฏิบัติในวันเลี้ยงพระ และระเบียบพิธีการแสดงตนเป็นพุทธมามกะ</td>
+                  <td class="p-3 text-center">3</td>
+                  <td class="p-3 text-center font-semibold">10</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">3</td>
+                  <td class="p-3 font-semibold text-nssc-primary">วันสำคัญทางพระพุทธศาสนาในประเทศไทย</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 1.2 ม.3/5</span></td>
+                  <td class="p-3 text-gray-600">วันสำคัญทางพระพุทธศาสนา วันธรรมสวนะ เทศกาลสำคัญ และหลักปฏิบัติตนในวันสำคัญทางพระพุทธศาสนา</td>
+                  <td class="p-3 text-center">3</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="bg-amber-50/80 font-semibold text-amber-900">
+                  <td class="p-3 text-center">4</td>
+                  <td class="p-3" colspan="3"><i class="fa-solid fa-pen-to-square mr-1.5"></i> สอบกลางภาค (ตัวชี้วัด ส 1.1 ม.3/8-10, ส 1.2 ม.3/1-2)</td>
+                  <td class="p-3 text-center">1</td>
+                  <td class="p-3 text-center">20</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">5</td>
+                  <td class="p-3 font-semibold text-nssc-primary">หน้าที่และบทบาทของสาวกและการปฏิบัติหน้าที่ของชาวพุทธ</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 1.2 ม.3/1 - ม.3/3</span></td>
+                  <td class="p-3 text-gray-600">หน้าที่พระภิกษุ การปฏิบัติตนต่อพระภิกษุ ศิษย์ที่ดีตามหลักทิศเบื้องขวาในทิศ 6 และหน้าที่ชาวพุทธตามพุทธปณิธาน 4</td>
+                  <td class="p-3 text-center">3</td>
+                  <td class="p-3 text-center font-semibold">10</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">6</td>
+                  <td class="p-3 font-semibold text-nssc-primary">การธำรงรักษาพระพุทธศาสนา</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 1.2 ม.3/7</span></td>
+                  <td class="p-3 text-gray-600">องค์ประกอบของพระพุทธศาสนา การรวมตัวขององค์กรชาวพุทธ และการปลูกจิตสำนึกบำรุงรักษาวัดและพุทธสถาน</td>
+                  <td class="p-3 text-center">3</td>
+                  <td class="p-3 text-center font-semibold">5</td>
+                </tr>
+                <tr class="hover:bg-nssc-light/40">
+                  <td class="p-3 text-center font-semibold">7</td>
+                  <td class="p-3 font-semibold text-nssc-primary">วิถีการดำเนินชีวิตของศาสนิกชนศาสนาอื่นๆ</td>
+                  <td class="p-3 text-center"><span class="bg-purple-100 text-nssc-primary text-xs px-2 py-0.5 rounded font-medium">ส 1.1 ม.3/10</span></td>
+                  <td class="p-3 text-gray-600">วิถีการดำเนินชีวิตของศาสนิกชนศาสนาอิสลาม ศาสนาคริสต์ ศาสนาพราหมณ์-ฮินดู และศาสนาซิกข์</td>
+                  <td class="p-3 text-center">4</td>
+                  <td class="p-3 text-center font-semibold">10</td>
+                </tr>
+                <tr class="bg-amber-50/80 font-semibold text-amber-900">
+                  <td class="p-3 text-center">-</td>
+                  <td class="p-3" colspan="3"><i class="fa-solid fa-pen-to-square mr-1.5"></i> สอบปลายภาค (ตัวชี้วัด ส 1.2 ม.3/3 - ม.3/7)</td>
+                  <td class="p-3 text-center">-</td>
+                  <td class="p-3 text-center">30</td>
+                </tr>
+                <tr class="bg-nssc-light font-bold text-nssc-primary">
+                  <td class="p-3 text-center" colspan="4">รวมตลอดภาคเรียน (ระหว่างภาค 70 : ปลายภาค 30 | K:P:A = 60:20:20 | จิตพิสัย 10 คะแนน)</td>
+                  <td class="p-3 text-center">20</td>
+                  <td class="p-3 text-center">100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Assignments for S23105 -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <h4 class="font-heading font-bold text-lg text-nssc-primary mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-list-check"></i> กำหนดภาระงานนักเรียน (รายวิชา ส23105)
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-nssc-primary">1. กิจกรรมบทบาทสมมติพิธีทำบุญงานมงคลและงานอวมงคล</span>
+                <span class="bg-purple-100 text-nssc-primary text-xs font-semibold px-2.5 py-0.5 rounded-full">งานกลุ่ม</span>
+              </div>
+              <p class="text-xs text-gray-600">ตัวชี้วัด: ส 1.1 ม.3/10, ส 1.2 ม.3/4 | กำหนดส่ง: ไม่เกิน ธันวาคม 2569</p>
+            </div>
+            <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-nssc-primary">2. ใบงานท้ายหน่วยการเรียนรู้ (3 เรื่องหลัก)</span>
+                <span class="bg-purple-100 text-nssc-primary text-xs font-semibold px-2.5 py-0.5 rounded-full">งานเดี่ยว</span>
+              </div>
+              <p class="text-xs text-gray-600">เรื่อง การบริหารจิตและการเจริญปัญญา, วันสำคัญทางพระพุทธศาสนา และหน้าที่ชาวพุทธ | ส่งหลังจบแต่ละหน่วยการเรียน</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Google Drive Repositories for Real Documents -->
+      <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+        <h3 class="font-heading font-bold text-lg text-nssc-primary mb-4 flex items-center gap-2">
+          <i class="fa-brands fa-google-drive text-xl"></i> คลังเอกสารและสื่อการเรียนรู้ (Google Drive / Google Slides)
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <a href="#drive-syllabus-plans" onclick="showToast('ลิงก์คลังไฟล์: แผนการจัดการเรียนรู้และโครงการสอน ส22107 / ส23105 (ภาคเรียนที่ 2/2569)')" 
+             class="group p-4 rounded-xl bg-nssc-light/60 hover:bg-nssc-primary border border-nssc-soft transition-all flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-white text-nssc-primary flex items-center justify-center text-xl shadow-xs shrink-0">
+              <i class="fa-solid fa-file-pdf"></i>
+            </div>
+            <div>
+              <div class="font-heading font-bold text-gray-800 group-hover:text-white transition">ไฟล์แผนการจัดการเรียนรู้ (PDF)</div>
+              <div class="text-xs text-gray-500 group-hover:text-purple-200 transition">ส22107 เศรษฐศาสตร์ 2 และ ส23105 พระพุทธฯ 6</div>
+            </div>
+          </a>
+
+          <a href="#drive-worksheets" onclick="showToast('ลิงก์คลังไฟล์: ชุดใบงานและสื่อการเรียนรู้ (ใบงานที่ 1.1 - 5.4 และบัตรภาพ/ตัวอย่างข่าว)')"
+             class="group p-4 rounded-xl bg-nssc-light/60 hover:bg-nssc-primary border border-nssc-soft transition-all flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-white text-nssc-primary flex items-center justify-center text-xl shadow-xs shrink-0">
+              <i class="fa-solid fa-photo-film"></i>
+            </div>
+            <div>
+              <div class="font-heading font-bold text-gray-800 group-hover:text-white transition">สื่อการเรียนรู้ & ชุดใบงาน</div>
+              <div class="text-xs text-gray-500 group-hover:text-purple-200 transition">ใบงานที่ 1.1 - 5.4 แบบวัดฯ และสื่อประกอบการสอน</div>
+            </div>
+          </a>
+
+          <a href="#drive-post-teaching" onclick="showToast('ลิงก์คลังไฟล์: บันทึกหลังการสอนและรายงานการใช้หลักสูตร ภาคเรียนที่ 2/2569')"
+             class="group p-4 rounded-xl bg-nssc-light/60 hover:bg-nssc-primary border border-nssc-soft transition-all flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-xl bg-white text-nssc-primary flex items-center justify-center text-xl shadow-xs shrink-0">
+              <i class="fa-solid fa-file-lines"></i>
+            </div>
+            <div>
+              <div class="font-heading font-bold text-gray-800 group-hover:text-white transition">บันทึกหลังสอน & การนิเทศ</div>
+              <div class="text-xs text-gray-500 group-hover:text-purple-200 transition">แบบบันทึกการตรวจแผนฯ และรายงานการใช้หลักสูตร</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         หมวดที่ 3: การพัฒนาวิชาชีพและคุณภาพ (PA / PLC / CAR / T-SAR)
+         ===================================================================== -->
+    <section id="tab-research" class="tab-content hidden space-y-6">
+      
+      <!-- กรอบการจัดการเรียนรู้เชิงรุกและการบูรณาการตามเอกสารจริง -->
+      <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+        <div class="pb-4 mb-5 border-b border-nssc-light">
+          <span class="bg-purple-100 text-nssc-primary text-xs font-heading font-bold px-3 py-1 rounded-full">กรอบการพัฒนาคุณภาพการจัดการเรียนรู้ (ภาคเรียนที่ 2/2569)</span>
+          <h2 class="text-xl sm:text-2xl font-bold text-nssc-primary mt-2">นวัตกรรมการสอน การพัฒนาวิชาชีพ (PA / PLC / CAR) และ T-SAR</h2>
+          <p class="text-xs sm:text-sm text-gray-500">สังเคราะห์จากรูปแบบการจัดการเรียนรู้และการบูรณาการหลักสูตรในแผนการจัดการเรียนรู้รายวิชา ส22107 และ ส23105</p>
+        </div>
+
+        <!-- 4 Active Learning & Integration Highlights from Real Lesson Plans -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="p-4 rounded-2xl bg-nssc-light/60 border border-nssc-soft">
+            <div class="text-nssc-primary font-heading font-bold text-sm mb-1"><i class="fa-solid fa-diagram-project mr-1.5"></i> รูปแบบ Active Learning</div>
+            <p class="text-xs text-gray-700 leading-relaxed">ประยุกต์ใช้กระบวนการ <strong>5 STEPs</strong>, <strong>5E</strong> (สืบเสาะหาความรู้), <strong>CIPPA Model</strong> (ร่วมกับเทคนิค Jigsaw) และ <strong>4 MAT</strong> (วัฏจักรการเรียนรู้ 8 ขั้นตอน)</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-nssc-light/60 border border-nssc-soft">
+            <div class="text-nssc-primary font-heading font-bold text-sm mb-1"><i class="fa-solid fa-seedling mr-1.5"></i> การบูรณาการข้ามศาสตร์</div>
+            <p class="text-xs text-gray-700 leading-relaxed">บูรณาการหลักปรัชญาของ<strong>เศรษฐกิจพอเพียง</strong> (แผนฯ ที่ 1-3) และ<strong>อาเซียนศึกษา</strong> (แผนฯ ที่ 6-8) ตามเกณฑ์ประเมินแผนการจัดการเรียนรู้ของโรงเรียนนครสวรรค์</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-nssc-light/60 border border-nssc-soft">
+            <div class="text-nssc-primary font-heading font-bold text-sm mb-1"><i class="fa-solid fa-globe mr-1.5"></i> โรงเรียนมาตรฐานสากล</div>
+            <p class="text-xs text-gray-700 leading-relaxed">มุ่งพัฒนาคุณภาพผู้เรียน 5 ด้าน: 1. เป็นเลิศวิชาการ 2. สื่อสาร 2 ภาษา 3. ล้ำหน้าความคิด 4. ผลิตงานอย่างสร้างสรรค์ 5. ร่วมกันรับผิดชอบต่อสังคมโลก</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-nssc-light/60 border border-nssc-soft">
+            <div class="text-nssc-primary font-heading font-bold text-sm mb-1"><i class="fa-solid fa-heart mr-1.5"></i> คุณลักษณะอันพึงประสงค์ 9 ข้อ</div>
+            <p class="text-xs text-gray-700 leading-relaxed">พัฒนาผู้เรียนตามหลักสูตรแกนกลางฯ 8 ข้อ ร่วมกับข้อที่ 9 ของสถานศึกษา คือ <strong>“มีการเรียนรู้แบบนำตน”</strong></p>
+          </div>
+        </div>
+
+        <!-- 4 Professional Development Pillars (PA / PLC / CAR / T-SAR) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- 1. PA & ประเด็นท้าทาย -->
+          <div class="rounded-2xl border border-nssc-soft bg-white p-5 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-nssc-primary text-white flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-award"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-lg text-gray-900">ข้อตกลงในการพัฒนางาน (PA)</h3>
+                    <p class="text-xs text-gray-500">Performance Agreement & ประเด็นท้าทาย</p>
+                  </div>
+                </div>
+                <span class="text-xs bg-amber-100 text-amber-800 font-semibold px-2.5 py-1 rounded-lg border border-amber-200">ปีงบประมาณ/การศึกษา 2569</span>
+              </div>
+              <ul class="text-sm text-gray-700 space-y-1.5 mb-4">
+                <li><i class="fa-solid fa-check text-nssc-primary mr-1.5"></i> <strong>ส่วนที่ 1:</strong> ข้อตกลงในการพัฒนางานตามมาตรฐานตำแหน่งครู (ด้านการจัดการเรียนรู้ ด้านการส่งเสริมและสนับสนุนฯ ด้านการพัฒนาตนเองและวิชาชีพ)</li>
+                <li><i class="fa-solid fa-check text-nssc-primary mr-1.5"></i> <strong>ส่วนที่ 2:</strong> ประเด็นท้าทายในการพัฒนาผลลัพธ์การเรียนรู้ของผู้เรียน รายวิชา ส22107 และ ส23105</li>
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
+              <span class="text-xs text-gray-500"><i class="fa-regular fa-folder-open mr-1"></i> คลังหลักฐาน PA & ประเด็นท้าทาย</span>
+              <a href="#drive-pa" onclick="showToast('เชื่อมต่อโฟลเดอร์ Google Drive: เอกสารข้อตกลง PA และประเด็นท้าทาย')" class="text-xs font-heading font-semibold bg-nssc-primary hover:bg-nssc-dark text-white px-3.5 py-2 rounded-lg transition">
+                เปิดเอกสารใน Drive <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- 2. PLC -->
+          <div class="rounded-2xl border border-nssc-soft bg-white p-5 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-nssc-primary text-white flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-users-gear"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-lg text-gray-900">ชุมชนแห่งการเรียนรู้ทางวิชาชีพ (PLC)</h3>
+                    <p class="text-xs text-gray-500">กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม</p>
+                  </div>
+                </div>
+                <span class="text-xs bg-nssc-light text-nssc-primary font-semibold px-2.5 py-1 rounded-lg border border-nssc-soft">ทุกวันศุกร์ คาบ 5</span>
+              </div>
+              <p class="text-sm text-gray-700 mb-4 leading-relaxed">
+                เข้าร่วมประชุมแลกเปลี่ยนเรียนรู้ทางวิชาชีพ (PLC) และประชุมกลุ่มสาระฯ สังคมศึกษาฯ ทุกวันศุกร์ คาบที่ 5 (เวลา 12:15 - 13:10 น.) รวมถึงการวางแผนการสอนร่วมกับคณะครูผู้สอนรายวิชา ส23105 (นายเจษฎา พินจอง และ นางกนกวรรณ ตันวิสุทธิ์)
+              </p>
+            </div>
+            <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
+              <span class="text-xs text-gray-500"><i class="fa-regular fa-folder-open mr-1"></i> บันทึกการประชุม PLC กลุ่มสาระฯ</span>
+              <a href="#drive-plc" onclick="showToast('เชื่อมต่อโฟลเดอร์ Google Drive: บันทึกกิจกรรม PLC กลุ่มสาระฯ สังคมศึกษา')" class="text-xs font-heading font-semibold bg-nssc-primary hover:bg-nssc-dark text-white px-3.5 py-2 rounded-lg transition">
+                เปิดเอกสารใน Drive <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- 3. วิจัยในชั้นเรียน (CAR) -->
+          <div class="rounded-2xl border border-nssc-soft bg-white p-5 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-nssc-primary text-white flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-lg text-gray-900">วิจัยในชั้นเรียน (CAR)</h3>
+                    <p class="text-xs text-gray-500">Classroom Action Research</p>
+                  </div>
+                </div>
+                <span class="text-xs bg-nssc-light text-nssc-primary font-semibold px-2.5 py-1 rounded-lg border border-nssc-soft">ภาคเรียนที่ 2/2569</span>
+              </div>
+              <p class="text-sm text-gray-700 mb-4 leading-relaxed">
+                รวบรวมรายงานการวิจัยในชั้นเรียนเพื่อพัฒนาทักษะการคิดวิเคราะห์และผลสัมฤทธิ์ทางการเรียนในรายวิชาเศรษฐศาสตร์ 2 (ส22107) ชั้นมัธยมศึกษาปีที่ 2 และรายวิชาศาสนา ศีลธรรม จริยธรรม 6 (ส23105) ชั้นมัธยมศึกษาปีที่ 3
+              </p>
+            </div>
+            <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
+              <span class="text-xs text-gray-500"><i class="fa-regular fa-folder-open mr-1"></i> รายงานวิจัยในชั้นเรียน</span>
+              <a href="#drive-car" onclick="showToast('เชื่อมต่อโฟลเดอร์ Google Drive: รายงานวิจัยในชั้นเรียน (CAR)')" class="text-xs font-heading font-semibold bg-nssc-primary hover:bg-nssc-dark text-white px-3.5 py-2 rounded-lg transition">
+                เปิดเอกสารใน Drive <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- 4. รายงานการประเมินตนเอง (T-SAR) -->
+          <div class="rounded-2xl border border-nssc-soft bg-white p-5 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-nssc-primary text-white flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-lg text-gray-900">รายงานการประเมินตนเอง (T-SAR)</h3>
+                    <p class="text-xs text-gray-500">Teacher Self-Assessment Report & ID Plan</p>
+                  </div>
+                </div>
+                <span class="text-xs bg-nssc-light text-nssc-primary font-semibold px-2.5 py-1 rounded-lg border border-nssc-soft">ประกันคุณภาพภายใน</span>
+              </div>
+              <p class="text-sm text-gray-700 mb-4 leading-relaxed">
+                สรุปผลการปฏิบัติงานตามมาตรฐานการศึกษาของสถานศึกษา แผนพัฒนาตนเอง (ID Plan) เกียรติบัตรการพัฒนาวิชาชีพ และร่องรอยหลักฐานสนับสนุนงานประกันคุณภาพการศึกษาของโรงเรียนนครสวรรค์
+              </p>
+            </div>
+            <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
+              <span class="text-xs text-gray-500"><i class="fa-regular fa-folder-open mr-1"></i> เอกสาร T-SAR และเกียรติบัตร</span>
+              <a href="#drive-tsar" onclick="showToast('เชื่อมต่อโฟลเดอร์ Google Drive: รายงานการประเมินตนเอง T-SAR')" class="text-xs font-heading font-semibold bg-nssc-primary hover:bg-nssc-dark text-white px-3.5 py-2 rounded-lg transition">
+                เปิดเอกสารใน Drive <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         หมวดที่ 4: คุณภาพผู้เรียน & กิจกรรมพัฒนาคุณภาพ
+         ===================================================================== -->
+    <section id="tab-students" class="tab-content hidden space-y-6">
+      
+      <!-- 1. ภาระงาน/ชิ้นงานของนักเรียนจริงจากโครงการสอนทั้ง 2 รายวิชา -->
+      <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-nssc-light">
+          <div class="w-10 h-10 rounded-xl bg-nssc-primary text-white flex items-center justify-center text-lg">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-nssc-primary">ภาระงานและชิ้นงานพัฒนาคุณภาพผู้เรียน (ตามโครงการสอนจริง)</h2>
+            <p class="text-xs sm:text-sm text-gray-500">สัดส่วนการประเมินผล K : P : A = 60 : 20 : 20 และเกณฑ์การประเมินคุณลักษณะอันพึงประสงค์ (มีวินัย / ใฝ่เรียนรู้)</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Work 1 -->
+          <div class="rounded-2xl border border-nssc-soft overflow-hidden bg-white shadow-xs flex flex-col">
+            <div class="bg-gradient-to-r from-nssc-primary to-purple-700 p-4 text-white">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="bg-white/20 px-2.5 py-0.5 rounded-full">ส22107 เศรษฐศาสตร์ 2</span>
+                <span>ส่งไม่เกิน ธ.ค. 69</span>
+              </div>
+              <h3 class="font-bold text-base mt-2">1. บันทึกรายรับ - รายจ่าย (1 เดือน)</h3>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between text-sm">
+              <p class="text-gray-600 text-xs sm:text-sm mb-4">
+                ชิ้นงานรายบุคคล ฝึกทักษะการบริหารจัดการเงินออมและการลงทุนภาคครัวเรือน วิเคราะห์ปัจจัยที่มีผลต่อการออม (ตัวชี้วัด ส 3.1 ม.2/1)
+              </p>
+              <button onclick="showToast('เปิดคลังผลงานนักเรียน: แบบบันทึกรายรับ-รายจ่าย ส22107')" class="w-full py-2 rounded-xl bg-nssc-light hover:bg-nssc-primary text-nssc-primary hover:text-white font-heading font-semibold text-xs transition cursor-pointer">
+                ดูตัวอย่างชิ้นงานนักเรียน <i class="fa-solid fa-folder-open ml-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Work 2 -->
+          <div class="rounded-2xl border border-nssc-soft overflow-hidden bg-white shadow-xs flex flex-col">
+            <div class="bg-gradient-to-r from-nssc-primary to-purple-700 p-4 text-white">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="bg-white/20 px-2.5 py-0.5 rounded-full">ส22107 เศรษฐศาสตร์ 2</span>
+                <span>ส่งไม่เกิน ม.ค. 70</span>
+              </div>
+              <h3 class="font-bold text-base mt-2">2. งานสร้างสรรค์การผลิตสินค้าและบริการ</h3>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between text-sm">
+              <p class="text-gray-600 text-xs sm:text-sm mb-4">
+                งานกลุ่มสำรวจการผลิตสินค้าในท้องถิ่น และประยุกต์ใช้ปรัชญาของเศรษฐกิจพอเพียงในการพัฒนาการผลิตสินค้าและบริการ (ตัวชี้วัด ส 3.1 ม.2/2 - ม.2/3)
+              </p>
+              <button onclick="showToast('เปิดคลังผลงานนักเรียน: งานสร้างสรรค์การผลิตสินค้าและบริการ')" class="w-full py-2 rounded-xl bg-nssc-light hover:bg-nssc-primary text-nssc-primary hover:text-white font-heading font-semibold text-xs transition cursor-pointer">
+                ดูตัวอย่างชิ้นงานนักเรียน <i class="fa-solid fa-folder-open ml-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Work 3 -->
+          <div class="rounded-2xl border border-nssc-soft overflow-hidden bg-white shadow-xs flex flex-col">
+            <div class="bg-gradient-to-r from-purple-700 to-fuchsia-800 p-4 text-white">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="bg-white/20 px-2.5 py-0.5 rounded-full">ส22107 เศรษฐศาสตร์ 2</span>
+                <span>ส่งไม่เกิน ก.พ. 70</span>
+              </div>
+              <h3 class="font-bold text-base mt-2">3. การใช้แอปพลิเคชันนำเสนอผลงาน</h3>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between text-sm">
+              <p class="text-gray-600 text-xs sm:text-sm mb-4">
+                งานกลุ่มจัดทำป้ายนิเทศ แผ่นพับ หรือสมุดเล่มเล็กด้วยแอปพลิเคชัน เรื่อง การคุ้มครองสิทธิผู้บริโภค และระบบเศรษฐกิจในภูมิภาคเอเชีย (ส 3.1 ม.2/4, ส 3.2 ม.2/1)
+              </p>
+              <button onclick="showToast('เปิดคลังผลงานนักเรียน: การใช้แอปพลิเคชันเพื่อการเรียนรู้และนำเสนอผลงาน')" class="w-full py-2 rounded-xl bg-nssc-light hover:bg-nssc-primary text-nssc-primary hover:text-white font-heading font-semibold text-xs transition cursor-pointer">
+                ดูตัวอย่างชิ้นงานนักเรียน <i class="fa-solid fa-laptop-code ml-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Work 4 -->
+          <div class="rounded-2xl border border-nssc-soft overflow-hidden bg-white shadow-xs flex flex-col">
+            <div class="bg-gradient-to-r from-amber-600 to-amber-700 p-4 text-white">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="bg-white/20 px-2.5 py-0.5 rounded-full">ส23105 พระพุทธฯ 6 (ม.3)</span>
+                <span>ส่งไม่เกิน ธ.ค. 69</span>
+              </div>
+              <h3 class="font-bold text-base mt-2">4. บทบาทสมมติพิธีทำบุญงานมงคล-อวมงคล</h3>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between text-sm">
+              <p class="text-gray-600 text-xs sm:text-sm mb-4">
+                งานกลุ่มฝึกปฏิบัติจริงตามระเบียบพิธีการทางพระพุทธศาสนา พิธีทำบุญงานมงคล งานอวมงคล และการแสดงตนเป็นพุทธมามกะ (ส 1.2 ม.3/4, ส 1.1 ม.3/10)
+              </p>
+              <button onclick="showToast('เปิดคลังภาพกิจกรรม: บทบาทสมมติพิธีทำบุญงานมงคลและงานอวมงคล')" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-600 text-amber-900 hover:text-white font-heading font-semibold text-xs transition cursor-pointer">
+                ดูภาพกิจกรรมการแสดงบทบาทสมมติ <i class="fa-solid fa-video ml-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Work 5 -->
+          <div class="rounded-2xl border border-nssc-soft overflow-hidden bg-white shadow-xs flex flex-col">
+            <div class="bg-gradient-to-r from-amber-600 to-amber-700 p-4 text-white">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="bg-white/20 px-2.5 py-0.5 rounded-full">ส23105 พระพุทธฯ 6 (ม.3)</span>
+                <span>หลังจบแต่ละหน่วย</span>
+              </div>
+              <h3 class="font-bold text-base mt-2">5. ใบงานท้ายหน่วยการเรียนรู้</h3>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between text-sm">
+              <p class="text-gray-600 text-xs sm:text-sm mb-4">
+                ชิ้นงานรายบุคคล เรื่อง การบริหารจิตและการเจริญปัญญา, วันสำคัญทางพระพุทธศาสนา และหน้าที่ชาวพุทธ (ตัวชี้วัด ส 1.1 ม.3/8, ส 1.2 ม.3/3, ม.3/5)
+              </p>
+              <button onclick="showToast('เปิดคลังผลงานนักเรียน: ใบงานท้ายหน่วยการเรียนรู้ ส23105')" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-600 text-amber-900 hover:text-white font-heading font-semibold text-xs transition cursor-pointer">
+                ดูตัวอย่างใบงานนักเรียน <i class="fa-solid fa-file-lines ml-1"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- เกณฑ์ประเมินคุณลักษณะอันพึงประสงค์ -->
+          <div class="rounded-2xl border border-nssc-soft bg-nssc-light/50 p-4 flex flex-col justify-between text-sm">
+            <div>
+              <div class="font-heading font-bold text-nssc-primary text-base mb-2">
+                <i class="fa-solid fa-scale-balanced mr-1.5"></i> เกณฑ์ประเมินคุณลักษณะฯ (10 คะแนน)
+              </div>
+              <p class="text-xs text-gray-700 mb-2">ประเมินพฤติกรรมการทำงานรายบุคคลและกลุ่ม 2 ด้านหลัก (ด้านละ 5 คะแนน):</p>
+              <ul class="text-xs text-gray-700 space-y-1">
+                <li><strong>1. มีวินัย (5 คะแนน):</strong> ปฏิบัติตามข้อตกลง กฎเกณฑ์ ตรงต่อเวลาในการปฏิบัติกิจกรรมและรับผิดชอบงาน</li>
+                <li><strong>2. ใฝ่เรียนรู้ (5 คะแนน):</strong> ตั้งใจเรียน เพียรพยายาม ศึกษาหาความรู้จากแหล่งเรียนรู้ที่หลากหลายและบันทึกองค์ความรู้</li>
+              </ul>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-nssc-soft text-[11px] text-nssc-primary font-semibold">
+              เกณฑ์ตัดสิน: 8-10 ดีมาก | 6-7 ดี | 4-5 พอใช้ | 2-3 ปรับปรุง
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. กิจกรรมพัฒนาผู้เรียนและดูแลช่วยเหลือนักเรียนจริงตามตารางสอน + กรอบคุณลักษณะโรงเรียนนครสวรรค์ -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- กิจกรรมพัฒนาผู้เรียนและดูแลช่วยเหลือนักเรียนตามตารางสอนจริง -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4 pb-3 border-b border-nssc-light">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+              <i class="fa-solid fa-hand-holding-heart"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-gray-900">กิจกรรมพัฒนาผู้เรียน & ดูแลช่วยเหลือนักเรียน</h3>
+              <p class="text-xs text-gray-500">ตามตารางปฏิบัติการสอน ภาคเรียนที่ 2 ปีการศึกษา 2569</p>
+            </div>
+          </div>
+          <ul class="space-y-3 text-sm text-gray-700">
+            <li class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+              <i class="fa-solid fa-house-user text-emerald-600 mt-1"></i>
+              <div>
+                <div class="font-semibold text-gray-900">กิจกรรมโฮมรูม (Homeroom) — วันพฤหัสบดี คาบ 0 (07:40-08:35 น.)</div>
+                <div class="text-xs text-gray-600">ดูแลช่วยเหลือนักเรียนรายบุคคล อบรมคุณธรรมจริยธรรม และติดตามความก้าวหน้าทางการเรียนของนักเรียนในที่ปรึกษา</div>
+              </div>
+            </li>
+            <li class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+              <i class="fa-solid fa-book-bookmark text-amber-600 mt-1"></i>
+              <div>
+                <div class="font-semibold text-gray-900">กิจกรรมรายวิชาเพิ่มเติม ส20232 — วันอังคาร คาบ 0 (07:40-08:35 น.)</div>
+                <div class="text-xs text-gray-600">ส่งเสริมทักษะการเรียนรู้และการคิดวิเคราะห์เชิงบูรณาการ</div>
+              </div>
+            </li>
+            <li class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+              <i class="fa-solid fa-puzzle-piece text-blue-600 mt-1"></i>
+              <div>
+                <div class="font-semibold text-gray-900">กิจกรรมชุมนุม — วันอังคาร คาบ 7 (14:05-15:00 น.)</div>
+                <div class="text-xs text-gray-600">ส่งเสริมให้ผู้เรียนได้พัฒนาศักยภาพตามความถนัดและความสนใจร่วมกับเพื่อนต่างห้องเรียน</div>
+              </div>
+            </li>
+            <li class="p-3 rounded-xl bg-gray-50 border border-gray-100 flex items-start gap-3">
+              <i class="fa-solid fa-campground text-nssc-primary mt-1"></i>
+              <div>
+                <div class="font-semibold text-gray-900">กิจกรรมลูกเสือ - เนตรนารี ม.2 — วันพุธ คาบ 8 (15:00-15:55 น.)</div>
+                <div class="text-xs text-gray-600">ฝึกทักษะชีวิต ความมีระเบียบวินัย ความสามัคคี และจิตสาธารณะในการบำเพ็ญประโยชน์</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- คุณลักษณะผู้เรียนในศตวรรษที่ 21 (10 ประการ) และมาตรฐานสากล (5 ประการ) -->
+        <div class="bg-white rounded-2xl border border-nssc-soft p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4 pb-3 border-b border-nssc-light">
+            <div class="w-10 h-10 rounded-xl bg-nssc-light text-nssc-primary flex items-center justify-center text-lg">
+              <i class="fa-solid fa-compass"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-gray-900">กรอบเป้าหมายคุณภาพผู้เรียนโรงเรียนนครสวรรค์</h3>
+              <p class="text-xs text-gray-500">ตามเอกสารหลักสูตรและแผนการจัดการเรียนรู้ (หน้า 8-9)</p>
+            </div>
+          </div>
+
+          <div class="space-y-4 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-xl bg-nssc-light/60 border border-nssc-soft">
+              <div class="font-heading font-bold text-nssc-primary mb-2">คุณภาพผู้เรียนโรงเรียนมาตรฐานสากล (5 ประการ)</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="bg-white text-gray-800 px-2.5 py-1 rounded-lg border border-nssc-soft text-xs">1. เป็นเลิศวิชาการ</span>
+                <span class="bg-white text-gray-800 px-2.5 py-1 rounded-lg border border-nssc-soft text-xs">2. สื่อสาร 2 ภาษา</span>
+                <span class="bg-white text-gray-800 px-2.5 py-1 rounded-lg border border-nssc-soft text-xs">3. ล้ำหน้าความคิด</span>
+                <span class="bg-white text-gray-800 px-2.5 py-1 rounded-lg border border-nssc-soft text-xs">4. ผลิตงานอย่างสร้างสรรค์</span>
+                <span class="bg-white text-gray-800 px-2.5 py-1 rounded-lg border border-nssc-soft text-xs">5. ร่วมกันรับผิดชอบต่อสังคมโลก</span>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200">
+              <div class="font-heading font-bold text-nssc-primary mb-2">คุณลักษณะผู้เรียนในศตวรรษที่ 21 (10 ประการ)</div>
+              <div class="grid grid-cols-2 gap-1.5 text-xs text-gray-700">
+                <div>1. ใฝ่เรียน</div>
+                <div>6. มีระเบียบวินัย</div>
+                <div>2. มีภูมิรู้</div>
+                <div>7. ใจกว้าง</div>
+                <div>3. รู้จักใช้วิจารณญาณ</div>
+                <div>8. รอบคอบ</div>
+                <div>4. เป็นนักคิด</div>
+                <div>9. กล้าตัดสินใจ</div>
+                <div>5. สามารถสื่อสารได้</div>
+                <div>10. ยุติธรรม</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-nssc-soft mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-gray-600">
+        <div class="text-center md:text-left">
+          <div class="font-heading font-bold text-nssc-primary text-base">
+            ระบบสารสนเทศเพื่อการบริหารจัดการองค์ความรู้ (Knowledge Management : KM)
+          </div>
+          <p class="mt-0.5">นางสาวพัชรา ทาเอื้อ | กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม โรงเรียนนครสวรรค์ (ภาคเรียนที่ 2 ปีการศึกษา 2569)</p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <a href="https://www.nssc.ac.th/main/km2#km=social" target="_blank" rel="noopener"
+             class="px-3.5 py-2 rounded-xl bg-nssc-light hover:bg-nssc-soft text-nssc-primary font-heading font-medium transition flex items-center gap-1.5">
+            <i class="fa-solid fa-globe"></i>
+            <span>กลับหน้าหลัก KM โรงเรียนนครสวรรค์</span>
+          </a>
+          <button onclick="openEmbedModal()"
+             class="px-3.5 py-2 rounded-xl bg-nssc-primary hover:bg-nssc-dark text-white font-heading font-medium transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-copy"></i>
+            <span>คัดลอกโค้ดสำหรับ Google Sites</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: คัดลอกโค้ดสำหรับ Google Sites -->
+  <div id="embed-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-nssc-soft animate-[fadeIn_0.2s_ease-out]">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-gray-100">
+        <h3 class="font-heading font-bold text-lg text-nssc-primary flex items-center gap-2">
+          <i class="fa-brands fa-google"></i> วิธีนำโค้ดไปวางใน Google Sites
+        </h3>
+        <button onclick="closeEmbedModal()" class="text-gray-400 hover:text-gray-700 text-lg cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      
+      <ol class="space-y-2.5 text-sm text-gray-700 mb-5 list-decimal list-inside bg-nssc-light/60 p-4 rounded-xl border border-nssc-soft">
+        <li>กดปุ่ม <strong>"คัดลอกโค้ด HTML ทั้งหมด"</strong> ด้านล่าง</li>
+        <li>เปิดหน้าเว็บ <strong>Google Sites</strong> ของคุณครู</li>
+        <li>ไปที่แถบเมนูด้านขวา เลือก <strong>แทรก (Insert) &gt; ฝัง (Embed)</strong></li>
+        <li>เลือกแท็บ <strong>ฝังโค้ด (Embed code)</strong> แล้วกดวาง (Ctrl+V)</li>
+        <li>กด <strong>ถัดไป (Next) &gt; แทรก (Insert)</strong> และปรับขยายกรอบให้เต็มหน้าจอ</li>
+      </ol>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 mb-5">
+        <i class="fa-solid fa-lightbulb mr-1 text-amber-600"></i>
+        <strong>เคล็ดลับรูปโปรไฟล์:</strong> หากต้องการให้รูปโปรไฟล์แสดงบน Google Sites อย่างถาวร ให้อัปโหลดรูปครูขึ้น Google Drive (ตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์") แล้วนำลิงก์รูปมาแทนที่คำว่า <code>teacher.jpg</code> ในโค้ดครับ
+      </div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button onclick="closeEmbedModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 cursor-pointer">
+          ปิดหน้าต่าง
+        </button>
+        <button onclick="copyFullHtmlCode()" class="px-5 py-2.5 rounded-xl text-sm font-heading font-semibold bg-nssc-primary hover:bg-nssc-dark text-white shadow-sm flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-copy"></i>
+          <span>คัดลอกโค้ด HTML ทั้งหมด</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-gray-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl border border-white/10 flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="toast-message">ดำเนินการเรียบร้อยแล้ว</span>
+  </div>
+
+  <!-- Hidden Textarea for Reliable Clipboard Copy -->
+  <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    // 1. สลับหมวดหลักทั้ง 4 หมวด
+    function switchMainTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.add('hidden');
+      });
+      const activeSection = document.getElementById(tabId);
+      if (activeSection) {
+        activeSection.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-nssc-primary', 'text-white', 'shadow-sm');
+        btn.classList.add('text-gray-600', 'hover:bg-nssc-light', 'hover:text-nssc-primary');
+      });
+      const activeBtn = document.getElementById('btn-' + tabId);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-gray-600', 'hover:bg-nssc-light', 'hover:text-nssc-primary');
+        activeBtn.classList.add('bg-nssc-primary', 'text-white', 'shadow-sm');
+      }
+    }
+
+    // 2. สลับรายวิชาในหมวดที่ 2 (ส22107 vs ส23105)
+    function switchCourse(courseId) {
+      const c1 = document.getElementById('course-s22107');
+      const c2 = document.getElementById('course-s23105');
+      const b1 = document.getElementById('btn-course-s22107');
+      const b2 = document.getElementById('btn-course-s23105');
+
+      if (courseId === 'course-s22107') {
+        c1.classList.remove('hidden');
+        c2.classList.add('hidden');
+        b1.className = 'course-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold bg-nssc-primary text-white shadow-sm transition cursor-pointer';
+        b2.className = 'course-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold bg-nssc-light text-nssc-primary hover:bg-nssc-soft transition cursor-pointer';
+      } else {
+        c1.classList.add('hidden');
+        c2.classList.remove('hidden');
+        b2.className = 'course-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold bg-nssc-primary text-white shadow-sm transition cursor-pointer';
+        b1.className = 'course-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold bg-nssc-light text-nssc-primary hover:bg-nssc-soft transition cursor-pointer';
+      }
+    }
+
+    // 3. ตัวกรองไฮไลต์ตารางสอนตามรายวิชา
+    function filterTimetable(type) {
+      document.querySelectorAll('.tt-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-nssc-primary', 'text-white', 'shadow-sm');
+        btn.classList.add('text-gray-700', 'hover:bg-white');
+      });
+      const activeFilterBtn = document.getElementById('filter-' + type);
+      if (activeFilterBtn) {
+        activeFilterBtn.classList.remove('text-gray-700', 'hover:bg-white');
+        activeFilterBtn.classList.add('bg-nssc-primary', 'text-white', 'shadow-sm');
+      }
+
+      document.querySelectorAll('.tt-cell').forEach(cell => {
+        if (type === 'all' || cell.dataset.type === type) {
+          cell.style.opacity = '1';
+          cell.style.filter = 'none';
+        } else {
+          cell.style.opacity = '0.22';
+          cell.style.filter = 'grayscale(80%)';
+        }
+      });
+    }
+
+    // 4. จัดการ Modal และคัดลอกโค้ด HTML ลง Clipboard
+    function openEmbedModal() {
+      const modal = document.getElementById('embed-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEmbedModal() {
+      const modal = document.getElementById('embed-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyFullHtmlCode() {
+      try {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const helper = document.getElementById('clipboard-helper');
+        helper.value = fullHtml;
+        helper.select();
+        helper.setSelectionRange(0, 999999);
+        document.execCommand('copy');
+        closeEmbedModal();
+        showToast('คัดลอกโค้ด HTML สำเร็จ! นำไปวางใน Google Sites > แทรก > ฝังโค้ด ได้ทันที');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกโค้ดจากหน้าต่างโค้ดโดยตรง');
+      }
+    }
+
+    // 5. แสดงข้อความแจ้งเตือน (Toast)
+    let toastTimer;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 4500);
+    }
+  </script>
+</body>
+</html>

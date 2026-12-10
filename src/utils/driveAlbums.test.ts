@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import {
   ACTIVITY_ROOT_FOLDER_ID,
   extractRawAlbumsPayload,
+  fetchDriveActivityAlbums,
   getDriveFolderUrl,
   getDriveImageUrl,
+  isAppsScriptDevUrl,
   normalizeActivityAlbums,
+  parseJsonTextSafe,
   pickRandomAlbumCovers,
 } from './driveAlbums';
 
@@ -86,4 +89,82 @@ test('extractRawAlbumsPayload handles albums, folders, activityAlbums, and top-l
   assert.deepEqual(extractRawAlbumsPayload({ activityAlbums: [{ id: '3' }] }), [{ id: '3' }]);
   assert.deepEqual(extractRawAlbumsPayload([{ id: '4' }]), [{ id: '4' }]);
   assert.equal(extractRawAlbumsPayload({ ok: false }), null);
+});
+
+test('parseJsonTextSafe and isAppsScriptDevUrl handle HTML payloads and /dev endpoints safely', () => {
+  assert.equal(parseJsonTextSafe('<html><head><title>404</title></head></html>'), null);
+  assert.equal(parseJsonTextSafe('   '), null);
+  assert.equal(parseJsonTextSafe('{not valid json'), null);
+  assert.deepEqual(parseJsonTextSafe('{"ok":true,"albums":[]}'), { ok: true, albums: [] });
+
+  assert.equal(
+    isAppsScriptDevUrl('https://script.google.com/macros/s/AKfycby123/dev'),
+    true
+  );
+  assert.equal(
+    isAppsScriptDevUrl('https://script.google.com/macros/s/AKfycby123/exec'),
+    false
+  );
+});
+
+test('fetchDriveActivityAlbums handles /dev URLs and HTML proxy responses without throwing SyntaxError', async () => {
+  const origWindow = (globalThis as Record<string, unknown>).window;
+  const origDocument = (globalThis as Record<string, unknown>).document;
+  const origFetch = globalThis.fetch;
+
+  (globalThis as Record<string, unknown>).window = {};
+  (globalThis as Record<string, unknown>).document = {
+    head: { appendChild: () => undefined },
+    createElement: () => ({}),
+  };
+
+  let fetchCalls = 0;
+  globalThis.fetch = (async () => {
+    fetchCalls += 1;
+    return new Response('<html><head><title>Error</title></head><body>HTML</body></html>', {
+      status: 200,
+      headers: { 'Content-Type': 'text/html' },
+    });
+  }) as typeof fetch;
+
+  try {
+    const devAuto = await fetchDriveActivityAlbums(
+      'https://script.google.com/macros/s/AKfycby123/dev',
+      ACTIVITY_ROOT_FOLDER_ID,
+      { manual: false }
+    );
+    assert.equal(devAuto, null);
+    assert.equal(fetchCalls, 0);
+
+    await assert.rejects(
+      () =>
+        fetchDriveActivityAlbums(
+          'https://script.google.com/macros/s/AKfycby123/dev',
+          ACTIVITY_ROOT_FOLDER_ID,
+          { manual: true }
+        ),
+      /โหมดทดสอบ \(\/dev\)/
+    );
+
+    const htmlAuto = await fetchDriveActivityAlbums(
+      'https://script.google.com/macros/s/AKfycby123/exec',
+      ACTIVITY_ROOT_FOLDER_ID,
+      { manual: false }
+    );
+    assert.equal(htmlAuto, null);
+
+    await assert.rejects(
+      () =>
+        fetchDriveActivityAlbums(
+          'https://script.google.com/macros/s/AKfycby123/exec',
+          ACTIVITY_ROOT_FOLDER_ID,
+          { manual: true }
+        ),
+      /ไม่ได้ส่งข้อมูล JSON/
+    );
+  } finally {
+    (globalThis as Record<string, unknown>).window = origWindow;
+    (globalThis as Record<string, unknown>).document = origDocument;
+    globalThis.fetch = origFetch;
+  }
 });

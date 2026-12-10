@@ -19,7 +19,6 @@ import {
 } from '../utils/kmLogic';
 import {
   downloadKmWorkbookXlsx,
-  parseKmWorkbookBuffer,
   parseKmWorkbookFile,
 } from '../utils/xlsxExport';
 import {
@@ -27,9 +26,6 @@ import {
   deleteDriveFile,
   DriveFileSummary,
   listDriveKmFiles,
-  pullFromGoogleSheets,
-  pullFromPublicGoogleSheetGviz,
-  pushToGoogleSheets,
   setupAppsScriptWritePassword,
   testAppsScriptConnection,
   uploadFileToDrive,
@@ -49,7 +45,6 @@ type DatabaseSubTab = 'menus' | 'content' | 'evidence' | 'tables';
 const EVIDENCE_FILE_TYPES: EvidenceRow['fileType'][] = [
   'PDF',
   'รูปภาพ',
-  'Google Sheets',
   'Google Docs',
   'Google Slides',
   'Google Drive',
@@ -63,7 +58,6 @@ let dbDomainFilter: DomainId | 'all' = 'all';
 let dbSearchQuery = '';
 let dbStatusMsg = '';
 let dbErrorMsg = '';
-let dbSyncBusy = false;
 let dbActiveSheetPreview: RelationalSheetName = 'Categories';
 
 // Persistent UI state for GoogleWorkspaceSyncView
@@ -114,7 +108,6 @@ export function mountDatabaseXlsxView(
   let contentImprovement = '';
   let contentNextSteps = '';
   let contentDriveUrl = '';
-  let contentSheetsUrl = '';
   let contentDocsUrl = '';
   let contentSlidesUrl = '';
   let contentCanvaUrl = '';
@@ -129,7 +122,6 @@ export function mountDatabaseXlsxView(
     contentImprovement = topic.improvementNotes ?? '';
     contentNextSteps = topic.nextSteps;
     contentDriveUrl = topic.workspaceLinks.driveFolderUrl;
-    contentSheetsUrl = topic.workspaceLinks.sheetsUrl;
     contentDocsUrl = topic.workspaceLinks.docsUrl;
     contentSlidesUrl = topic.workspaceLinks.slidesUrl;
     contentCanvaUrl = topic.workspaceLinks.canvaUrl ?? '';
@@ -352,7 +344,7 @@ export function mountDatabaseXlsxView(
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-black">1. จัดการหมวดหมู่เมนู (Categories Table)</h3>
-            <p class="text-xs text-zinc-600">เพิ่ม แก้ไข หรือลบหมวดหมู่ เพื่อจัดกลุ่มเมนูในแถบด้านข้าง Dashboard และฐานข้อมูล Google Sheets</p>
+            <p class="text-xs text-zinc-600">เพิ่ม แก้ไข หรือลบหมวดหมู่ เพื่อจัดกลุ่มเมนูในแถบด้านข้าง Dashboard และตารางฐานข้อมูลในเบราว์เซอร์</p>
           </div>
           <button type="button" id="db-new-cat-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-[#742B90] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#581E6E]">
             ${iconSvg('folder-plus', 'h-3.5 w-3.5')}
@@ -425,7 +417,7 @@ export function mountDatabaseXlsxView(
         <div>
           <h3 class="text-base font-bold text-black">จัดการเนื้อหาตามรหัสเมนู (Menu_Content Table)</h3>
           <p class="text-xs text-zinc-600">
-            เชื่อมโยงตารางเนื้อหาด้วยคีย์ <span class="font-mono font-semibold text-[#742B90]">menu_id</span> ที่สร้างจากชื่อเมนู เพื่อซิงค์กับ Google Sheets และไฟล์ .xlsx ได้อย่างเป็นระบบ
+            เชื่อมโยงตารางเนื้อหาด้วยคีย์ <span class="font-mono font-semibold text-[#742B90]">menu_id</span> ที่สร้างจากชื่อเมนู เพื่อจัดเก็บในเบราว์เซอร์และส่งออกเป็นไฟล์ .xlsx ได้อย่างเป็นระบบ
           </p>
         </div>
         <div class="w-full sm:w-80">
@@ -486,14 +478,10 @@ export function mountDatabaseXlsxView(
                 </div>
               </div>
 
-              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <label for="mc-drive" class="block text-[11px] font-semibold text-zinc-700">Google Drive URL</label>
                   <input id="mc-drive" type="url" value="${escapeHtml(contentDriveUrl)}" class="mt-1 w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 font-mono text-xs" />
-                </div>
-                <div>
-                  <label for="mc-sheets" class="block text-[11px] font-semibold text-zinc-700">Google Sheets URL</label>
-                  <input id="mc-sheets" type="url" value="${escapeHtml(contentSheetsUrl)}" class="mt-1 w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 font-mono text-xs" />
                 </div>
                 <div>
                   <label for="mc-docs" class="block text-[11px] font-semibold text-zinc-700">Google Docs URL</label>
@@ -687,7 +675,7 @@ export function mountDatabaseXlsxView(
     const allEvidenceEntries = getAllEvidenceEntries();
 
     const subTabs = [
-      { id: 'tables' as const, label: 'ตาราง Google Sheets (6 ชีต)', icon: 'table-2' as const },
+      { id: 'tables' as const, label: 'ตารางฐานข้อมูล 6 ตาราง', icon: 'table-2' as const },
       { id: 'menus' as const, label: `หมวดหมู่ & เมนู (${state.categories.length} / ${state.topics.length})`, icon: 'layers' as const },
       { id: 'content' as const, label: 'เนื้อหาตาม ID เมนู (Menu_Content)', icon: 'database' as const },
       { id: 'evidence' as const, label: `หลักฐานตาม ID (${allEvidenceEntries.length})`, icon: 'link-2' as const },
@@ -707,9 +695,9 @@ export function mountDatabaseXlsxView(
     container.innerHTML = `<div class="space-y-6">
       <div class="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-4 lg:flex-row lg:items-end">
         <div>
-          <div class="text-xs font-semibold text-[#742B90]">GOOGLE SHEETS 6-SHEET DATABASE · APPS SCRIPT SYNC</div>
-          <h2 class="mt-1 text-2xl font-bold text-black">ฐานข้อมูล Google Sheets (6 ชีต) เพิ่ม ลบ และแก้ไขข้อมูลทั้งระบบ</h2>
-          <p class="mt-1 text-sm text-zinc-600">จัดการและซิงค์ข้อมูลโดยตรงทั้ง 6 ชีต (Categories, Menus, Menu_Content, Evidence_Items, Schedule, Profile_Workload) ผูกกับ Google Spreadsheet</p>
+          <div class="text-xs font-semibold text-[#742B90]">LOCAL 6-TABLE DATABASE · XLSX / CSV IMPORT &amp; EXPORT</div>
+          <h2 class="mt-1 text-2xl font-bold text-black">จัดการฐานข้อมูล 6 ตาราง เพิ่ม ลบ และแก้ไขข้อมูลทั้งระบบ</h2>
+          <p class="mt-1 text-sm text-zinc-600">จัดการข้อมูลทั้ง 6 ตารางในเบราว์เซอร์ (Categories, Menus, Menu_Content, Evidence_Items, Schedule, Profile_Workload) พร้อมส่งออกและนำเข้าไฟล์ .xlsx / .csv</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
           <button type="button" id="db-reset-defaults-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 hover:border-red-400 hover:text-red-700">
@@ -727,7 +715,7 @@ export function mountDatabaseXlsxView(
           </label>
           <button type="button" id="db-xlsx-export-btn" class="inline-flex items-center gap-1.5 rounded-lg bg-[#742B90] px-4 py-2 text-xs font-semibold text-white hover:bg-[#581E6E]">
             ${iconSvg('download', 'h-4 w-4')}
-            <span>ส่งออก .xlsx (6 ชีต)</span>
+            <span>ส่งออก .xlsx (6 ตาราง)</span>
           </button>
         </div>
       </div>
@@ -736,13 +724,13 @@ export function mountDatabaseXlsxView(
         <div class="flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              ${iconSvg('file-spreadsheet', 'h-4 w-4 text-[#742B90] shrink-0')}
-              <span class="font-bold text-black">Google Spreadsheet ID:</span>
-              <span class="font-mono font-semibold text-[#742B90] break-all">${escapeHtml(state.sync.spreadsheetId || 'ยังไม่ได้ระบุ ID')}</span>
+              ${iconSvg('folder-open', 'h-4 w-4 text-[#742B90] shrink-0')}
+              <span class="font-bold text-black">Google Drive Folder ID:</span>
+              <span class="font-mono font-semibold text-[#742B90] break-all">${escapeHtml(state.sync.driveFolderId || 'ยังไม่ได้ระบุ ID')}</span>
               ${
-                state.sync.spreadsheetId
-                  ? `<a href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(state.sync.spreadsheetId)}/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-[#742B90] hover:underline whitespace-nowrap">
-                      <span>เปิดสเปรดชีต</span>
+                state.sync.driveFolderId
+                  ? `<a href="https://drive.google.com/drive/folders/${encodeURIComponent(state.sync.driveFolderId)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-[#742B90] hover:underline whitespace-nowrap">
+                      <span>เปิดโฟลเดอร์ Drive</span>
                       ${iconSvg('external-link', 'h-3 w-3')}
                     </a>`
                   : ''
@@ -753,26 +741,18 @@ export function mountDatabaseXlsxView(
                 <span class="h-2 w-2 rounded-full ${isAppsScriptReady ? 'bg-emerald-600' : 'bg-amber-500'}"></span>
                 ${
                   isAppsScriptReady
-                    ? 'เชื่อมต่อ Apps Script Web App แล้ว (Push/Pull 2 ทางพร้อมใช้งาน)'
-                    : 'ยังไม่ได้วาง Apps Script Web App URL (ใช้ดึงจากลิงก์แชร์ หรือไปตั้งค่า Apps Script)'
+                    ? 'เชื่อมต่อ Apps Script สำหรับ Google Drive &amp; Docs แล้ว'
+                    : 'ข้อมูลบันทึกอัตโนมัติในเบราว์เซอร์ (localStorage) · ตั้งค่า Apps Script เพื่อจัดการไฟล์ Google Drive'
                 }
               </span>
-              ${state.sync.lastSyncedAt ? `<span>ซิงค์ล่าสุด: ${escapeHtml(state.sync.lastSyncedAt)}</span>` : ''}
+              ${state.sync.lastSyncedAt ? `<span>เชื่อมต่อ Drive ล่าสุด: ${escapeHtml(state.sync.lastSyncedAt)}</span>` : ''}
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" id="db-push-sheets-btn" ${!isAppsScriptReady || dbSyncBusy ? 'disabled' : ''} class="inline-flex items-center gap-1.5 rounded-lg bg-[#742B90] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#581E6E] disabled:opacity-50">
-              ${iconSvg('cloud-upload', 'h-3.5 w-3.5')}
-              <span>ส่งขึ้น Sheets (Push)</span>
-            </button>
-            <button type="button" id="db-pull-sheets-btn" ${!state.sync.spreadsheetId.trim() || dbSyncBusy ? 'disabled' : ''} class="inline-flex items-center gap-1.5 rounded-lg border border-[#742B90] bg-white px-3.5 py-2 text-xs font-semibold text-[#742B90] hover:bg-[#F7F1FA] disabled:opacity-50">
-              ${iconSvg('refresh-cw', `h-3.5 w-3.5 ${dbSyncBusy ? 'animate-spin' : ''}`)}
-              <span>${isAppsScriptReady ? 'ดึงจาก Sheets (Pull)' : 'ดึงจากลิงก์แชร์ Sheets'}</span>
-            </button>
-            <button type="button" data-nav="workspace-sync" class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-black hover:border-[#742B90] hover:text-[#742B90]">
+            <button type="button" data-nav="workspace-sync" class="inline-flex items-center gap-1.5 rounded-lg border border-[#742B90] bg-white px-3.5 py-2 text-xs font-semibold text-[#742B90] hover:bg-[#F7F1FA]">
               ${iconSvg('code', 'h-3.5 w-3.5')}
-              <span>ตั้งค่า Apps Script</span>
+              <span>ตั้งค่า Google Drive &amp; Apps Script</span>
             </button>
           </div>
         </div>
@@ -888,10 +868,10 @@ export function mountDatabaseXlsxView(
       actions.openConfirm({
         title: 'ยืนยันการรีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น',
         description:
-          'ข้อมูลหมวดหมู่ (km01–km06), เมนู, หลักฐาน, ตารางสอน และภาระงานจะถูกรีเซ็ตกลับเป็นฐานข้อมูลเริ่มต้นจาก Google Sheets (ยังเก็บการตั้งค่า Apps Script URL ไว้)',
+          'ข้อมูลหมวดหมู่ เมนู หลักฐาน ตารางสอน และภาระงานจะถูกรีเซ็ตกลับเป็นข้อมูลหลักสูตร 2/2569 เริ่มต้น (ยังเก็บการตั้งค่า Google Drive และ Apps Script URL ไว้)',
         confirmLabel: 'ยืนยันรีเซ็ตค่าเริ่มต้น',
         onConfirm: () => {
-          dbStatusMsg = 'รีเซ็ตฐานข้อมูลกลับเป็นค่าเริ่มต้น (km01–km06) เรียบร้อยแล้ว';
+          dbStatusMsg = 'รีเซ็ตฐานข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว';
           dbErrorMsg = '';
           actions.resetDatabaseToDefaults();
         },
@@ -905,7 +885,7 @@ export function mountDatabaseXlsxView(
     container.querySelector<HTMLButtonElement>('#db-xlsx-export-btn')?.addEventListener('click', () => {
       const fileName = downloadKmWorkbookXlsx(actions.getState());
       dbErrorMsg = '';
-      dbStatusMsg = `ส่งออกไฟล์ฐานข้อมูล .xlsx (6 ชีต: Categories, Menus, Menu_Content, Evidence_Items, Schedule, Profile_Workload) เรียบร้อยแล้ว: ${fileName}`;
+      dbStatusMsg = `ส่งออกไฟล์ฐานข้อมูล .xlsx (6 ตาราง: Categories, Menus, Menu_Content, Evidence_Items, Schedule, Profile_Workload) เรียบร้อยแล้ว: ${fileName}`;
       render();
     });
 
@@ -940,133 +920,6 @@ export function mountDatabaseXlsxView(
       } finally {
         importInput.value = '';
       }
-    });
-
-    container.querySelector<HTMLButtonElement>('#db-push-sheets-btn')?.addEventListener('click', () => {
-      const state = actions.getState();
-      actions.openConfirm({
-        title: 'ยืนยันการซิงค์ข้อมูล 6 ชีตขึ้น Google Sheets',
-        description: `ระบบจะส่งข้อมูลทั้ง 6 ชีต (${state.categories.length} หมวดหมู่ · ${state.topics.length} เมนู) ไปยังสเปรดชีต ID: ${state.sync.spreadsheetId} ต้องการดำเนินการต่อหรือไม่?`,
-        confirmLabel: 'ยืนยันส่งข้อมูล (Push)',
-        danger: false,
-        onConfirm: () => {
-          const latestCheck = actions.getState();
-          const id = latestCheck.sync.spreadsheetId.trim();
-          if (!id) {
-            dbErrorMsg = 'กรุณาระบุ Google Spreadsheet ID ก่อนส่งข้อมูล';
-            render();
-            return;
-          }
-          actions.requestAppsScriptPassword(async (scriptPassword) => {
-            const latest = actions.getState();
-            dbSyncBusy = true;
-            dbErrorMsg = '';
-            dbStatusMsg = '';
-            render();
-            try {
-              const res = await pushToGoogleSheets(
-                latest.sync.appsScriptUrl,
-                id,
-                latest,
-                scriptPassword
-              );
-              const now = new Date().toLocaleString('th-TH');
-              dbStatusMsg = `ซิงค์ฐานข้อมูลทั้ง 6 ชีต (${res.updatedRows} แถว) ขึ้นสเปรดชีต "${res.sheetTitle}" เรียบร้อยแล้ว`;
-              dbSyncBusy = false;
-              actions.updateSyncMeta(id, latest.sync.driveFolderId, latest.sync.appsScriptUrl, now);
-            } catch (err) {
-              dbSyncBusy = false;
-              dbErrorMsg = err instanceof Error ? err.message : 'ไม่สามารถส่งข้อมูลขึ้น Google Sheets ได้';
-              render();
-            }
-          });
-        },
-      });
-    });
-
-    container.querySelector<HTMLButtonElement>('#db-pull-sheets-btn')?.addEventListener('click', () => {
-      const state = actions.getState();
-      actions.openConfirm({
-        title: 'ยืนยันการดึงข้อมูล 6 ชีตจาก Google Sheets',
-        description: `ระบบจะดึงข้อมูลทั้ง 6 ชีตจากสเปรดชีต ID: ${state.sync.spreadsheetId} มาอัปเดตฐานข้อมูลในหน้าเว็บปัจจุบัน ต้องการดำเนินการต่อหรือไม่?`,
-        confirmLabel: 'ยืนยันดึงข้อมูล (Pull)',
-        danger: false,
-        onConfirm: async () => {
-          const latest = actions.getState();
-          const id = latest.sync.spreadsheetId.trim();
-          if (!id) {
-            dbErrorMsg = 'กรุณาระบุ Google Spreadsheet ID ก่อนดึงข้อมูล';
-            render();
-            return;
-          }
-          const isReady = validateAppsScriptUrl(latest.sync.appsScriptUrl).valid;
-          dbSyncBusy = true;
-          dbErrorMsg = '';
-          dbStatusMsg = '';
-          render();
-          try {
-            if (isReady) {
-              const res = await pullFromGoogleSheets(latest.sync.appsScriptUrl, id, latest);
-              const now = new Date().toLocaleString('th-TH');
-              dbStatusMsg = `ดึงข้อมูล 6 ชีตจาก Google Sheets ("${res.sheetTitle}") ผ่าน Apps Script สำเร็จ: ${res.categories.length} หมวดหมู่ · ${res.topics.length} เมนู`;
-              dbSyncBusy = false;
-              actions.pullDatabase(
-                {
-                  categories: res.categories,
-                  topics: res.topics,
-                  schedule: res.schedule,
-                  workload: res.workload,
-                  profile: res.profile,
-                },
-                now
-              );
-            } else {
-              try {
-                const response = await fetch(`/api/google-sheet-export/${encodeURIComponent(id)}`);
-                if (!response.ok) {
-                  throw new Error(`HTTP ${response.status}`);
-                }
-                const buffer = await response.arrayBuffer();
-                const parsed = parseKmWorkbookBuffer(buffer, latest);
-                const now = new Date().toLocaleString('th-TH');
-                dbStatusMsg = `นำเข้าข้อมูล 6 ชีตจาก Google Sheets (${id}) สำเร็จ: ${parsed.categories.length} หมวดหมู่ · ${parsed.topics.length} เมนู`;
-                dbSyncBusy = false;
-                actions.updateSyncMeta(id, latest.sync.driveFolderId, latest.sync.appsScriptUrl, now);
-                actions.pullDatabase(
-                  {
-                    categories: parsed.categories,
-                    topics: parsed.topics,
-                    schedule: parsed.schedule,
-                    workload: parsed.workload,
-                    profile: parsed.profile,
-                  },
-                  now
-                );
-              } catch {
-                const gvizRes = await pullFromPublicGoogleSheetGviz(id, latest);
-                const now = new Date().toLocaleString('th-TH');
-                dbStatusMsg = `ดึงข้อมูลจาก Google Sheets GViz (${gvizRes.sheetTitle}) สำเร็จ: ${gvizRes.categories.length} หมวดหมู่ · ${gvizRes.topics.length} เมนู`;
-                dbSyncBusy = false;
-                actions.updateSyncMeta(id, latest.sync.driveFolderId, latest.sync.appsScriptUrl, now);
-                actions.pullDatabase(
-                  {
-                    categories: gvizRes.categories,
-                    topics: gvizRes.topics,
-                    schedule: gvizRes.schedule,
-                    workload: gvizRes.workload,
-                    profile: gvizRes.profile,
-                  },
-                  now
-                );
-              }
-            }
-          } catch (err) {
-            dbSyncBusy = false;
-            dbErrorMsg = err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลจาก Google Sheets ได้';
-            render();
-          }
-        },
-      });
     });
 
     container.querySelectorAll<HTMLButtonElement>('[data-db-subtab]').forEach((btn) => {
@@ -1289,7 +1142,7 @@ export function mountDatabaseXlsxView(
           sortedCats[0]?.id ??
           'km03';
         menuIndicatorInput = 'ตัวชี้วัดที่ 1';
-        menuYearInput = '2568';
+        menuYearInput = '2569';
         menuFiscalInput = '2569';
         menuStatusInput = 'กำลังดำเนินการ';
         menuDescInput = '';
@@ -1399,7 +1252,7 @@ export function mountDatabaseXlsxView(
                 indicatorCountLabel: cat?.indicatorsLabel ?? existing.indicatorCountLabel,
                 indicatorCode: menuIndicatorInput.trim() || existing.indicatorCode,
                 menuTitle: title,
-                academicYear: menuYearInput.trim() || '2568',
+                academicYear: menuYearInput.trim() || '2569',
                 fiscalYear: menuFiscalInput.trim() || '2569',
                 status: menuStatusInput,
                 description: menuDescInput.trim() || existing.description,
@@ -1413,12 +1266,12 @@ export function mountDatabaseXlsxView(
               domainId:
                 cat?.id ??
                 sortedCats.find((c) => !isSystemNavCategory(c.id))?.id ??
-                'km03',
+                'cat-curriculum',
               domainTitle: cat?.title ?? 'หมวดหมู่ทั่วไป',
               indicatorCountLabel: cat?.indicatorsLabel ?? 'ตัวชี้วัด',
               indicatorCode: menuIndicatorInput.trim() || 'ตัวชี้วัดเพิ่มเติม',
               menuTitle: title,
-              academicYear: menuYearInput.trim() || '2568',
+              academicYear: menuYearInput.trim() || '2569',
               fiscalYear: menuFiscalInput.trim() || '2569',
               description:
                 menuDescInput.trim() ||
@@ -1430,7 +1283,6 @@ export function mountDatabaseXlsxView(
               attachments: [],
               workspaceLinks: {
                 driveFolderUrl: '',
-                sheetsUrl: '',
                 docsUrl: '',
                 slidesUrl: '',
                 canvaUrl: '',
@@ -1502,9 +1354,6 @@ export function mountDatabaseXlsxView(
       bindField('#mc-drive', (v) => {
         contentDriveUrl = v;
       });
-      bindField('#mc-sheets', (v) => {
-        contentSheetsUrl = v;
-      });
       bindField('#mc-docs', (v) => {
         contentDocsUrl = v;
       });
@@ -1536,7 +1385,6 @@ export function mountDatabaseXlsxView(
           nextSteps: contentNextSteps,
           workspaceLinks: {
             driveFolderUrl: contentDriveUrl.trim(),
-            sheetsUrl: contentSheetsUrl.trim(),
             docsUrl: contentDocsUrl.trim(),
             slidesUrl: contentSlidesUrl.trim(),
             canvaUrl: contentCanvaUrl.trim(),
@@ -1756,19 +1604,11 @@ export function mountDatabaseXlsxView(
   render();
 }
 
-function normalizeSpreadsheetIdInput(raw: string): string {
-  const trimmed = raw.trim();
-  const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-  return match ? match[1] : trimmed;
-}
-
 export function mountGoogleWorkspaceSyncView(
   container: HTMLElement,
   actions: AppActions
 ): void {
   const initial = actions.getState();
-  let sheetIdInput = initial.sync.spreadsheetId;
-  let sheetTitleInput = initial.sync.spreadsheetTitle ?? '';
   let folderIdInput = initial.sync.driveFolderId;
   let appsScriptUrlInput = initial.sync.appsScriptUrl;
   let scriptWritePasswordInput = getAppsScriptWritePassword();
@@ -1781,13 +1621,13 @@ export function mountGoogleWorkspaceSyncView(
     const authStatus = actions.getAuthStatus();
     const scriptValidation = validateAppsScriptUrl(appsScriptUrlInput);
     const isAppsScriptReady = scriptValidation.valid;
-    const appsScriptCode = generateAppsScriptCode(sheetIdInput || latestSync.spreadsheetId);
+    const appsScriptCode = generateAppsScriptCode(folderIdInput || latestSync.driveFolderId);
 
     container.innerHTML = `<div class="space-y-6">
       <div class="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-4 sm:flex-row sm:items-center">
         <div>
-          <div class="text-xs font-semibold text-[#742B90]">GOOGLE APPS SCRIPT · SHEETS, DRIVE &amp; DOCS SYNC</div>
-          <h2 class="mt-1 text-2xl font-bold text-black">การตั้งค่า Apps Script, รหัสผ่าน และเชื่อมต่อ Google Sheets (6 ชีต)</h2>
+          <div class="text-xs font-semibold text-[#742B90]">GOOGLE APPS SCRIPT · DRIVE &amp; DOCS MANAGER</div>
+          <h2 class="mt-1 text-2xl font-bold text-black">การตั้งค่า Google Drive, Apps Script และรหัสผ่านผู้ดูแลระบบ</h2>
         </div>
         <div class="inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold ${
           isAppsScriptReady
@@ -1804,16 +1644,11 @@ export function mountGoogleWorkspaceSyncView(
 
       <section class="rounded-xl border border-zinc-200 bg-white p-5">
         <div class="text-xs font-bold text-[#742B90] mb-3">สรุปการตั้งค่าการเชื่อมต่อปัจจุบัน</div>
-        <dl class="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-3">
-            <dt class="text-zinc-500">Spreadsheet ปลายทาง</dt>
-            <dd class="mt-1 font-semibold text-black truncate" title="${escapeHtml(sheetTitleInput || latestSync.spreadsheetTitle)}">${escapeHtml(sheetTitleInput || latestSync.spreadsheetTitle || '—')}</dd>
-            <dd class="mt-0.5 font-mono text-[11px] text-[#742B90] truncate" title="${escapeHtml(sheetIdInput)}">${escapeHtml(sheetIdInput || 'ยังไม่ได้ระบุ ID')}</dd>
-          </div>
+        <dl class="grid gap-3 text-xs sm:grid-cols-3">
           <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-3">
             <dt class="text-zinc-500">Apps Script Web App</dt>
             <dd class="mt-1 font-semibold ${isAppsScriptReady ? 'text-emerald-700' : 'text-amber-700'}">${
-              isAppsScriptReady ? 'พร้อมใช้งาน (ป้องกันด้วยรหัสผ่าน)' : 'ยังไม่ได้เชื่อมต่อ URL'
+              isAppsScriptReady ? 'พร้อมใช้งาน (เชื่อมต่อ Drive &amp; Docs)' : 'ยังไม่ได้เชื่อมต่อ URL'
             }</dd>
           </div>
           <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-3">
@@ -1821,8 +1656,8 @@ export function mountGoogleWorkspaceSyncView(
             <dd class="mt-1 font-mono text-black truncate" title="${escapeHtml(folderIdInput)}">${escapeHtml(folderIdInput.trim() || 'Drive หลัก (Root)')}</dd>
           </div>
           <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-3">
-            <dt class="text-zinc-500">ซิงค์ล่าสุด</dt>
-            <dd class="mt-1 font-semibold text-black">${escapeHtml(latestSync.lastSyncedAt || 'ยังไม่เคยซิงค์')}</dd>
+            <dt class="text-zinc-500">เชื่อมต่อล่าสุด</dt>
+            <dd class="mt-1 font-semibold text-black">${escapeHtml(latestSync.lastSyncedAt || 'ยังไม่เคยทดสอบการเชื่อมต่อ')}</dd>
           </div>
         </dl>
       </section>
@@ -1832,8 +1667,8 @@ export function mountGoogleWorkspaceSyncView(
           <div class="flex items-center gap-2.5">
             ${iconSvg('shield-check', 'h-5 w-5 text-[#742B90]')}
             <div>
-              <h3 class="text-base font-bold text-black">ระบบรหัสผ่านป้องกันการแก้ไข เพิ่ม และลบข้อมูล (Website + Google Sheets)</h3>
-              <p class="text-xs text-zinc-600">แยกสิทธิ์อ่านอย่างเดียวสำหรับผู้เยี่ยมชม และต้องยืนยันรหัสผ่านทุกครั้งก่อนแก้ไข เพิ่ม หรือลบข้อมูลบน Google Sheets &amp; Drive</p>
+              <h3 class="text-base font-bold text-black">ระบบรหัสผ่านป้องกันการแก้ไข เพิ่ม และลบไฟล์ (Website + Google Drive)</h3>
+              <p class="text-xs text-zinc-600">แยกสิทธิ์อ่านอย่างเดียวสำหรับผู้เยี่ยมชม และยืนยันรหัสผ่านก่อนอัปโหลด ลบ หรือสร้างเอกสารบน Google Drive &amp; Docs</p>
             </div>
           </div>
           <span class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 shrink-0">
@@ -1858,7 +1693,7 @@ export function mountGoogleWorkspaceSyncView(
               ${
                 authStatus.mode === 'env'
                   ? 'รหัสผ่านถูกกำหนดไว้ในตัวแปร Secrets (KM_ADMIN_PASSCODE) บนเซิร์ฟเวอร์ สามารถแก้ไขได้ที่ Settings → Secrets'
-                  : 'ป้องกันไม่ให้บุคคลทั่วไปแก้ไข เพิ่ม ลบ หรือเรียกใช้งานเมนูจัดการฐานข้อมูล 6 ชีต และ Apps Script'
+                  : 'ป้องกันไม่ให้บุคคลทั่วไปแก้ไข เพิ่ม ลบ หรือเรียกใช้งานเมนูจัดการฐานข้อมูลตารางและ Apps Script'
               }
             </p>
             <div class="flex flex-wrap items-center gap-2">
@@ -1900,12 +1735,12 @@ export function mountGoogleWorkspaceSyncView(
             }
           </div>
 
-          <!-- Google Sheets Apps Script Password Card -->
+          <!-- Apps Script Password Card -->
           <div class="rounded-xl border border-[#D5B9E1] bg-[#FAF6FB]/80 p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs font-bold text-[#742B90]">
                 ${iconSvg('key-round', 'h-4 w-4')}
-                <span>2. รหัสผ่านเขียน/แก้ไข/ลบ Google Sheets (Code.gs)</span>
+                <span>2. รหัสผ่านจัดการ Google Drive / Docs (Code.gs)</span>
               </div>
               <span class="rounded bg-white px-2 py-0.5 text-[11px] font-mono font-semibold text-[#742B90] border border-[#D5B9E1]">KM_WRITE_PASSWORD</span>
             </div>
@@ -1924,7 +1759,7 @@ export function mountGoogleWorkspaceSyncView(
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="ws-verify-script-pw-btn" ${!isAppsScriptReady || wsBusy ? 'disabled' : ''} class="inline-flex items-center gap-1.5 rounded-lg bg-[#742B90] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#581E6E] disabled:opacity-50">
                 ${iconSvg('shield-check', 'h-3.5 w-3.5')}
-                <span>ตรวจสอบรหัสผ่านกับ Google Sheets</span>
+                <span>ตรวจสอบรหัสผ่าน Apps Script</span>
               </button>
               <button type="button" id="ws-setup-script-pw-btn" ${!isAppsScriptReady || wsBusy ? 'disabled' : ''} class="inline-flex items-center gap-1.5 rounded-lg border border-[#742B90] bg-white px-3 py-1.5 text-xs font-semibold text-[#742B90] hover:bg-[#F7F1FA] disabled:opacity-50">
                 <span>ตั้งรหัสบน Code.gs ครั้งแรก</span>
@@ -1938,7 +1773,7 @@ export function mountGoogleWorkspaceSyncView(
                 ? `<form id="ws-change-script-pw-form" class="mt-2 space-y-2 rounded-lg border border-[#D5B9E1] bg-white p-3">
                     <div class="grid gap-2 sm:grid-cols-2">
                       <div>
-                        <label for="ws-script-old-pw" class="block text-[11px] font-semibold text-black">รหัสผ่านเดิมบน Sheets</label>
+                        <label for="ws-script-old-pw" class="block text-[11px] font-semibold text-black">รหัสผ่านเดิม</label>
                         <input id="ws-script-old-pw" type="password" required class="mt-1 w-full rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs text-black" />
                       </div>
                       <div>
@@ -1947,7 +1782,7 @@ export function mountGoogleWorkspaceSyncView(
                       </div>
                     </div>
                     <div class="flex justify-end">
-                      <button type="submit" ${!isAppsScriptReady || wsBusy ? 'disabled' : ''} class="rounded-lg bg-[#742B90] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#581E6E] disabled:opacity-50">อัปเดตรหัสบน Google Sheets</button>
+                      <button type="submit" ${!isAppsScriptReady || wsBusy ? 'disabled' : ''} class="rounded-lg bg-[#742B90] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#581E6E] disabled:opacity-50">อัปเดตรหัสบน Code.gs</button>
                     </div>
                   </form>`
                 : ''
@@ -1959,8 +1794,8 @@ export function mountGoogleWorkspaceSyncView(
       <section class="rounded-xl border border-[#742B90]/25 bg-[#F7F1FA]/50 p-6 space-y-4">
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
-            <h3 class="text-base font-bold text-black">ตั้งค่า Google Apps Script Web App (ไม่ต้องใช้ Google Cloud OAuth)</h3>
-            <p class="mt-0.5 text-xs text-zinc-600">ทำงานโดยตรงบนบัญชี @nssc.ac.th ผ่านสเปรดชีตของคุณ เพื่อซิงค์ข้อมูล 6 ชีต จัดการไฟล์ Google Drive และสร้างรายงาน Google Docs</p>
+            <h3 class="text-base font-bold text-black">ตั้งค่า Google Apps Script Web App สำหรับ Google Drive &amp; Docs</h3>
+            <p class="mt-0.5 text-xs text-zinc-600">ทำงานโดยตรงบนบัญชี @nssc.ac.th เพื่อดึงอัลบั้มภาพ อัปโหลดไฟล์ PDF/รูปภาพขึ้น Google Drive และสร้างรายงาน Google Docs</p>
           </div>
           <button type="button" id="ws-toggle-script-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-[#742B90] bg-white px-3.5 py-2 text-xs font-semibold text-[#742B90] hover:bg-[#F7F1FA] shrink-0">
             ${iconSvg('code', 'h-3.5 w-3.5')}
@@ -1983,28 +1818,18 @@ export function mountGoogleWorkspaceSyncView(
             </button>
             <button type="button" id="ws-test-btn" ${!isAppsScriptReady || wsBusy ? 'disabled' : ''} class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#742B90] px-4 py-2 text-xs font-semibold text-white hover:bg-[#581E6E] disabled:opacity-50">
               ${iconSvg('refresh-cw', 'h-3.5 w-3.5')}
-              <span>ทดสอบการเชื่อมต่อ</span>
+              <span>ทดสอบการเชื่อมต่อ Drive</span>
             </button>
           </div>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-3 pt-2">
-          <div>
-            <label for="workspace-spreadsheet-title-input" class="block text-xs font-semibold text-black">ชื่อสเปรดชีตอ้างอิง</label>
-            <input id="workspace-spreadsheet-title-input" type="text" value="${escapeHtml(sheetTitleInput)}" placeholder="เช่น ฐานข้อมูล KM ครู คศ.3" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-black" />
-          </div>
-          <div>
-            <label for="workspace-spreadsheet-id-input" class="block text-xs font-semibold text-black">Google Spreadsheet ID หรือ URL</label>
-            <input id="workspace-spreadsheet-id-input" type="text" value="${escapeHtml(sheetIdInput)}" placeholder="เช่น 1LyvxRuBXIDW5KiLtwMIPJ1PDrRwEZJkxVrtsv4-T8T4" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-black" />
-          </div>
-          <div>
-            <label for="workspace-drive-folder-id-input" class="block text-xs font-semibold text-black">Google Drive Folder ID (ไม่บังคับ)</label>
-            <input id="workspace-drive-folder-id-input" type="text" value="${escapeHtml(folderIdInput)}" placeholder="เว้นว่างเพื่ออัปโหลดไปยัง Drive หลัก" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-black" />
-          </div>
+        <div class="pt-2">
+          <label for="workspace-drive-folder-id-input" class="block text-xs font-semibold text-black">Google Drive Folder ID (คลังเอกสารและภาพกิจกรรม)</label>
+          <input id="workspace-drive-folder-id-input" type="text" value="${escapeHtml(folderIdInput)}" placeholder="เช่น 1NkaasNsllImra6G4wGQfewpKmbolPP1C" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 font-mono text-xs text-black" />
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 border-t border-[#742B90]/15 pt-3">
-          <span class="text-[11px] text-zinc-600">บันทึกการตั้งค่าเพื่อจัดเก็บถาวรในเบราว์เซอร์และใช้สำหรับการซิงค์ Push / Pull</span>
+          <span class="text-[11px] text-zinc-600">บันทึกการตั้งค่าเพื่อจัดเก็บในเบราว์เซอร์และใช้สำหรับการอัปโหลด/สร้างไฟล์บน Google Drive &amp; Docs</span>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="ws-reset-settings-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 hover:border-red-400 hover:text-red-700">
               <span>รีเซ็ตการตั้งค่า Apps Script</span>
@@ -2021,19 +1846,19 @@ export function mountGoogleWorkspaceSyncView(
             ? `<div id="ws-code-gs-panel" class="rounded-lg border border-zinc-200 bg-white p-4 space-y-3">
                 <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
                   <div class="text-xs text-zinc-700 space-y-1.5">
-                    <div class="font-bold text-black">วิธีติดตั้ง Code.gs และตั้งรหัสผ่านป้องกัน Google Sheets ใน 5 ขั้นตอน</div>
+                    <div class="font-bold text-black">วิธีติดตั้ง Code.gs สำหรับ Google Drive &amp; Docs ใน 5 ขั้นตอน</div>
                     <ol class="list-decimal pl-4 space-y-1 leading-relaxed">
-                      <li>เปิดสเปรดชีต Google Sheets แล้วไปที่เมนู <span class="font-semibold">ส่วนขยาย (Extensions) → Apps Script</span></li>
+                      <li>เปิดเว็บไซต์ <span class="font-semibold">script.google.com</span> แล้วกดสร้างโปรเจกต์ใหม่</li>
                       <li>ลบโค้ดเดิมทั้งหมดออก แล้ววางโค้ด <span class="font-mono font-semibold">Code.gs</span> ด้านล่างลงไป จากนั้นกด <span class="font-semibold">บันทึก (Ctrl+S)</span></li>
                       <li>
-                        <span class="font-semibold text-[#742B90]">ตั้งรหัสผ่านสำหรับแก้ไข/เพิ่ม/ลบข้อมูล (เลือกทำ 1 วิธี):</span>
+                        <span class="font-semibold text-[#742B90]">ตั้งรหัสผ่านสำหรับอัปโหลด/ลบไฟล์บน Google Drive (เลือกทำ 1 วิธี):</span>
                         <ul class="list-disc pl-4 mt-0.5 space-y-0.5 text-[11px] text-zinc-600">
                           <li><span class="font-semibold text-black">ใน Apps Script:</span> กดไอคอนรูปเฟือง <span class="font-semibold">การตั้งค่าโปรเจกต์ (Project Settings)</span> → เลื่อนลงไปที่ <span class="font-semibold">คุณสมบัติสคริปต์ (Script Properties)</span> → กดเพิ่ม ชื่อ <span class="font-mono font-semibold text-[#742B90]">KM_WRITE_PASSWORD</span> และใส่รหัสผ่านที่ต้องการ</li>
                           <li><span class="font-semibold text-black">หรือผ่านหน้าเว็บนี้:</span> Deploy ก่อน แล้วกรอกรหัสผ่านในช่อง “รหัสผ่านสำหรับ Code.gs” ด้านบน จากนั้นกด <span class="font-semibold">ตั้งรหัสบน Code.gs ครั้งแรก</span></li>
                         </ul>
                       </li>
                       <li>กด <span class="font-semibold">ทำให้ใช้งานได้ (Deploy) → การทำให้ใช้งานได้รายการใหม่ (New deployment)</span> เลือกประเภท <span class="font-semibold">เว็บแอป (Web app)</span> แล้วตั้งค่า Execute as: <span class="font-semibold">ฉัน (Me)</span> และ Who has access: <span class="font-semibold">ทุกคน (Anyone)</span></li>
-                      <li>คัดลอก <span class="font-semibold">Web App URL (/exec)</span> มาวางในช่องด้านบน กดบันทึก และทดสอบการเชื่อมต่อ + ตรวจสอบรหัสผ่าน</li>
+                      <li>คัดลอก <span class="font-semibold">Web App URL (/exec)</span> มาวางในช่องด้านบน กดบันทึก และทดสอบการเชื่อมต่อ Drive</li>
                     </ol>
                   </div>
                   <button type="button" id="ws-copy-script-btn" class="inline-flex items-center gap-1.5 rounded-lg border border-[#742B90] bg-white px-3.5 py-2 text-xs font-semibold text-[#742B90] hover:bg-[#F7F1FA] self-start shrink-0">
@@ -2048,49 +1873,12 @@ export function mountGoogleWorkspaceSyncView(
       </section>
 
       <section class="rounded-xl border border-zinc-200 bg-white p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            ${iconSvg('file-spreadsheet', 'h-5 w-5 text-[#742B90]')}
-            <h3 class="text-base font-bold text-black">1. ซิงโครไนซ์ฐานข้อมูล Google Sheets (2-Way Relational Sync)</h3>
-          </div>
-          <span class="font-mono text-[11px] font-semibold text-[#742B90]">${RELATIONAL_SHEET_NAMES.join(' · ')}</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <button type="button" id="ws-push-btn" ${!isAppsScriptReady || wsBusy ? 'disabled' : ''} class="inline-flex items-center gap-1.5 rounded-lg bg-[#742B90] px-4 py-2 text-xs font-semibold text-white hover:bg-[#581E6E] disabled:opacity-50">
-            ${iconSvg('cloud-upload', 'h-4 w-4')}
-            <span>ส่งข้อมูลขึ้น Sheets (Push)</span>
-          </button>
-          <button type="button" id="ws-pull-btn" ${!isAppsScriptReady || wsBusy ? 'disabled' : ''} class="inline-flex items-center gap-1.5 rounded-lg border border-[#742B90] bg-white px-4 py-2 text-xs font-semibold text-[#742B90] hover:bg-[#F7F1FA] disabled:opacity-50">
-            ${iconSvg('refresh-cw', 'h-4 w-4')}
-            <span>ดึงข้อมูลจาก Sheets (Pull)</span>
-          </button>
-          <button type="button" id="ws-public-pull-btn" ${!sheetIdInput.trim() || wsBusy ? 'disabled' : ''} class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-black hover:bg-zinc-50 disabled:opacity-50">
-            ${iconSvg('download', 'h-4 w-4')}
-            <span>นำเข้าจากลิงก์แชร์ Google Sheets</span>
-          </button>
-          ${
-            sheetIdInput
-              ? `<a href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetIdInput)}/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#742B90] hover:underline">
-                  <span>เปิดสเปรดชีต</span>
-                  ${iconSvg('external-link', 'h-3.5 w-3.5')}
-                </a>`
-              : ''
-          }
-        </div>
-      </section>
-
-      <section class="rounded-xl border border-zinc-200 bg-white p-6 space-y-4">
         <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div class="flex items-center gap-2.5">
             ${iconSvg('folder-open', 'h-5 w-5 text-[#742B90]')}
-            <h3 class="text-base font-bold text-black">2. จัดการไฟล์รูปภาพและ PDF บน Google Drive (ผ่าน Apps Script)</h3>
+            <h3 class="text-base font-bold text-black">จัดการไฟล์รูปภาพและ PDF บน Google Drive (ผ่าน Apps Script)</h3>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" data-nav="google-drive" class="inline-flex items-center gap-1.5 rounded-lg border border-[#742B90] bg-[#FAF6FB] px-3.5 py-2 text-xs font-semibold text-[#742B90] hover:bg-[#F4ECF7]">
-              ${iconSvg('folder-open', 'h-3.5 w-3.5')}
-              <span>เชื่อมต่อบัญชี Google Drive โดยตรง</span>
-            </button>
             <button type="button" id="ws-load-drive-btn" ${!isAppsScriptReady || wsBusy ? 'disabled' : ''} class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-black hover:bg-zinc-50 disabled:opacity-50">
               ${iconSvg('refresh-cw', 'h-3.5 w-3.5')}
               <span>ดึงรายการรูปภาพจาก Drive</span>
@@ -2149,8 +1937,6 @@ export function mountGoogleWorkspaceSyncView(
     const latest = actions.getState();
     latest.sync = {
       ...latest.sync,
-      spreadsheetId: sheetIdInput.trim(),
-      spreadsheetTitle: sheetTitleInput.trim(),
       driveFolderId: folderIdInput.trim(),
       appsScriptUrl: appsScriptUrlInput.trim(),
     };
@@ -2225,7 +2011,7 @@ export function mountGoogleWorkspaceSyncView(
       try {
         await verifyAppsScriptWritePassword(appsScriptUrlInput, scriptWritePasswordInput);
         setAppsScriptWritePassword(scriptWritePasswordInput);
-        wsNotice = 'ยืนยันรหัสผ่านบน Google Apps Script สำเร็จ พร้อมสำหรับการแก้ไข เพิ่ม และลบข้อมูลบน Google Sheets';
+        wsNotice = 'ยืนยันรหัสผ่านบน Google Apps Script สำเร็จ พร้อมสำหรับการจัดการไฟล์บน Google Drive';
       } catch (err) {
         wsError = err instanceof Error ? err.message : 'รหัสผ่านบน Google Apps Script ไม่ถูกต้อง';
       } finally {
@@ -2248,7 +2034,7 @@ export function mountGoogleWorkspaceSyncView(
       try {
         await setupAppsScriptWritePassword(appsScriptUrlInput, scriptWritePasswordInput);
         setAppsScriptWritePassword(scriptWritePasswordInput);
-        wsNotice = 'ตั้งรหัสผ่านป้องกัน Google Sheets บน Code.gs ครั้งแรก (SHA-256) เรียบร้อยแล้ว';
+        wsNotice = 'ตั้งรหัสผ่านป้องกัน Google Apps Script บน Code.gs ครั้งแรก (SHA-256) เรียบร้อยแล้ว';
       } catch (err) {
         wsError = err instanceof Error ? err.message : 'ไม่สามารถตั้งรหัสผ่านบน Code.gs ได้';
       } finally {
@@ -2267,7 +2053,7 @@ export function mountGoogleWorkspaceSyncView(
       const oldPw = container.querySelector<HTMLInputElement>('#ws-script-old-pw')?.value ?? '';
       const newPw = container.querySelector<HTMLInputElement>('#ws-script-new-pw')?.value ?? '';
       if (newPw.trim().length < 6) {
-        wsError = 'รหัสผ่านใหม่บน Google Sheets ต้องมีความยาวอย่างน้อย 6 ตัวอักษร';
+        wsError = 'รหัสผ่านใหม่บน Apps Script ต้องมีความยาวอย่างน้อย 6 ตัวอักษร';
         wsNotice = '';
         render();
         return;
@@ -2296,7 +2082,7 @@ export function mountGoogleWorkspaceSyncView(
     });
 
     container.querySelector<HTMLButtonElement>('#ws-copy-script-btn')?.addEventListener('click', async () => {
-      const code = generateAppsScriptCode(sheetIdInput || actions.getState().sync.spreadsheetId);
+      const code = generateAppsScriptCode(folderIdInput || actions.getState().sync.driveFolderId);
       await navigator.clipboard.writeText(code);
       wsCopiedScript = true;
       actions.showToast('คัดลอกโค้ด Code.gs เรียบร้อยแล้ว');
@@ -2325,8 +2111,6 @@ export function mountGoogleWorkspaceSyncView(
     const testBtn = container.querySelector<HTMLButtonElement>('#ws-test-btn');
     const verifyPwBtn = container.querySelector<HTMLButtonElement>('#ws-verify-script-pw-btn');
     const setupPwBtn = container.querySelector<HTMLButtonElement>('#ws-setup-script-pw-btn');
-    const pushBtn = container.querySelector<HTMLButtonElement>('#ws-push-btn');
-    const pullBtn = container.querySelector<HTMLButtonElement>('#ws-pull-btn');
 
     urlEl?.addEventListener('input', () => {
       appsScriptUrlInput = urlEl.value;
@@ -2344,24 +2128,6 @@ export function mountGoogleWorkspaceSyncView(
       if (testBtn) testBtn.disabled = !v.valid || wsBusy;
       if (verifyPwBtn) verifyPwBtn.disabled = !v.valid || wsBusy;
       if (setupPwBtn) setupPwBtn.disabled = !v.valid || wsBusy;
-      if (pushBtn) pushBtn.disabled = !v.valid || wsBusy;
-      if (pullBtn) pullBtn.disabled = !v.valid || wsBusy;
-    });
-
-    const titleEl = container.querySelector<HTMLInputElement>('#workspace-spreadsheet-title-input');
-    titleEl?.addEventListener('input', () => {
-      sheetTitleInput = titleEl.value;
-      persistSyncMetaWithoutRerender();
-    });
-
-    const sheetEl = container.querySelector<HTMLInputElement>('#workspace-spreadsheet-id-input');
-    const publicPullBtn = container.querySelector<HTMLButtonElement>('#ws-public-pull-btn');
-    sheetEl?.addEventListener('input', () => {
-      const normalized = normalizeSpreadsheetIdInput(sheetEl.value);
-      sheetIdInput = normalized;
-      if (sheetEl.value !== normalized) sheetEl.value = normalized;
-      persistSyncMetaWithoutRerender();
-      if (publicPullBtn) publicPullBtn.disabled = !sheetIdInput.trim() || wsBusy;
     });
 
     const folderEl = container.querySelector<HTMLInputElement>('#workspace-drive-folder-id-input');
@@ -2381,45 +2147,27 @@ export function mountGoogleWorkspaceSyncView(
           return;
         }
       }
-      const normalizedId = normalizeSpreadsheetIdInput(sheetIdInput);
-      if (!normalizedId) {
-        wsError = 'กรุณาระบุ Google Spreadsheet ID';
-        wsNotice = '';
-        render();
-        return;
-      }
-      sheetIdInput = normalizedId;
       wsError = '';
-      wsNotice = 'บันทึกการตั้งค่า Google Apps Script และ Spreadsheet เรียบร้อยแล้ว';
+      wsNotice = 'บันทึกการตั้งค่า Google Drive และ Apps Script เรียบร้อยแล้ว';
       actions.showToast('บันทึกการตั้งค่า Apps Script เรียบร้อยแล้ว');
-      actions.updateSyncMeta(
-        normalizedId,
-        folderIdInput.trim(),
-        cleanedUrl,
-        undefined,
-        sheetTitleInput.trim() || INITIAL_KM_STATE.sync.spreadsheetTitle
-      );
+      actions.updateSyncMeta(folderIdInput.trim(), cleanedUrl);
     });
 
     container.querySelector<HTMLButtonElement>('#ws-reset-settings-btn')?.addEventListener('click', () => {
       actions.openConfirm({
         title: 'ยืนยันการรีเซ็ตการตั้งค่า Apps Script',
         description:
-          'ต้องการล้าง Apps Script Web App URL และคืนค่า Google Spreadsheet ID เริ่มต้นของโรงเรียนนครสวรรค์หรือไม่?',
+          'ต้องการล้าง Apps Script Web App URL และคืนค่า Google Drive Folder ID เริ่มต้นหรือไม่?',
         confirmLabel: 'รีเซ็ตการตั้งค่า',
         onConfirm: () => {
-          sheetIdInput = INITIAL_KM_STATE.sync.spreadsheetId;
-          sheetTitleInput = INITIAL_KM_STATE.sync.spreadsheetTitle;
           folderIdInput = INITIAL_KM_STATE.sync.driveFolderId;
           appsScriptUrlInput = INITIAL_KM_STATE.sync.appsScriptUrl;
           wsError = '';
           wsNotice = 'รีเซ็ตการตั้งค่า Apps Script เป็นค่าเริ่มต้นเรียบร้อยแล้ว';
           actions.updateSyncMeta(
-            INITIAL_KM_STATE.sync.spreadsheetId,
             INITIAL_KM_STATE.sync.driveFolderId,
             INITIAL_KM_STATE.sync.appsScriptUrl,
-            '',
-            INITIAL_KM_STATE.sync.spreadsheetTitle
+            ''
           );
         },
       });
@@ -2433,186 +2181,30 @@ export function mountGoogleWorkspaceSyncView(
       try {
         const res = await testAppsScriptConnection(
           appsScriptUrlInput,
-          sheetIdInput.trim() || undefined
+          folderIdInput.trim() || undefined
         );
         const now = new Date().toLocaleString('th-TH');
-        sheetIdInput = res.spreadsheetId;
-        sheetTitleInput = res.spreadsheetTitle || sheetTitleInput;
+        if (res.driveFolderId) {
+          folderIdInput = res.driveFolderId;
+        }
         const pwInfo =
           res.passwordConfigured === true
             ? ' · ตั้งค่ารหัสผ่าน Code.gs แล้ว'
             : res.passwordConfigured === false
               ? ' · ยังไม่ได้ตั้งรหัสผ่าน KM_WRITE_PASSWORD'
               : '';
-        wsNotice = `เชื่อมต่อ Apps Script สำเร็จ! สเปรดชีต "${res.spreadsheetTitle}" (ชีตที่มีอยู่: ${res.sheetNames.join(', ')}${pwInfo})`;
+        wsNotice = `เชื่อมต่อ Google Drive ผ่าน Apps Script สำเร็จ! โฟลเดอร์ "${res.folderName || folderIdInput}"${pwInfo}`;
         wsBusy = false;
         actions.updateSyncMeta(
-          res.spreadsheetId,
-          folderIdInput.trim(),
+          res.driveFolderId || folderIdInput.trim(),
           appsScriptUrlInput.trim(),
-          now,
-          res.spreadsheetTitle || undefined
+          now
         );
       } catch (err) {
         wsBusy = false;
         wsError = err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้';
         render();
       }
-    });
-
-    pushBtn?.addEventListener('click', () => {
-      const latest = actions.getState();
-      actions.openConfirm({
-        title: 'ยืนยันการเขียนทับข้อมูลไปยัง Google Sheets',
-        description: `ระบบจะซิงค์ข้อมูลทั้ง 6 ชีต (${latest.categories.length} หมวดหมู่ · ${latest.topics.length} เมนู) ไปยังสเปรดชีต ID: ${sheetIdInput} ต้องการดำเนินการต่อหรือไม่?`,
-        confirmLabel: 'ยืนยันส่งข้อมูล (Push)',
-        danger: false,
-        onConfirm: () => {
-          if (!sheetIdInput.trim()) {
-            wsError = 'กรุณาระบุ Google Spreadsheet ID';
-            render();
-            return;
-          }
-          actions.requestAppsScriptPassword(async (scriptPassword) => {
-            scriptWritePasswordInput = scriptPassword;
-            wsBusy = true;
-            wsError = '';
-            wsNotice = '';
-            render();
-            try {
-              const res = await pushToGoogleSheets(
-                appsScriptUrlInput,
-                sheetIdInput.trim(),
-                actions.getState(),
-                scriptPassword
-              );
-              const now = new Date().toLocaleString('th-TH');
-              wsNotice = `ซิงค์ข้อมูลรวม ${res.updatedRows} แถวไปยังชีต (${res.sheetTitle}) ผ่าน Apps Script เรียบร้อยแล้ว`;
-              wsBusy = false;
-              actions.updateSyncMeta(
-                sheetIdInput.trim(),
-                folderIdInput.trim(),
-                appsScriptUrlInput.trim(),
-                now
-              );
-            } catch (err) {
-              wsBusy = false;
-              wsError = err instanceof Error ? err.message : 'ส่งข้อมูลไป Google Sheets ไม่สำเร็จ';
-              render();
-            }
-          });
-        },
-      });
-    });
-
-    pullBtn?.addEventListener('click', () => {
-      actions.openConfirm({
-        title: 'ยืนยันการดึงข้อมูลจาก Google Sheets',
-        description:
-          'หมวดหมู่ เมนู เนื้อหา หลักฐาน ตารางสอน และภาระงานในหน้าเว็บปัจจุบันจะถูกอัปเดตให้ตรงกับ Google Sheets ที่ระบุ ต้องการดำเนินการต่อหรือไม่?',
-        confirmLabel: 'ยืนยันดึงข้อมูล (Pull)',
-        danger: false,
-        onConfirm: async () => {
-          if (!sheetIdInput.trim()) {
-            wsError = 'กรุณาระบุ Google Spreadsheet ID ที่ต้องการดึงข้อมูล';
-            render();
-            return;
-          }
-          wsBusy = true;
-          wsError = '';
-          wsNotice = '';
-          render();
-          try {
-            const res = await pullFromGoogleSheets(
-              appsScriptUrlInput,
-              sheetIdInput.trim(),
-              actions.getState()
-            );
-            const now = new Date().toLocaleString('th-TH');
-            wsNotice = `ดึงฐานข้อมูลจากชีต (${res.sheetTitle}) ผ่าน Apps Script สำเร็จ: ${res.categories.length} หมวดหมู่ · ${res.topics.length} เมนู`;
-            wsBusy = false;
-            actions.pullDatabase(
-              {
-                categories: res.categories,
-                topics: res.topics,
-                schedule: res.schedule,
-                workload: res.workload,
-                profile: res.profile,
-              },
-              now
-            );
-          } catch (err) {
-            wsBusy = false;
-            wsError = err instanceof Error ? err.message : 'ดึงข้อมูลจาก Google Sheets ไม่สำเร็จ';
-            render();
-          }
-        },
-      });
-    });
-
-    publicPullBtn?.addEventListener('click', () => {
-      const id = sheetIdInput.trim();
-      actions.openConfirm({
-        title: 'ยืนยันการนำเข้าข้อมูลจากลิงก์ Google Sheets',
-        description: `ระบบจะดึงข้อมูลจาก Google Spreadsheet ID: ${id} (ต้องเปิดแชร์ให้ผู้ที่มีลิงก์ดูได้) มาอัปเดตในหน้าเว็บปัจจุบัน ต้องการดำเนินการต่อหรือไม่?`,
-        confirmLabel: 'ยืนยันนำเข้าข้อมูล',
-        danger: false,
-        onConfirm: async () => {
-          if (!id) {
-            wsError = 'กรุณาระบุ Google Spreadsheet ID ที่ต้องการดึงข้อมูล';
-            render();
-            return;
-          }
-          wsBusy = true;
-          wsError = '';
-          wsNotice = '';
-          render();
-          try {
-            try {
-              const response = await fetch(`/api/google-sheet-export/${encodeURIComponent(id)}`);
-              if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-              }
-              const buffer = await response.arrayBuffer();
-              const parsed = parseKmWorkbookBuffer(buffer, actions.getState());
-              const now = new Date().toLocaleString('th-TH');
-              wsNotice = `ดึงฐานข้อมูลจาก Google Sheets (${id}) สำเร็จ: ${parsed.categories.length} หมวดหมู่ · ${parsed.topics.length} เมนู`;
-              wsBusy = false;
-              actions.updateSyncMeta(id, folderIdInput.trim(), appsScriptUrlInput.trim(), now);
-              actions.pullDatabase(
-                {
-                  categories: parsed.categories,
-                  topics: parsed.topics,
-                  schedule: parsed.schedule,
-                  workload: parsed.workload,
-                  profile: parsed.profile,
-                },
-                now
-              );
-            } catch {
-              const gvizRes = await pullFromPublicGoogleSheetGviz(id, actions.getState());
-              const now = new Date().toLocaleString('th-TH');
-              wsNotice = `ดึงฐานข้อมูลจาก Google Sheets GViz (${gvizRes.sheetTitle}) สำเร็จ: ${gvizRes.categories.length} หมวดหมู่ · ${gvizRes.topics.length} เมนู`;
-              wsBusy = false;
-              actions.updateSyncMeta(id, folderIdInput.trim(), appsScriptUrlInput.trim(), now);
-              actions.pullDatabase(
-                {
-                  categories: gvizRes.categories,
-                  topics: gvizRes.topics,
-                  schedule: gvizRes.schedule,
-                  workload: gvizRes.workload,
-                  profile: gvizRes.profile,
-                },
-                now
-              );
-            }
-          } catch (err) {
-            wsBusy = false;
-            wsError = err instanceof Error ? err.message : 'ดึงข้อมูลจาก Google Sheets ไม่สำเร็จ';
-            render();
-          }
-        },
-      });
     });
 
     container.querySelector<HTMLButtonElement>('#ws-load-drive-btn')?.addEventListener('click', async () => {

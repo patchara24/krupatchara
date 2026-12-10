@@ -9,6 +9,8 @@ export interface KmCategory {
 
 export type NavSection =
   | 'home'
+  | 'dashboard'
+  | 'dashboard2'
   | 'home-schedule'
   | 'home-workload'
   | 'profile-personal'
@@ -22,7 +24,6 @@ export type NavSection =
   | 'topic-view'
   | 'database-xlsx'
   | 'workspace-sync'
-  | 'google-drive'
   | 'google-sites';
 
 export interface AnnouncementItem {
@@ -39,7 +40,7 @@ export type EvidenceStatus = 'ครบถ้วน' | 'กำลังดำเ
 export interface EvidenceRow {
   id: string;
   title: string;
-  fileType: 'PDF' | 'รูปภาพ' | 'Google Sheets' | 'Google Docs' | 'Google Slides' | 'Google Drive' | 'Canva' | 'เอกสาร';
+  fileType: 'PDF' | 'รูปภาพ' | 'Google Docs' | 'Google Slides' | 'Google Drive' | 'Canva' | 'เอกสาร';
   recordedDate: string;
   linkUrl: string;
   status: EvidenceStatus;
@@ -59,7 +60,7 @@ export interface MediaAttachment {
 
 export interface WorkspaceLinks {
   driveFolderUrl: string;
-  sheetsUrl: string;
+  sheetsUrl?: string;
   docsUrl: string;
   slidesUrl: string;
   canvaUrl?: string;
@@ -143,8 +144,6 @@ export interface TeacherProfile {
 }
 
 export interface SyncMetadata {
-  spreadsheetId: string;
-  spreadsheetTitle: string;
   driveFolderId: string;
   appsScriptUrl: string;
   lastSyncedAt: string;

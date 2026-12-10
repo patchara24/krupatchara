@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>โครงการสอน (Course Syllabus) - โรงเรียนนครสวรรค์</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              purple: '#742B90',
+              dark: '#521C68',
+              light: '#F6EEF9',
+              border: '#E3C8EE',
+              gold: '#D4AF37',
+              goldLight: '#FBF6E6',
+            }
+          },
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            body: ['Sarabun', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #F8F7FA;
+      color: #1F2937;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1EDF5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4A2D4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #742B90;
+    }
+
+    .a4-paper {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 16mm 18mm;
+      margin: 0 auto;
+      background: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      border: 1px solid #E5E7EB;
+      color: #111827;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 850px) {
+      .a4-paper {
+        width: 100%;
+        min-height: auto;
+        padding: 16px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #app-shell {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .a4-paper {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-purple selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header class="no-print sticky top-0 z-30 bg-gradient-to-r from-[#521C68] via-[#742B90] to-[#5E2176] text-white shadow-md border-b-2 border-brand-gold">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('overview')">
+          <div class="w-10 h-10 rounded-xl bg-white/15 border border-brand-gold/60 flex items-center justify-center shadow-inner shrink-0">
+            <i class="fa-solid fa-file-signature text-brand-gold text-xl"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-heading font-bold text-base sm:text-lg leading-tight tracking-wide">
+                ระบบจัดการโครงการสอน (Course Syllabus)
+              </h1>
+              <span class="text-[11px] font-heading font-semibold px-2 py-0.5 rounded-full bg-brand-gold text-gray-900">
+                HTML5 + PDF ต้นฉบับ
+              </span>
+            </div>
+            <p class="text-xs text-purple-100 opacity-90">
+              โรงเรียนนครสวรรค์ • กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม (ภาคเรียนที่ 2/2569)
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Tabs -->
+      <nav class="flex items-center bg-black/25 p-1 rounded-xl border border-white/15 overflow-x-auto gap-1">
+        <button id="nav-overview" onclick="navigateTo('overview')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-medium transition flex items-center gap-2 whitespace-nowrap bg-white text-brand-purple shadow">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>ภาพรวมโครงการสอน</span>
+          <span id="nav-count-badge" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-brand-purple">2</span>
+        </button>
+        <button id="nav-editor" onclick="navigateTo('editor')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-medium transition flex items-center gap-2 whitespace-nowrap text-purple-100 hover:text-white">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>เพิ่ม / แก้ไขข้อมูล</span>
+        </button>
+        <button id="nav-original" onclick="navigateTo('original')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-medium transition flex items-center gap-2 whitespace-nowrap text-purple-100 hover:text-white">
+          <i class="fa-solid fa-file-pdf text-brand-gold"></i>
+          <span>เอกสารตัวอย่างต้นฉบับ</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app-shell" class="max-w-7xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- ==================== PAGE 1: OVERVIEW ==================== -->
+    <section id="page-overview" class="space-y-5">
+      <!-- KPI Summary Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-500 font-heading">โครงการสอนทั้งหมด</p>
+            <p id="kpi-total-count" class="text-2xl font-heading font-bold text-brand-purple mt-0.5 tabular-nums">0</p>
+            <p id="kpi-status-sub" class="text-[11px] text-gray-500 mt-0.5">เปิดใช้งาน 0 · โครงร่าง 0</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-brand-light text-brand-purple flex items-center justify-center text-lg">
+            <i class="fa-solid fa-book"></i>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-500 font-heading">หน่วยการเรียนรู้รวม</p>
+            <p id="kpi-total-units" class="text-2xl font-heading font-bold text-gray-800 mt-0.5 tabular-nums">0</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">ตามกำหนดการสอนทั้งภาคเรียน</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-500 font-heading">ตัวชี้วัดครอบคลุม</p>
+            <p id="kpi-total-indicators" class="text-2xl font-heading font-bold text-emerald-700 mt-0.5 tabular-nums">0</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">มาตรฐาน ส 1.1 – ส 3.2</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs text-gray-500 font-heading">เอกสาร PDF ต้นฉบับ</p>
+            <p id="kpi-total-pdfs" class="text-2xl font-heading font-bold text-rose-700 mt-0.5 tabular-nums">0</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">พร้อมเปิดดูและดาวน์โหลด</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-pdf"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toolbar: Search, Filter, Add, Backup -->
+      <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-1 flex-wrap items-center gap-2.5">
+          <div class="relative flex-1 min-w-[220px]">
+            <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" oninput="renderOverview()" placeholder="ค้นหารหัสวิชา ชื่อรายวิชา ครูผู้สอน หรือระดับชั้น..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-300 text-sm focus:border-brand-purple focus:ring-2 focus:ring-brand-purple/20 outline-none" />
+          </div>
+          <select id="filter-status" onchange="renderOverview()" class="px-3 py-2 rounded-xl border border-gray-300 text-sm bg-white focus:border-brand-purple outline-none">
+            <option value="all">สถานะทั้งหมด</option>
+            <option value="active">เปิดใช้งาน</option>
+            <option value="draft">ปิดใช้งาน (โครงร่าง)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="createNewSyllabus()" class="px-4 py-2 rounded-xl bg-brand-purple hover:bg-brand-dark text-white font-heading font-semibold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i>
+            <span>เพิ่มโครงการสอน</span>
+          </button>
+          <button type="button" onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-brand-purple border border-purple-200 font-heading font-medium text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-download"></i>
+            <span>สำรอง JSON</span>
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-300 font-heading font-medium text-xs transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-upload"></i>
+            <span>นำเข้า JSON</span>
+            <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="sr-only" />
+          </label>
+          <button type="button" onclick="confirmResetDefaults()" class="px-3 py-2 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-red-200 font-heading font-medium text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate-left"></i>
+            <span>คืนค่าเริ่มต้น</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="syllabus-cards-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== PAGE 2: EDITOR ==================== -->
+    <section id="page-editor" class="hidden space-y-5">
+      <!-- Editor Top Context Bar -->
+      <div class="bg-white rounded-2xl p-4 border border-purple-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="text-xs font-heading font-semibold text-gray-600">เลือกโครงการสอน:</label>
+          <select id="editor-selector" onchange="selectSyllabus(this.value)" class="px-3 py-2 rounded-xl border border-purple-200 bg-brand-light/60 font-heading font-semibold text-sm text-brand-dark focus:border-brand-purple outline-none"></select>
+          <button id="editor-status-btn" type="button" onclick="toggleActiveStatus()" class="px-3 py-1.5 rounded-xl border text-xs font-heading font-semibold transition flex items-center gap-1.5"></button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="createNewSyllabus()" class="px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-brand-purple font-heading font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> สร้างใหม่
+          </button>
+          <button type="button" onclick="duplicateActiveSyllabus()" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-heading font-medium text-xs transition flex items-center gap-1.5">
+            <i class="fa-regular fa-copy"></i> ทำสำเนา
+          </button>
+          <button type="button" onclick="navigateTo('original')" class="px-3.5 py-2 rounded-xl bg-brand-gold hover:bg-[#e0bc44] text-gray-900 font-heading font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-pdf"></i> ดูเอกสารตัวอย่างต้นฉบับ
+          </button>
+          <button type="button" onclick="confirmDeleteActive()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-heading font-medium text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> ลบ
+          </button>
+        </div>
+      </div>
+
+      <!-- Form Section 1: Course Info & Original PDF -->
+      <div class="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-brand-light border-b border-brand-border flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-lg bg-brand-purple text-white font-heading font-bold text-sm flex items-center justify-center">1</span>
+          <h2 class="font-heading font-semibold text-brand-dark text-base">ข้อมูลรายวิชา ครูผู้สอน และเอกสารต้นฉบับ</h2>
+        </div>
+        <div class="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">รหัสวิชา *</label>
+            <input id="f-courseCode" type="text" oninput="updateField('courseCode', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">ชื่อรายวิชา *</label>
+            <input id="f-courseName" type="text" oninput="updateField('courseName', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">ระดับชั้น</label>
+            <input id="f-gradeLevel" type="text" oninput="updateField('gradeLevel', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">จำนวนหน่วยกิต / ชั่วโมงต่อสัปดาห์</label>
+            <input id="f-creditsAndHours" type="text" oninput="updateField('creditsAndHours', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">ภาคเรียน / ปีการศึกษา</label>
+            <input id="f-semester" type="text" oninput="updateField('semester', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">ชื่อครูผู้สอน (คั่นด้วยบรรทัดใหม่ หากมีผู้สอนร่วม)</label>
+            <textarea id="f-teachers" rows="2" oninput="updateTeachers(this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none"></textarea>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">ลิงก์เอกสารตัวอย่างต้นฉบับ (PDF URL หรือ Path)</label>
+            <input id="f-originalPdfUrl" type="text" oninput="updateField('originalPdfUrl', this.value)" placeholder="/assets/aistudio/..." class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm font-mono focus:border-brand-purple outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">อัปโหลดไฟล์ PDF ต้นฉบับใหม่</label>
+            <label class="w-full flex items-center justify-center gap-2 rounded-xl border border-dashed border-brand-purple bg-brand-light/40 hover:bg-brand-light px-3 py-2 text-xs font-heading font-semibold text-brand-purple cursor-pointer transition">
+              <i class="fa-solid fa-file-arrow-up"></i>
+              <span>เลือกไฟล์ PDF จากเครื่อง</span>
+              <input type="file" accept="application/pdf" onchange="handlePdfUpload(event)" class="sr-only" />
+            </label>
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">2. คำอธิบายรายวิชา</label>
+            <textarea id="f-description" rows="5" oninput="updateField('description', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm leading-relaxed focus:border-brand-purple outline-none"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Section 2: Standards & Indicators -->
+      <div class="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-brand-light border-b border-brand-border flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-brand-purple text-white font-heading font-bold text-sm flex items-center justify-center">2</span>
+            <h2 class="font-heading font-semibold text-brand-dark text-base">3. มาตรฐานการเรียนรู้ / ตัวชี้วัด</h2>
+          </div>
+          <button type="button" onclick="addIndicator()" class="px-3 py-1.5 rounded-xl bg-brand-purple hover:bg-brand-dark text-white text-xs font-heading font-medium transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> เพิ่มตัวชี้วัด
+          </button>
+        </div>
+        <div id="f-indicators-list" class="p-5 space-y-2.5"></div>
+      </div>
+
+      <!-- Form Section 3: Teaching Schedule / Units -->
+      <div class="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-brand-light border-b border-brand-border flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-brand-purple text-white font-heading font-bold text-sm flex items-center justify-center">3</span>
+            <h2 class="font-heading font-semibold text-brand-dark text-base">4. กำหนดการสอนและกิจกรรมตลอดภาคเรียน</h2>
+          </div>
+          <button type="button" onclick="addUnitRow()" class="px-3 py-1.5 rounded-xl bg-brand-purple hover:bg-brand-dark text-white text-xs font-heading font-medium transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> เพิ่มหน่วย / รายการสอน
+          </button>
+        </div>
+        <div class="p-5 overflow-x-auto">
+          <table class="w-full min-w-[780px] border-collapse text-sm">
+            <thead>
+              <tr class="bg-brand-purple text-white font-heading text-xs">
+                <th class="p-2.5 text-left rounded-tl-xl w-24">ที่/สัปดาห์</th>
+                <th class="p-2.5 text-left w-44">ชื่อหน่วย/สาระ</th>
+                <th class="p-2.5 text-left w-36">ตัวชี้วัด</th>
+                <th class="p-2.5 text-left">สาระสำคัญ/ความคิดรวบยอด</th>
+                <th class="p-2.5 text-center w-20">ชม.</th>
+                <th class="p-2.5 text-center w-20">คะแนน</th>
+                <th class="p-2.5 text-center rounded-tr-xl w-12">ลบ</th>
+              </tr>
+            </thead>
+            <tbody id="f-units-tbody" class="divide-y divide-gray-200 border border-gray-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Form Section 4: Assessment Plan & Student Tasks -->
+      <div class="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-brand-light border-b border-brand-border flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-brand-purple text-white font-heading font-bold text-sm flex items-center justify-center">4</span>
+            <h2 class="font-heading font-semibold text-brand-dark text-base">5. แผนการวัดผล และกำหนดภาระงานนักเรียน</h2>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="addAssessmentRow()" class="px-3 py-1.5 rounded-xl bg-brand-purple hover:bg-brand-dark text-white text-xs font-heading font-medium transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> เพิ่มการประเมิน
+            </button>
+            <button type="button" onclick="addTaskRow()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-gray-900 text-xs font-heading font-semibold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> เพิ่มภาระงาน
+            </button>
+          </div>
+        </div>
+        <div class="p-5 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">อัตราส่วนคะแนน (ระหว่างภาค : ปลายภาค)</label>
+              <input id="f-scoreRatio" type="text" oninput="updateField('scoreRatio', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">อัตราส่วน K : P : A</label>
+              <input id="f-kpaRatio" type="text" oninput="updateField('kpaRatio', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-heading font-semibold text-sm text-brand-dark mb-2">5.1 ตารางแผนการวัดผล</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[740px] border-collapse text-sm">
+                <thead>
+                  <tr class="bg-purple-800 text-white font-heading text-xs">
+                    <th class="p-2 text-left rounded-tl-xl">การประเมิน</th>
+                    <th class="p-2 text-center w-20">คะแนน</th>
+                    <th class="p-2 text-left">วิธีวัด</th>
+                    <th class="p-2 text-left">ชนิดของเครื่องมือ</th>
+                    <th class="p-2 text-left">ตัวชี้วัด</th>
+                    <th class="p-2 text-left w-28">เวลาที่ใช้</th>
+                    <th class="p-2 text-center rounded-tr-xl w-12">ลบ</th>
+                  </tr>
+                </thead>
+                <tbody id="f-assessments-tbody" class="divide-y divide-gray-200 border border-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-heading font-semibold text-sm text-brand-dark mb-2">5.2 ตารางกำหนดภาระงานนักเรียน (ชิ้นงาน)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[720px] border-collapse text-sm">
+                <thead>
+                  <tr class="bg-amber-500 text-gray-900 font-heading text-xs">
+                    <th class="p-2 text-center rounded-tl-xl w-14">ที่</th>
+                    <th class="p-2 text-left">ชื่องาน / ชิ้นงาน</th>
+                    <th class="p-2 text-left w-36">ตัวชี้วัด</th>
+                    <th class="p-2 text-left w-28">ประเภทงาน</th>
+                    <th class="p-2 text-left w-40">กำหนดส่ง</th>
+                    <th class="p-2 text-center rounded-tr-xl w-12">ลบ</th>
+                  </tr>
+                </thead>
+                <tbody id="f-tasks-tbody" class="divide-y divide-gray-200 border border-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
+            <div>
+              <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">หัวหน้ากลุ่มสาระฯ</label>
+              <input id="f-headOfDept" type="text" oninput="updateField('headOfDept', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">รองผู้อำนวยการฯ กลุ่มบริหารวิชาการ</label>
+              <input id="f-deputyDirector" type="text" oninput="updateField('deputyDirector', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-heading font-semibold text-gray-700 mb-1">ผู้อำนวยการโรงเรียน</label>
+              <input id="f-schoolDirector" type="text" oninput="updateField('schoolDirector', this.value)" class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand-purple outline-none" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: ORIGINAL DOC & A4 PREVIEW ==================== -->
+    <section id="page-original" class="hidden space-y-4">
+      <div class="no-print bg-white rounded-2xl p-4 border border-purple-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="text-xs font-heading font-semibold text-gray-600">รายวิชา:</label>
+          <select id="original-selector" onchange="selectSyllabus(this.value)" class="px-3 py-2 rounded-xl border border-purple-200 bg-brand-light/60 font-heading font-semibold text-sm text-brand-dark outline-none"></select>
+
+          <div class="inline-flex rounded-xl bg-purple-50 p-1 border border-purple-200">
+            <button id="btn-mode-pdf" type="button" onclick="setOriginalSubMode('pdf')" class="px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition flex items-center gap-1.5 bg-brand-purple text-white">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>เอกสาร PDF ต้นฉบับจริง</span>
+            </button>
+            <button id="btn-mode-a4" type="button" onclick="setOriginalSubMode('a4')" class="px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition flex items-center gap-1.5 text-brand-dark hover:bg-white">
+              <i class="fa-solid fa-file-lines"></i>
+              <span>ตัวอย่างเอกสาร A4 (แก้ไขสด)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="original-pdf-newtab" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-heading font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>เปิด PDF เต็มจอ</span>
+          </a>
+          <button type="button" onclick="downloadDocFile()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-heading font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-file-word"></i>
+            <span>ดาวน์โหลด .DOC</span>
+          </button>
+          <button type="button" onclick="copyFormattedToClipboard()" class="px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-brand-purple font-heading font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-regular fa-clipboard"></i>
+            <span>คัดลอกวาง Google Docs</span>
+          </button>
+          <button type="button" onclick="printDocument()" class="px-3.5 py-1.5 rounded-xl bg-brand-purple hover:bg-brand-dark text-white font-heading font-semibold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-print"></i>
+            <span>พิมพ์ / PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- PDF Original Embedded View -->
+      <div id="original-pdf-pane" class="bg-white rounded-2xl border border-purple-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-3 bg-gradient-to-r from-[#5B2072] to-[#742B90] text-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-sm font-heading font-semibold">
+            <i class="fa-solid fa-file-pdf text-brand-gold"></i>
+            <span id="pdf-banner-title">เอกสารตัวอย่างต้นฉบับโครงการสอน (PDF)</span>
+          </div>
+          <span class="text-xs text-purple-100">ไฟล์ต้นฉบับจากกลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม</span>
+        </div>
+        <div id="pdf-viewer-host" class="w-full bg-zinc-100 min-h-[780px]"></div>
+      </div>
+
+      <!-- Editable A4 HTML Formatted View -->
+      <div id="original-a4-pane" class="hidden">
+        <div id="a4-document" class="a4-paper rounded-xl"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-gray-200 overflow-hidden">
+      <div class="p-5 space-y-3">
+        <div class="flex items-center gap-3 text-red-600">
+          <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+          </div>
+          <h3 id="confirm-title" class="font-heading font-bold text-base text-gray-900">ยืนยันการดำเนินการ</h3>
+        </div>
+        <p id="confirm-message" class="text-sm text-gray-600 leading-relaxed"></p>
+      </div>
+      <div class="px-5 py-3 bg-gray-50 flex justify-end gap-2 border-t border-gray-100">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 font-heading font-medium text-xs transition">ยกเลิก</button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-heading font-medium text-xs transition">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-gray-900 text-white px-4 py-3 rounded-xl shadow-lg border border-brand-gold/40 flex items-center gap-2.5 text-xs sm:text-sm font-heading">
+      <i class="fa-solid fa-circle-check text-brand-gold"></i>
+      <span id="toast-text">บันทึกเรียบร้อย</span>
+    </div>
+  </div>
+
+  <div id="clipboard-buffer" style="position: fixed; left: -9999px; top: 0; background: #ffffff; color: #000000;"></div>
+
+  <script>
+    const STORAGE_KEY = 'ns_course_syllabus_crud_v1';
+
+    function getDefaultSyllabi() {
+      const now = new Date().toISOString();
+      return [
+        {
+          id: 'syllabus-s23105',
+          status: 'active',
+          courseCode: 'ส23105',
+          courseName: 'ศาสนา ศีลธรรม จริยธรรม 6',
+          gradeLevel: 'มัธยมศึกษาปีที่ 3',
+          creditsAndHours: '0.5 หน่วยกิต 1 ชั่วโมง/สัปดาห์',
+          semester: 'ภาคเรียนที่ 2 ปีการศึกษา 2569',
+          schoolName: 'โรงเรียนนครสวรรค์',
+          subjectGroup: 'กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม',
+          teachers: ['นายเจษฎา พินจอง', 'นางกนกวรรณ ตันวิสุทธิ์', 'นางสาวพัชรา ทาเอื้อ'],
+          originalPdfUrl: '/assets/aistudio/_23105______________3_99c3f007.pdf',
+          description:
+            'ศึกษาวิเคราะห์ การพัฒนาจิตเพื่อการเรียนรู้และดำเนินชีวิตด้วยวิธีคิดแบบโยนิโสมนสิการ วิธีการคิดตามหลักการของปรัชญาเศรษฐกิจพอเพียง การสวดมนต์แปล แผ่เมตตา การบริหารจิตและเจริญปัญญาตามหลักศาสนาในอาเซียน ศาสนิกชนของศาสนาอื่นๆ หน้าที่และบทบาทของสาวก การปฏิบัติตนต่อสาวก ปฏิบัติตนอย่างเหมาะสมต่อบุคคลต่าง ๆ ตามหลักศาสนาตามที่กำหนด ปฏิบัติหน้าที่ของศาสนิกชนที่ดี ปฏิบัติตนในศาสนพิธี วันสำคัญทางพระพุทธศาสนา การธำรงรักษาพระพุทธศาสนา และการแสดงตนเป็นพุทธมามกะ\nโดยใช้กระบวนการสร้างความรู้ ความเข้าใจ กระบวนการกลุ่ม กระบวนการวิเคราะห์แก้ปัญหา กระบวนการสำรวจการสืบค้น กระบวนการสร้างความตระหนัก กระบวนการนำเสนอข้อมูล กระบวนการใช้เทคโนโลยีเพื่อให้เกิดความรู้และเข้าใจประวัติ ความสำคัญของศาสนา หลักธรรมของพระพุทธศาสนาหรือศาสนาที่ตนนับถือ มีศรัทธาที่ถูกต้อง ยึดมั่นและปฏิบัติตามหลักธรรมเพื่ออยู่ร่วมกันอย่างสันติสุข เข้าใจ ตระหนักและปฏิบัติตนเป็นศาสนิกชนที่ดี และธำรงรักษาพุทธศาสนาหรือศาสนาที่ตนนับถือ',
+          indicators: [
+            { code: 'ส 1.1 ม.3/8', description: 'เห็นคุณค่าของการพัฒนาจิตเพื่อการเรียนรู้และดำเนินชีวิตด้วยวิธีคิดแบบโยนิโสมนสิการคือ วิธีคิดแบบ อริยสัจ วิธีการคิดตามหลักการของปรัชญาเศรษฐกิจพอเพียง และวิธีคิดแบบสืบสาวเหตุปัจจัย หรือการพัฒนาจิตตามแนวทางของศาสนาที่ตนนับถือ' },
+            { code: 'ส 1.1 ม.3/9', description: 'สวดมนต์แปลและแผ่เมตตา รู้และเข้าใจวิธีปฏิบัติและประโยชน์ของการบริหารจิตและการเจริญปัญญาบางครั้งอาจมีความตึงเครียดระหว่างสิ่งที่เป็นความสนใจของประเทศใดฯ' },
+            { code: 'ส 1.1 ม.3/10', description: 'วิเคราะห์ความแตกต่างและยอมรับวิถีการดำเนินชีวิตของศาสนิกชนในศาสนาอื่นๆ' },
+            { code: 'ส 1.2 ม.3/1', description: 'วิเคราะห์หน้าที่และบทบาทของสาวกและปฏิบัติตนต่อสาวกตามที่กำหนดได้ถูกต้อง' },
+            { code: 'ส 1.2 ม.3/2', description: 'ปฏิบัติตนอย่างเหมาะสมต่อบุคคลต่างๆ ตามหลักศาสนาตามที่กำหนด' },
+            { code: 'ส 1.2 ม.3/3', description: 'ปฏิบัติหน้าที่ของศาสนิกชนที่ดี' },
+            { code: 'ส 1.2 ม.3/4', description: 'ปฏิบัติตนในศาสนพิธี พิธีกรรมได้ถูกต้อง' },
+            { code: 'ส 1.2 ม.3/5', description: 'อธิบายประวัติวันสำคัญทางศาสนาตามที่กำหนดและปฏิบัติตนได้ถูกต้อง' },
+            { code: 'ส 1.2 ม.3/6', description: 'แสดงตนเป็นพุทธมามกะหรือแสดงตนเป็นศาสนิกชนของศาสนาที่ตนนับถือ' },
+            { code: 'ส 1.2 ม.3/7', description: 'นำเสนอแนวทางในการธำรงรักษาศาสนาที่ตนนับถือ' }
+          ],
+          units: [
+            { period: '1', unitName: 'การสวดมนต์ แผ่เมตตา บริหารจิตและเจริญปัญญา', indicators: 'ส 1.1 ม.3/8\nส 1.1 ม.3/9', concept: '1. การสวดมนต์แปลและแผ่เมตตา\n2. การบริหารจิตและเจริญปัญญา\n3. การพัฒนาจิตเพื่อการเรียนรู้และดำเนินชีวิตด้วยวิธีคิดแบบโยนิโสมนสิการ ด้วยวิธีการคิดตามหลักการของปรัชญาเศรษฐกิจพอเพียง', hours: '3', score: '10' },
+            { period: '2', unitName: 'การปฏิบัติตนในศาสนพิธี', indicators: 'ส 1.2 ม.3/4\nส 1.2 ม.3/6', concept: '1. พิธีทำบุญงานมงคลและงานอวมงคล\n2. ข้อปฏิบัติในวันเลี้ยงพระ\n3. ระเบียบพิธีการแสดงตนเป็นพุทธมามกะ', hours: '3', score: '10' },
+            { period: '3', unitName: 'วันสำคัญทางพระพุทธศาสนาในประเทศไทย', indicators: 'ส 1.2 ม.3/5', concept: '1. วันสำคัญทางพระพุทธศาสนา\n2. วันธรรมสวนะและเทศกาลสำคัญทางพระพุทธศาสนา\n3. หลักปฏิบัติตนในวันสำคัญทางพระพุทธศาสนา', hours: '3', score: '5' },
+            { period: '4', unitName: 'สอบกลางภาค', indicators: 'ส 1.1 – ส 1.2', concept: 'การทดสอบประเมินผลกลางภาคเรียน', hours: '1', score: '20' },
+            { period: '5', unitName: 'หน้าที่และบทบาทของสาวกและการปฏิบัติหน้าที่ของชาวพุทธ', indicators: 'ส 1.2 ม.3/1\nส 1.2 ม.3/2\nส 1.2 ม.3/3', concept: '1. หน้าที่ของพระภิกษุในการปฏิบัติตามหลักพระธรรมวินัยและจริยวัตรอย่างเหมาะสม\n2. การปฏิบัติตนต่อพระภิกษุในงานศาสนพิธีที่บ้าน\n3. การปฏิบัติตนเป็นศิษย์ที่ดีตามหลักของทิศเบื้องขวาในทิศ 6\n4. การปฏิบัติหน้าที่ชาวพุทธตามพุทธปณิธาน 4 ในมหาปรินิพพานสูตร', hours: '3', score: '10' },
+            { period: '6', unitName: 'การธำรงรักษาพระพุทธศาสนา', indicators: 'ส 1.2 ม.3/7', concept: '1. การศึกษาเรียนรู้เรื่ององค์ประกอบของพระพุทธศาสนา\n2. การรวมตัวขององค์กรชาวพุทธ\n3. การปลูกจิตสำนึกในด้านการบำรุงรักษาวัดและพุทธสถานให้เกิดประโยชน์', hours: '3', score: '5' },
+            { period: '7', unitName: 'วิถีการดำเนินชีวิตของศาสนิกชนศาสนาอื่น ๆ', indicators: 'ส 1.1 ม.3/10', concept: '1. วิถีการดำเนินชีวิตของศาสนิกชนศาสนาอิสลาม\n2. วิถีการดำเนินชีวิตของศาสนิกชนศาสนาคริสต์\n3. วิถีการดำเนินชีวิตของศาสนิกชนศาสนาพราหมณ์-ฮินดู\n4. วิถีการดำเนินชีวิตของศาสนิกชนศาสนาซิกข์', hours: '4', score: '10' }
+          ],
+          scoreRatio: '70 : 30 (ระหว่างภาค 70 คะแนน : ปลายภาค 30 คะแนน)',
+          kpaRatio: '60 : 20 : 20 (รวม 100 คะแนน)',
+          assessments: [
+            { title: 'ก่อนสอบกลางภาค', score: '20', method: 'ตรวจใบงาน', tool: 'แบบให้คะแนนใบงาน', indicators: 'ส 1.2 ม.3/1, ส 1.2 ม.3/2, ส 1.1 ม.3/8, ส 1.1 ม.3/9, ส 1.1 ม.3/10', duration: '55 นาที' },
+            { title: 'สอบกลางภาค', score: '20', method: 'การทดสอบ', tool: 'แบบทดสอบ', indicators: 'ส 1.2 ม.3/1, ส 1.2 ม.3/2, ส 1.1 ม.3/8, ส 1.1 ม.3/9, ส 1.1 ม.3/10', duration: '30 นาที' },
+            { title: 'หลังกลางภาค', score: '20', method: 'การสังเกต, การแสดงบทบาทสมมติ', tool: 'แบบประเมินการแสดงบทบาทสมมติ', indicators: 'ส 1.2 ม.3/3, ส 1.2 ม.3/4, ส 1.2 ม.3/5, ส 1.2 ม.3/6, ส 1.2 ม.3/7', duration: '55 นาที' },
+            { title: 'คุณลักษณะ/จิตพิสัย', score: '10', method: 'การสังเกต', tool: 'แบบสังเกต', indicators: '-', duration: 'ตลอดภาคเรียน' },
+            { title: 'สอบปลายภาค', score: '30', method: 'การทดสอบ', tool: 'แบบทดสอบ', indicators: 'ส 1.2 ม.3/3, ส 1.2 ม.3/4, ส 1.2 ม.3/5, ส 1.2 ม.3/6, ส 1.2 ม.3/7', duration: '45 นาที' }
+          ],
+          tasks: [
+            { title: 'กิจกรรมบทบาทสมมติ (พิธีทำบุญงานมงคล และงานอวมงคล)', indicators: 'ส 1.1 ม.3/10', workType: 'กลุ่ม', dueDate: 'ไม่เกิน ธันวาคม 69' },
+            { title: 'ใบงานท้ายหน่วย (การบริหารจิตและการเจริญปัญญา, วันสำคัญทางพระพุทธศาสนา, หน้าที่ชาวพุทธ)', indicators: 'ส 1.1 ม.3/8', workType: 'เดี่ยว', dueDate: 'หลังจบแต่ละหน่วยการเรียน' }
+          ],
+          headOfDept: 'นางญานี อนันตอาจ',
+          deputyDirector: 'นางธิชาพร ยอดกัณหา',
+          schoolDirector: 'นายสังวร ยมรัตน์',
+          updatedAt: now
+        },
+        {
+          id: 'syllabus-s22107',
+          status: 'active',
+          courseCode: 'ส22107',
+          courseName: 'เศรษฐศาสตร์ 2',
+          gradeLevel: 'มัธยมศึกษาปีที่ 2',
+          creditsAndHours: '0.5 หน่วยกิต 1 ชั่วโมง/สัปดาห์',
+          semester: 'ภาคเรียนที่ 2 ปีการศึกษา 2569',
+          schoolName: 'โรงเรียนนครสวรรค์',
+          subjectGroup: 'กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม',
+          teachers: ['นางสาวพัชรา ทาเอื้อ'],
+          originalPdfUrl: '/assets/aistudio/_22107_____________2_4fee8942.pdf',
+          description:
+            'ศึกษาวิเคราะห์ ระบบเศรษฐกิจแบบต่างๆ การพึ่งพาอาศัยกันและการแข่งขันกันทางเศรษฐกิจ ในภูมิภาคเอเชีย การกระจายของทรัพยากรในโลกที่ส่งผลต่อความสัมพันธ์ทางเศรษฐกิจระหว่างประเทศและกลุ่มประเทศสมาชิกอาเซียน การแข่งขันทางการค้าในประเทศต่างประเทศ และกลุ่มประเทศสมาชิกอาเซียนที่ส่งผลต่อคุณภาพสินค้า ปริมาณการผลิตและราคาสินค้า ปัจจัยที่มีผลต่อการลงทุนและการออม ปัจจัยการผลิตสินค้าและบริการ ปัจจัยที่มีอิทธิพลต่อการผลิตสินค้าและบริการ เสนอแนวทางการพัฒนาการผลิตในท้องถิ่นตามปรัชญาของเศรษฐกิจพอเพียง การคุ้มครองสิทธิของตนเองในฐานะผู้บริโภค\nโดยใช้กระบวนการคิด กระบวนการสืบค้นข้อมูล กระบวนการทางสังคม กระบวนการเผชิญสถานการณ์และแก้ปัญหา กระบวนการปฏิบัติ กระบวนการกลุ่ม\nเพื่อให้มีความรู้ความเข้าใจ ความสัมพันธ์ทางเศรษฐกิจ สามารถใช้ทรัพยากรที่มีอยู่จำกัด ได้อย่างมีประสิทธิภาพและคุ้มค่า เข้าใจหลักการของเศรษฐกิจพอเพียงเพื่อการดำรงชีวิต สามารถสื่อสารสิ่งที่เรียนรู้ มีคุณธรรม จริยธรรม และมีคุณลักษณะอันพึงประสงค์ในด้านมีวินัย ใฝ่เรียนรู้ มุ่งมั่นในการทำงาน มีจิตสาธารณะ อยู่อย่างพอเพียง',
+          indicators: [
+            { code: 'ส 3.1 ม.2/1', description: 'วิเคราะห์ปัจจัยที่มีผลต่อการลงทุนและการออม' },
+            { code: 'ส 3.1 ม.2/2', description: 'อธิบายปัจจัยและการผลิตสินค้าและบริการ และปัจจัยที่มีอิทธิพลต่อการผลิตสินค้าและบริการ' },
+            { code: 'ส 3.1 ม.2/3', description: 'เสนอแนวทางการพัฒนาการผลิตในท้องถิ่นตามปรัชญาของเศรษฐกิจพอเพียง' },
+            { code: 'ส 3.1 ม.2/4', description: 'อภิปรายแนวทางการคุ้มครองสิทธิของตนเองในฐานะผู้บริโภค' },
+            { code: 'ส 3.2 ม.2/1', description: 'อภิปรายระบบเศรษฐกิจแบบต่างๆ' },
+            { code: 'ส 3.2 ม.2/2', description: 'ยกตัวอย่างที่สะท้อนให้เห็นถึงการพึ่งพาอาศัยกันและการแข่งขันกันทางเศรษฐกิจในภูมิภาคเอเชีย' },
+            { code: 'ส 3.2 ม.2/3', description: 'วิเคราะห์การกระจายของทรัพยากรในโลกที่ส่งผลต่อความสัมพันธ์ทางเศรษฐกิจระหว่างประเทศ' },
+            { code: 'ส 3.2 ม.2/4', description: 'วิเคราะห์การแข่งขันทางการค้าในประเทศและต่างประเทศที่ส่งผลต่อคุณภาพสินค้า ปริมาณการผลิต และราคาสินค้า' }
+          ],
+          units: [
+            { period: 'สัปดาห์ 1-2', unitName: 'การลงทุนและการออม', indicators: 'ส 3.1 ม.2/1', concept: 'การบริหารจัดการการออมและการลงทุนภาคครัวเรือน ปัจจัยของการลงทุนและการออมมีความสำคัญต่อระบบเศรษฐกิจ', hours: '2', score: '5' },
+            { period: 'สัปดาห์ 3-5', unitName: 'ปัจจัยการผลิต', indicators: 'ส 3.1 ม.2/2', concept: 'ความหมาย ความสำคัญ และหลักการผลิตสินค้าและบริการ การสำรวจการผลิตสินค้าในท้องถิ่น การนำเทคโนโลยีมาช่วยในการผลิตสินค้าและบริการ การนำหลักการผลิตมาวิเคราะห์การผลิตและบริการในท้องถิ่นมีผลต่อเศรษฐกิจ', hours: '3', score: '5' },
+            { period: 'สัปดาห์ 6-8', unitName: 'เศรษฐกิจพอเพียง', indicators: 'ส 3.1 ม.2/3', concept: 'เป้าหมายและหลักการของเศรษฐกิจพอเพียง การสำรวจ การวิเคราะห์ปัญหาการผลิต และการประยุกต์ใช้ปรัชญาของเศรษฐกิจพอเพียงในการผลิตมีความสำคัญต่อการดำรงชีวิตอย่างมีดุลยภาพ', hours: '3', score: '5' },
+            { period: 'สัปดาห์ 9-10', unitName: 'การคุ้มครองสิทธิผู้บริโภค', indicators: 'ส 3.1 ม.2/4', concept: 'กฎหมายคุ้มครองสิทธิผู้บริโภค การดำเนินกิจกรรมพิทักษ์สิทธิและผลประโยชน์ตามกฎหมาย เป็นแนวทางในการรักษาคุ้มครองและปกป้องสิทธิผู้บริโภคโดยตรง', hours: '2', score: '5' },
+            { period: 'สัปดาห์ 11', unitName: 'สอบกลางภาค', indicators: 'ส 3.1 ม.2/1–4', concept: 'การทดสอบประเมินผลกลางภาคเรียน (ปรนัย 28 ข้อ อัตนัย 2 ข้อ)', hours: '1', score: '20' },
+            { period: 'สัปดาห์ 12-14', unitName: 'ระบบเศรษฐกิจ', indicators: 'ส 3.2 ม.2/1', concept: 'ระบบเศรษฐกิจแบบต่างๆ มีความสำคัญทั้งต่อเศรษฐกิจของประเทศและภูมิภาค', hours: '3', score: '5' },
+            { period: 'สัปดาห์ 15-16', unitName: 'เศรษฐกิจในภูมิภาคเอเชีย', indicators: 'ส 3.2 ม.2/2', concept: 'การอาศัยกันและการแข่งขันทางเศรษฐกิจในภูมิภาคเอเชีย เกิดผลกระทบหลายประการ จำเป็นต้องมีหลักในการจัดการให้เหมาะสม', hours: '2', score: '5' },
+            { period: 'สัปดาห์ 17-18', unitName: 'ทรัพยากรกับเศรษฐกิจ', indicators: 'ส 3.2 ม.2/3', concept: 'การกระจายของทรัพยากรในโลก เช่น น้ำมัน ป่าไม้ ฯลฯ ส่งผลกระทบต่อความสัมพันธ์ทางเศรษฐกิจระหว่างประเทศ', hours: '2', score: '5' },
+            { period: 'สัปดาห์ 19', unitName: 'การแข่งขันทางการค้า', indicators: 'ส 3.2 ม.2/4', concept: 'การแข่งขันทางการค้าในประเทศและต่างประเทศ ส่งผลต่อคุณภาพสินค้า ปริมาณการผลิต และราคาสินค้า', hours: '1', score: '5' },
+            { period: 'สัปดาห์ 20', unitName: 'สอบปลายภาค', indicators: 'ส 3.2 ม.2/1–4', concept: 'การทดสอบประเมินผลปลายภาคเรียน (ปรนัย 40 ข้อ อัตนัย 5 ข้อ)', hours: '1', score: '30' }
+          ],
+          scoreRatio: '70 : 30 (ระหว่างภาค 70 คะแนน : ปลายภาค 30 คะแนน)',
+          kpaRatio: '60 : 20 : 20 (รวม 100 คะแนน)',
+          assessments: [
+            { title: 'ก่อนสอบกลางภาค', score: '20', method: '1) ทดสอบ 2) ประเมินผลงานกลุ่ม', tool: '1) แบบทดสอบ 2) แบบประเมินผลงาน 3) แบบประเมินการใช้แอปพลิเคชันเพื่อการเรียนรู้และนำเสนอผลงาน', indicators: 'ส 3.1 ม.2/1–4', duration: '9 ชั่วโมง/ครั้ง' },
+            { title: 'สอบกลางภาค', score: '20', method: 'ทดสอบ', tool: 'แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 28 ข้อ แบบทดสอบอัตนัย จำนวน 2 ข้อ', indicators: 'ส 3.1 ม.2/1–4', duration: '1 ชั่วโมง/ครั้ง' },
+            { title: 'หลังกลางภาค', score: '20', method: 'ประเมินผลงานรายบุคคล', tool: 'แบบประเมินผลงาน', indicators: 'ส 3.2 ม.2/1–4', duration: '9 ชั่วโมง/ครั้ง' },
+            { title: 'คุณลักษณะ/จิตพิสัย', score: '10', method: 'การสังเกต', tool: 'แบบประเมินคุณลักษณะ/จิตพิสัย', indicators: '-', duration: 'ตลอดภาคเรียน' },
+            { title: 'สอบปลายภาค', score: '30', method: 'ทดสอบ', tool: 'แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 40 ข้อ แบบทดสอบอัตนัย จำนวน 5 ข้อ', indicators: 'ส 3.2 ม.2/1–4', duration: '1 ชั่วโมง/ครั้ง' }
+          ],
+          tasks: [
+            { title: 'บันทึกรายรับ รายจ่าย / ใบงาน/กิจกรรม', indicators: 'ส 3.1 ม.2/1', workType: 'เดี่ยว', dueDate: 'ไม่เกิน ธ.ค. 69' },
+            { title: 'งานสร้างสรรค์การผลิตสินค้าและบริการ / ใบงาน/กิจกรรม', indicators: 'ส 3.1 ม.2/2', workType: 'กลุ่ม', dueDate: 'ไม่เกิน ม.ค. 70' },
+            { title: 'การใช้แอปพลิเคชันเพื่อการเรียนรู้และนำเสนอผลงาน / ใบงาน/ใบกิจกรรม/ทดสอบออนไลน์ระหว่างเรียน', indicators: 'ส 3.1 ม.2/3, ส 3.1 ม.2/4, ส 3.2 ม.2/1', workType: 'กลุ่ม', dueDate: 'ไม่เกิน ก.พ. 70 / ชั่วโมงถัดไปที่มีการเรียนฯ' },
+            { title: 'ใบงาน/ใบกิจกรรม/ทดสอบออนไลน์ระหว่างเรียน', indicators: 'ส 3.2 ม.2/2, ส 3.2 ม.2/3, ส 3.2 ม.2/4', workType: 'เดี่ยว', dueDate: 'ชั่วโมงถัดไปที่มีการเรียนการสอน' }
+          ],
+          headOfDept: 'นางญานี อนันตอาจ',
+          deputyDirector: 'นางธิชาพร ยอดกัณหา',
+          schoolDirector: 'นายสังวร ยมรัตน์',
+          updatedAt: now
+        }
+      ];
+    }
+
+    let state = {
+      syllabi: [],
+      activeId: 'syllabus-s23105',
+      currentPage: 'overview',
+      originalSubMode: 'pdf'
+    };
+
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safePdfUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (s.startsWith('/') || /^https?:\/\//i.test(s) || /^data:application\/pdf;base64,/i.test(s)) {
+        return s;
+      }
+      return '';
+    }
+
+    function showToast(msg) {
+      const toastEl = document.getElementById('toast');
+      const textEl = document.getElementById('toast-text');
+      if (!toastEl || !textEl) return;
+      textEl.textContent = msg;
+      toastEl.classList.remove('translate-y-20', 'opacity-0');
+      toastEl.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add('translate-y-20', 'opacity-0');
+        toastEl.classList.remove('translate-y-0', 'opacity-100');
+      }, 2800);
+    }
+
+    function openConfirmModal(title, message, okLabel, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okLabel || 'ยืนยัน';
+      confirmCallback = onOk;
+      okBtn.onclick = () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      };
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function normalizeSyllabi(list) {
+      if (!Array.isArray(list)) return [];
+      return list.map((item, idx) => ({
+        id: item.id || ('syllabus-' + idx + '-' + Date.now()),
+        status: item.status === 'draft' ? 'draft' : 'active',
+        courseCode: item.courseCode || '',
+        courseName: item.courseName || '',
+        gradeLevel: item.gradeLevel || '',
+        creditsAndHours: item.creditsAndHours || '0.5 หน่วยกิต 1 ชั่วโมง/สัปดาห์',
+        semester: item.semester || 'ภาคเรียนที่ 2 ปีการศึกษา 2569',
+        schoolName: item.schoolName || 'โรงเรียนนครสวรรค์',
+        subjectGroup: item.subjectGroup || 'กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม',
+        teachers: Array.isArray(item.teachers) ? item.teachers : [],
+        originalPdfUrl: item.originalPdfUrl || '',
+        description: item.description || '',
+        indicators: Array.isArray(item.indicators) ? item.indicators : [],
+        units: Array.isArray(item.units) ? item.units : [],
+        scoreRatio: item.scoreRatio || '70 : 30',
+        kpaRatio: item.kpaRatio || '60 : 20 : 20',
+        assessments: Array.isArray(item.assessments) ? item.assessments : [],
+        tasks: Array.isArray(item.tasks) ? item.tasks : [],
+        headOfDept: item.headOfDept || 'นางญานี อนันตอาจ',
+        deputyDirector: item.deputyDirector || 'นางธิชาพร ยอดกัณหา',
+        schoolDirector: item.schoolDirector || 'นายสังวร ยมรัตน์',
+        updatedAt: item.updatedAt || new Date().toISOString()
+      }));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          syllabi: state.syllabi,
+          activeId: state.activeId
+        }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.syllabi) && parsed.syllabi.length > 0) {
+            state.syllabi = normalizeSyllabi(parsed.syllabi);
+            state.activeId = state.syllabi.some(s => s.id === parsed.activeId)
+              ? parsed.activeId
+              : state.syllabi[0].id;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.syllabi = getDefaultSyllabi();
+      state.activeId = state.syllabi[0].id;
+      saveState();
+    }
+
+    function getActiveSyllabus() {
+      return state.syllabi.find(s => s.id === state.activeId) || state.syllabi[0] || null;
+    }
+
+    function navigateTo(page) {
+      state.currentPage = page;
+      ['overview', 'editor', 'original'].forEach(p => {
+        const sec = document.getElementById('page-' + p);
+        const btn = document.getElementById('nav-' + p);
+        if (sec) sec.classList.toggle('hidden', p !== page);
+        if (btn) {
+          if (p === page) {
+            btn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-medium transition flex items-center gap-2 whitespace-nowrap bg-white text-brand-purple shadow';
+          } else {
+            btn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-heading font-medium transition flex items-center gap-2 whitespace-nowrap text-purple-100 hover:text-white';
+          }
+        }
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setOriginalSubMode(mode) {
+      state.originalSubMode = mode;
+      renderOriginalPage();
+    }
+
+    function selectSyllabus(id) {
+      if (state.syllabi.some(s => s.id === id)) {
+        state.activeId = id;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function openSyllabusInEditor(id) {
+      state.activeId = id;
+      saveState();
+      navigateTo('editor');
+    }
+
+    function openSyllabusOriginal(id, subMode) {
+      state.activeId = id;
+      if (subMode) state.originalSubMode = subMode;
+      saveState();
+      navigateTo('original');
+    }
+
+    function toggleStatusById(id) {
+      const target = state.syllabi.find(s => s.id === id);
+      if (!target) return;
+      target.status = target.status === 'draft' ? 'active' : 'draft';
+      target.updatedAt = new Date().toISOString();
+      saveState();
+      renderAll();
+      showToast(target.status === 'active'
+        ? `เปิดใช้งานโครงการสอน ${target.courseCode} แล้ว`
+        : `เปลี่ยน ${target.courseCode} เป็นโครงร่างแล้ว`);
+    }
+
+    function toggleActiveStatus() {
+      const s = getActiveSyllabus();
+      if (s) toggleStatusById(s.id);
+    }
+
+    function createNewSyllabus() {
+      const id = 'syllabus-' + Date.now();
+      const created = {
+        id,
+        status: 'draft',
+        courseCode: 'ส20000',
+        courseName: 'รายวิชาใหม่ (แก้ไขชื่อรายวิชา)',
+        gradeLevel: 'มัธยมศึกษาปีที่ 2',
+        creditsAndHours: '0.5 หน่วยกิต 1 ชั่วโมง/สัปดาห์',
+        semester: 'ภาคเรียนที่ 2 ปีการศึกษา 2569',
+        schoolName: 'โรงเรียนนครสวรรค์',
+        subjectGroup: 'กลุ่มสาระการเรียนรู้สังคมศึกษา ศาสนา และวัฒนธรรม',
+        teachers: ['นางสาวพัชรา ทาเอื้อ'],
+        originalPdfUrl: '',
+        description: '',
+        indicators: [{ code: 'ตัวชี้วัดที่ 1', description: '' }],
+        units: [{ period: '1', unitName: 'หน่วยการเรียนรู้ที่ 1', indicators: '', concept: '', hours: '2', score: '10' }],
+        scoreRatio: '70 : 30 (ระหว่างภาค 70 คะแนน : ปลายภาค 30 คะแนน)',
+        kpaRatio: '60 : 20 : 20 (รวม 100 คะแนน)',
+        assessments: [{ title: 'ก่อนสอบกลางภาค', score: '20', method: 'ตรวจใบงาน', tool: 'แบบประเมินผลงาน', indicators: '', duration: 'ตลอดภาคเรียน' }],
+        tasks: [{ title: 'ใบงาน/กิจกรรม', indicators: '', workType: 'เดี่ยว', dueDate: 'หลังจบหน่วย' }],
+        headOfDept: 'นางญานี อนันตอาจ',
+        deputyDirector: 'นางธิชาพร ยอดกัณหา',
+        schoolDirector: 'นายสังวร ยมรัตน์',
+        updatedAt: new Date().toISOString()
+      };
+      state.syllabi.unshift(created);
+      state.activeId = id;
+      saveState();
+      navigateTo('editor');
+      showToast('สร้างโครงการสอนใหม่ (โครงร่าง) แล้ว');
+    }
+
+    function duplicateActiveSyllabus() {
+      const cur = getActiveSyllabus();
+      if (!cur) return;
+      const copy = JSON.parse(JSON.stringify(cur));
+      copy.id = 'syllabus-' + Date.now();
+      copy.status = 'draft';
+      copy.courseName = cur.courseName + ' (สำเนา)';
+      copy.updatedAt = new Date().toISOString();
+      state.syllabi.unshift(copy);
+      state.activeId = copy.id;
+      saveState();
+      renderAll();
+      showToast('ทำสำเนาโครงการสอนเรียบร้อยแล้ว');
+    }
+
+    function deleteSyllabusById(id) {
+      if (state.syllabi.length <= 1) {
+        showToast('ต้องมีโครงการสอนอย่างน้อย 1 รายการในระบบ');
+        return;
+      }
+      const target = state.syllabi.find(s => s.id === id);
+      if (!target) return;
+      openConfirmModal(
+        'ยืนยันการลบโครงการสอน',
+        `ต้องการลบโครงการสอน "${target.courseCode} ${target.courseName}" ออกจากระบบหรือไม่?`,
+        'ลบรายการ',
+        () => {
+          state.syllabi = state.syllabi.filter(s => s.id !== id);
+          if (state.activeId === id) {
+            state.activeId = state.syllabi[0].id;
+          }
+          saveState();
+          renderAll();
+          showToast('ลบโครงการสอนเรียบร้อยแล้ว');
+        }
+      );
+    }
+
+    function confirmDeleteActive() {
+      const cur = getActiveSyllabus();
+      if (cur) deleteSyllabusById(cur.id);
+    }
+
+    function confirmResetDefaults() {
+      openConfirmModal(
+        'คืนค่าโครงการสอนเริ่มต้น',
+        'ระบบจะกู้คืนข้อมูลโครงการสอนต้นฉบับ ส23105 และ ส22107 กลับมาเหมือนเดิม ข้อมูลที่แก้ไขไว้จะถูกแทนที่',
+        'คืนค่าเริ่มต้น',
+        () => {
+          state.syllabi = getDefaultSyllabi();
+          state.activeId = state.syllabi[0].id;
+          saveState();
+          renderAll();
+          showToast('คืนค่าโครงการสอนต้นฉบับเรียบร้อยแล้ว');
+        }
+      );
+    }
+
+    function updateField(field, value) {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s[field] = value;
+      s.updatedAt = new Date().toISOString();
+      saveState();
+      updateSelectorOptions();
+      renderOverviewKPIs();
+    }
+
+    function updateTeachers(value) {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s.teachers = value.split('\n').map(t => t.trim()).filter(Boolean);
+      s.updatedAt = new Date().toISOString();
+      saveState();
+    }
+
+    function handlePdfUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) {
+        showToast('ไฟล์ PDF ใหญ่เกิน 3 MB สำหรับบันทึกในเบราว์เซอร์ แนะนำใช้ลิงก์ URL แทน');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          const s = getActiveSyllabus();
+          if (!s) return;
+          s.originalPdfUrl = reader.result;
+          s.updatedAt = new Date().toISOString();
+          saveState();
+          renderAll();
+          showToast('แนบไฟล์เอกสาร PDF ต้นฉบับเรียบร้อยแล้ว');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addIndicator() {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s.indicators.push({ code: '', description: '' });
+      saveState();
+      renderEditorIndicators();
+    }
+    function updateIndicator(idx, key, val) {
+      const s = getActiveSyllabus();
+      if (!s || !s.indicators[idx]) return;
+      s.indicators[idx][key] = val;
+      saveState();
+    }
+    function removeIndicator(idx) {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s.indicators.splice(idx, 1);
+      saveState();
+      renderEditorIndicators();
+    }
+
+    function addUnitRow() {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s.units.push({ period: String(s.units.length + 1), unitName: '', indicators: '', concept: '', hours: '2', score: '5' });
+      saveState();
+      renderEditorUnits();
+    }
+    function updateUnit(idx, key, val) {
+      const s = getActiveSyllabus();
+      if (!s || !s.units[idx]) return;
+      s.units[idx][key] = val;
+      saveState();
+    }
+    function removeUnit(idx) {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s.units.splice(idx, 1);
+      saveState();
+      renderEditorUnits();
+    }
+
+    function addAssessmentRow() {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s.assessments.push({ title: '', score: '10', method: '', tool: '', indicators: '', duration: '' });
+      saveState();
+      renderEditorAssessments();
+    }
+    function updateAssessment(idx, key, val) {
+      const s = getActiveSyllabus();
+      if (!s || !s.assessments[idx]) return;
+      s.assessments[idx][key] = val;
+      saveState();
+    }
+    function removeAssessment(idx) {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s.assessments.splice(idx, 1);
+      saveState();
+      renderEditorAssessments();
+    }
+
+    function addTaskRow() {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s.tasks.push({ title: '', indicators: '', workType: 'เดี่ยว', dueDate: '' });
+      saveState();
+      renderEditorTasks();
+    }
+    function updateTask(idx, key, val) {
+      const s = getActiveSyllabus();
+      if (!s || !s.tasks[idx]) return;
+      s.tasks[idx][key] = val;
+      saveState();
+    }
+    function removeTask(idx) {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      s.tasks.splice(idx, 1);
+      saveState();
+      renderEditorTasks();
+    }
+
+    function renderOverviewKPIs() {
+      const activeCount = state.syllabi.filter(s => s.status !== 'draft').length;
+      const draftCount = state.syllabi.length - activeCount;
+      const totalUnits = state.syllabi.reduce((sum, s) => sum + (s.units?.length || 0), 0);
+      const totalIndicators = state.syllabi.reduce((sum, s) => sum + (s.indicators?.length || 0), 0);
+      const totalPdfs = state.syllabi.filter(s => safePdfUrl(s.originalPdfUrl)).length;
+
+      document.getElementById('nav-count-badge').textContent = `${activeCount}/${state.syllabi.length}`;
+      document.getElementById('kpi-total-count').textContent = state.syllabi.length;
+      document.getElementById('kpi-status-sub').textContent = `เปิดใช้งาน ${activeCount} · โครงร่าง ${draftCount}`;
+      document.getElementById('kpi-total-units').textContent = totalUnits;
+      document.getElementById('kpi-total-indicators').textContent = totalIndicators;
+      document.getElementById('kpi-total-pdfs').textContent = totalPdfs;
+    }
+
+    function renderOverview() {
+      renderOverviewKPIs();
+      const grid = document.getElementById('syllabus-cards-grid');
+      if (!grid) return;
+
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('filter-status')?.value || 'all';
+
+      const filtered = state.syllabi.filter(s => {
+        const matchStatus =
+          statusFilter === 'all' ||
+          (statusFilter === 'active' && s.status !== 'draft') ||
+          (statusFilter === 'draft' && s.status === 'draft');
+        const haystack = [s.courseCode, s.courseName, s.gradeLevel, (s.teachers || []).join(' ')].join(' ').toLowerCase();
+        return matchStatus && (!q || haystack.includes(q));
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-purple-200 p-10 text-center text-sm text-gray-500">ไม่พบโครงการสอนที่ตรงกับเงื่อนไขการค้นหา</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => {
+        const isActive = s.status !== 'draft';
+        const pdfUrl = safePdfUrl(s.originalPdfUrl);
+        const totalHours = (s.units || []).reduce((acc, u) => acc + (parseFloat(u.hours) || 0), 0);
+        const totalScore = (s.units || []).reduce((acc, u) => acc + (parseFloat(u.score) || 0), 0);
+
+        return `
+          <article class="rounded-2xl border transition overflow-hidden flex flex-col justify-between ${
+            isActive ? 'bg-white border-purple-200 shadow-sm hover:shadow-md' : 'bg-gray-50/90 border-dashed border-gray-300 opacity-90'
+          }">
+            <div>
+              <div class="px-5 py-3.5 bg-gradient-to-r ${isActive ? 'from-[#5B2072] to-[#814297]' : 'from-gray-600 to-gray-500'} text-white flex items-start justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-brand-gold text-gray-900 font-heading font-bold text-xs">${escapeHTML(s.courseCode)}</span>
+                    <span class="text-xs text-purple-100">${escapeHTML(s.gradeLevel)} · ${escapeHTML(s.creditsAndHours)}</span>
+                  </div>
+                  <h3 class="font-heading font-bold text-base sm:text-lg mt-1 leading-snug">${escapeHTML(s.courseName)}</h3>
+                </div>
+                <button type="button" onclick="toggleStatusById('${escapeHTML(s.id)}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-heading font-semibold border transition ${
+                  isActive
+                    ? 'bg-emerald-500/20 border-emerald-300 text-emerald-100 hover:bg-emerald-500/30'
+                    : 'bg-amber-400/20 border-amber-300 text-amber-100 hover:bg-amber-400/30'
+                }">
+                  ${isActive ? 'เปิดใช้งาน' : 'โครงร่าง'}
+                </button>
+              </div>
+
+              <div class="p-5 space-y-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+                  <span class="inline-flex items-center gap-1.5 bg-purple-50 text-brand-dark px-2.5 py-1 rounded-lg font-medium">
+                    <i class="fa-solid fa-chalkboard-user text-brand-purple"></i>
+                    ${escapeHTML((s.teachers || []).join(', ') || 'ไม่ระบุครูผู้สอน')}
+                  </span>
+                  <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 px-2.5 py-1 rounded-lg font-medium">
+                    <i class="fa-regular fa-calendar"></i>
+                    ${escapeHTML(s.semester)}
+                  </span>
+                </div>
+
+                <p class="text-xs sm:text-sm text-gray-600 line-clamp-3 leading-relaxed">${escapeHTML(s.description || 'ยังไม่มีคำอธิบายรายวิชา')}</p>
+
+                <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+                  <div class="rounded-xl bg-brand-light/60 border border-purple-100 p-2">
+                    <div class="text-[11px] text-gray-500">ตัวชี้วัด</div>
+                    <div class="font-heading font-bold text-sm text-brand-purple tabular-nums">${(s.indicators || []).length} ข้อ</div>
+                  </div>
+                  <div class="rounded-xl bg-brand-light/60 border border-purple-100 p-2">
+                    <div class="text-[11px] text-gray-500">กำหนดการสอน</div>
+                    <div class="font-heading font-bold text-sm text-brand-dark tabular-nums">${(s.units || []).length} รายการ (${totalHours} ชม.)</div>
+                  </div>
+                  <div class="rounded-xl bg-brand-light/60 border border-purple-100 p-2">
+                    <div class="text-[11px] text-gray-500">คะแนนเก็บ/กลาง</div>
+                    <div class="font-heading font-bold text-sm text-emerald-700 tabular-nums">${totalScore} คะแนน</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 py-3 bg-gray-50 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openSyllabusInEditor('${escapeHTML(s.id)}')" class="px-3 py-1.5 rounded-xl bg-brand-purple hover:bg-brand-dark text-white font-heading font-semibold text-xs transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-pen-to-square"></i> แก้ไขข้อมูล
+                </button>
+                <button type="button" onclick="openSyllabusOriginal('${escapeHTML(s.id)}', 'a4')" class="px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-brand-purple font-heading font-semibold text-xs transition flex items-center gap-1.5">
+                  <i class="fa-solid fa-file-lines"></i> ดูตัวอย่าง A4
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${
+                  pdfUrl
+                    ? `<button type="button" onclick="openSyllabusOriginal('${escapeHTML(s.id)}', 'pdf')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-heading font-semibold text-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf"></i> PDF ต้นฉบับ
+                      </button>`
+                    : `<span class="text-[11px] text-gray-400 px-2">ยังไม่แนบ PDF</span>`
+                }
+                <button type="button" onclick="deleteSyllabusById('${escapeHTML(s.id)}')" aria-label="ลบโครงการสอน" class="p-1.5 rounded-lg text-gray-400 hover:bg-red-50 hover:text-red-600 transition">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function updateSelectorOptions() {
+      const optHtml = state.syllabi.map(s => {
+        const prefix = s.status === 'draft' ? '[โครงร่าง] ' : '';
+        return `<option value="${escapeHTML(s.id)}" ${s.id === state.activeId ? 'selected' : ''}>${prefix}${escapeHTML(s.courseCode)} · ${escapeHTML(s.courseName)}</option>`;
+      }).join('');
+      const edSel = document.getElementById('editor-selector');
+      const orgSel = document.getElementById('original-selector');
+      if (edSel) edSel.innerHTML = optHtml;
+      if (orgSel) orgSel.innerHTML = optHtml;
+    }
+
+    function renderEditorIndicators() {
+      const s = getActiveSyllabus();
+      const list = document.getElementById('f-indicators-list');
+      if (!s || !list) return;
+      if (!s.indicators.length) {
+        list.innerHTML = '<p class="text-xs text-gray-400 text-center py-3">ยังไม่มีตัวชี้วัด คลิก "+ เพิ่มตัวชี้วัด"</p>';
+        return;
+      }
+      list.innerHTML = s.indicators.map((ind, idx) => `
+        <div class="flex flex-col sm:flex-row gap-2 items-start sm:items-center bg-gray-50 p-2.5 rounded-xl border border-gray-200">
+          <span class="text-xs font-mono font-bold text-brand-purple w-6 text-center">${idx + 1}.</span>
+          <input type="text" value="${escapeHTML(ind.code)}" oninput="updateIndicator(${idx}, 'code', this.value)" placeholder="รหัสตัวชี้วัด (เช่น ส 3.1 ม.2/1)" class="w-full sm:w-44 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-dark outline-none focus:border-brand-purple" />
+          <input type="text" value="${escapeHTML(ind.description)}" oninput="updateIndicator(${idx}, 'description', this.value)" placeholder="คำอธิบายตัวชี้วัด..." class="flex-1 w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-brand-purple" />
+          <button type="button" onclick="removeIndicator(${idx})" class="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      `).join('');
+    }
+
+    function renderEditorUnits() {
+      const s = getActiveSyllabus();
+      const tbody = document.getElementById('f-units-tbody');
+      if (!s || !tbody) return;
+      tbody.innerHTML = s.units.map((u, idx) => `
+        <tr class="hover:bg-purple-50/30 align-top">
+          <td class="p-2"><input type="text" value="${escapeHTML(u.period)}" oninput="updateUnit(${idx}, 'period', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs" /></td>
+          <td class="p-2"><textarea rows="2" oninput="updateUnit(${idx}, 'unitName', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs">${escapeHTML(u.unitName)}</textarea></td>
+          <td class="p-2"><textarea rows="2" oninput="updateUnit(${idx}, 'indicators', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs">${escapeHTML(u.indicators)}</textarea></td>
+          <td class="p-2"><textarea rows="2" oninput="updateUnit(${idx}, 'concept', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs">${escapeHTML(u.concept)}</textarea></td>
+          <td class="p-2"><input type="text" value="${escapeHTML(u.hours)}" oninput="updateUnit(${idx}, 'hours', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-center tabular-nums" /></td>
+          <td class="p-2"><input type="text" value="${escapeHTML(u.score)}" oninput="updateUnit(${idx}, 'score', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-center tabular-nums" /></td>
+          <td class="p-2 text-center"><button type="button" onclick="removeUnit(${idx})" class="p-1.5 text-gray-400 hover:text-red-600"><i class="fa-solid fa-trash-can"></i></button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderEditorAssessments() {
+      const s = getActiveSyllabus();
+      const tbody = document.getElementById('f-assessments-tbody');
+      if (!s || !tbody) return;
+      tbody.innerHTML = s.assessments.map((a, idx) => `
+        <tr class="align-top">
+          <td class="p-2"><input type="text" value="${escapeHTML(a.title)}" oninput="updateAssessment(${idx}, 'title', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs" /></td>
+          <td class="p-2"><input type="text" value="${escapeHTML(a.score)}" oninput="updateAssessment(${idx}, 'score', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs text-center tabular-nums" /></td>
+          <td class="p-2"><textarea rows="2" oninput="updateAssessment(${idx}, 'method', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs">${escapeHTML(a.method)}</textarea></td>
+          <td class="p-2"><textarea rows="2" oninput="updateAssessment(${idx}, 'tool', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs">${escapeHTML(a.tool)}</textarea></td>
+          <td class="p-2"><textarea rows="2" oninput="updateAssessment(${idx}, 'indicators', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs">${escapeHTML(a.indicators)}</textarea></td>
+          <td class="p-2"><input type="text" value="${escapeHTML(a.duration)}" oninput="updateAssessment(${idx}, 'duration', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs" /></td>
+          <td class="p-2 text-center"><button type="button" onclick="removeAssessment(${idx})" class="p-1.5 text-gray-400 hover:text-red-600"><i class="fa-solid fa-trash-can"></i></button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderEditorTasks() {
+      const s = getActiveSyllabus();
+      const tbody = document.getElementById('f-tasks-tbody');
+      if (!s || !tbody) return;
+      tbody.innerHTML = s.tasks.map((t, idx) => `
+        <tr class="align-top">
+          <td class="p-2 text-center text-xs font-mono font-bold text-gray-600 pt-3">${idx + 1}</td>
+          <td class="p-2"><textarea rows="2" oninput="updateTask(${idx}, 'title', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs">${escapeHTML(t.title)}</textarea></td>
+          <td class="p-2"><input type="text" value="${escapeHTML(t.indicators)}" oninput="updateTask(${idx}, 'indicators', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs" /></td>
+          <td class="p-2">
+            <select onchange="updateTask(${idx}, 'workType', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs bg-white">
+              <option value="เดี่ยว" ${t.workType === 'เดี่ยว' ? 'selected' : ''}>เดี่ยว</option>
+              <option value="กลุ่ม" ${t.workType === 'กลุ่ม' ? 'selected' : ''}>กลุ่ม</option>
+              <option value="เดี่ยว/กลุ่ม" ${t.workType === 'เดี่ยว/กลุ่ม' ? 'selected' : ''}>เดี่ยว/กลุ่ม</option>
+            </select>
+          </td>
+          <td class="p-2"><input type="text" value="${escapeHTML(t.dueDate)}" oninput="updateTask(${idx}, 'dueDate', this.value)" class="w-full rounded-lg border border-gray-300 px-2 py-1.5 text-xs" /></td>
+          <td class="p-2 text-center"><button type="button" onclick="removeTask(${idx})" class="p-1.5 text-gray-400 hover:text-red-600"><i class="fa-solid fa-trash-can"></i></button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderEditorPage() {
+      updateSelectorOptions();
+      const s = getActiveSyllabus();
+      if (!s) return;
+
+      const statusBtn = document.getElementById('editor-status-btn');
+      if (statusBtn) {
+        const isActive = s.status !== 'draft';
+        statusBtn.className = isActive
+          ? 'px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-heading font-semibold transition flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-heading font-semibold transition flex items-center gap-1.5';
+        statusBtn.innerHTML = `<i class="fa-solid ${isActive ? 'fa-toggle-on text-emerald-600' : 'fa-toggle-off text-amber-600'} text-sm"></i><span>${isActive ? 'เปิดใช้งาน' : 'ปิดใช้งาน (โครงร่าง)'}</span>`;
+      }
+
+      document.getElementById('f-courseCode').value = s.courseCode || '';
+      document.getElementById('f-courseName').value = s.courseName || '';
+      document.getElementById('f-gradeLevel').value = s.gradeLevel || '';
+      document.getElementById('f-creditsAndHours').value = s.creditsAndHours || '';
+      document.getElementById('f-semester').value = s.semester || '';
+      document.getElementById('f-teachers').value = (s.teachers || []).join('\n');
+      document.getElementById('f-originalPdfUrl').value = s.originalPdfUrl || '';
+      document.getElementById('f-description').value = s.description || '';
+      document.getElementById('f-scoreRatio').value = s.scoreRatio || '';
+      document.getElementById('f-kpaRatio').value = s.kpaRatio || '';
+      document.getElementById('f-headOfDept').value = s.headOfDept || '';
+      document.getElementById('f-deputyDirector').value = s.deputyDirector || '';
+      document.getElementById('f-schoolDirector').value = s.schoolDirector || '';
+
+      renderEditorIndicators();
+      renderEditorUnits();
+      renderEditorAssessments();
+      renderEditorTasks();
+    }
+
+    function buildFormattedDocumentHTML(s) {
+      if (!s) return '';
+      const teachersHtml = (s.teachers || []).map(t => `<div>${escapeHTML(t)}</div>`).join('') || '<div>-</div>';
+      const indicatorsHtml = (s.indicators || []).map((ind, idx) =>
+        `<tr>
+          <td style="padding:4px 6px; vertical-align:top; width:30px;">${idx + 1}.</td>
+          <td style="padding:4px 6px; vertical-align:top; font-weight:700; width:125px; white-space:nowrap;">${escapeHTML(ind.code)}</td>
+          <td style="padding:4px 6px; vertical-align:top;">${escapeHTML(ind.description)}</td>
+        </tr>`
+      ).join('');
+
+      const totalHours = (s.units || []).reduce((acc, u) => acc + (parseFloat(u.hours) || 0), 0);
+      const totalUnitScore = (s.units || []).reduce((acc, u) => acc + (parseFloat(u.score) || 0), 0);
+
+      const unitsRowsHtml = (s.units || []).map(u => `
+        <tr>
+          <td style="border:1px solid #333; padding:5px 6px; text-align:center; vertical-align:top;">${escapeHTML(u.period)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; vertical-align:top; font-weight:600;">${escapeHTML(u.unitName)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; vertical-align:top; white-space:pre-line;">${escapeHTML(u.indicators)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; vertical-align:top; white-space:pre-line;">${escapeHTML(u.concept)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; text-align:center; vertical-align:top;">${escapeHTML(u.hours)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; text-align:center; vertical-align:top;">${escapeHTML(u.score)}</td>
+        </tr>
+      `).join('');
+
+      const assessRowsHtml = (s.assessments || []).map(a => `
+        <tr>
+          <td style="border:1px solid #333; padding:5px 6px; vertical-align:top; font-weight:600;">${escapeHTML(a.title)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; text-align:center; vertical-align:top;">${escapeHTML(a.score)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; vertical-align:top;">${escapeHTML(a.method)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; vertical-align:top;">${escapeHTML(a.tool)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; vertical-align:top;">${escapeHTML(a.indicators)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; text-align:center; vertical-align:top;">${escapeHTML(a.duration)}</td>
+        </tr>
+      `).join('');
+
+      const taskRowsHtml = (s.tasks || []).map((t, idx) => `
+        <tr>
+          <td style="border:1px solid #333; padding:5px 6px; text-align:center; vertical-align:top;">${idx + 1}</td>
+          <td style="border:1px solid #333; padding:5px 6px; vertical-align:top;">${escapeHTML(t.title)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; vertical-align:top;">${escapeHTML(t.indicators)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; text-align:center; vertical-align:top;">${escapeHTML(t.workType)}</td>
+          <td style="border:1px solid #333; padding:5px 6px; text-align:center; vertical-align:top;">${escapeHTML(t.dueDate)}</td>
+        </tr>
+      `).join('');
+
+      const draftBanner = s.status === 'draft'
+        ? `<div style="margin-bottom:10px; padding:8px 12px; border:1px dashed #d97706; background:#fffbeb; color:#92400e; font-size:13px; font-weight:700; text-align:center;">สถานะโครงการสอน: ปิดใช้งาน (โครงร่าง / Draft)</div>`
+        : '';
+
+      return `
+        <div style="font-family:'Sarabun',sans-serif; color:#111; line-height:1.55;">
+          ${draftBanner}
+          <div style="text-align:center; margin-bottom:12px;">
+            <img src="/assets/aistudio/image_961e65d7.png" alt="ตราโรงเรียนนครสวรรค์" style="height:56px; margin:0 auto 6px;" onerror="this.style.display='none'" />
+            <div style="font-size:18px; font-weight:700; color:#521C68;">โครงการสอน (Course Syllabus)</div>
+            <div style="font-size:15px; font-weight:700;">รหัสวิชา ${escapeHTML(s.courseCode)} รายวิชา ${escapeHTML(s.courseName)} (${escapeHTML(s.gradeLevel)})</div>
+            <div style="font-size:14px;">จำนวน ${escapeHTML(s.creditsAndHours)} · ${escapeHTML(s.semester)}</div>
+            <div style="border-bottom:2px solid #742B90; margin-top:8px;"></div>
+          </div>
+
+          <div style="margin-bottom:10px; display:flex; gap:12px;">
+            <strong style="white-space:nowrap;">1. ชื่อครูผู้สอน:</strong>
+            <div>${teachersHtml}</div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <strong>2. คำอธิบายรายวิชา</strong>
+            <div style="margin-top:4px; text-align:justify; white-space:pre-line; text-indent:24px;">${escapeHTML(s.description)}</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <strong>3. มาตรฐานการเรียนรู้/ตัวชี้วัด (รวมทั้งหมด ${(s.indicators || []).length} ตัวชี้วัด)</strong>
+            <table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:13.5px;">${indicatorsHtml}</table>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <strong>4. กำหนดการสอนและกิจกรรมตลอดภาคเรียน</strong>
+            <table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:13px;">
+              <thead>
+                <tr style="background:#F6EEF9; color:#521C68;">
+                  <th style="border:1px solid #333; padding:6px;">ที่/สัปดาห์</th>
+                  <th style="border:1px solid #333; padding:6px;">ชื่อหน่วยการเรียนรู้</th>
+                  <th style="border:1px solid #333; padding:6px;">ตัวชี้วัด</th>
+                  <th style="border:1px solid #333; padding:6px;">สาระสำคัญ/ความคิดรวบยอด</th>
+                  <th style="border:1px solid #333; padding:6px;">เวลา (ชม.)</th>
+                  <th style="border:1px solid #333; padding:6px;">คะแนน</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${unitsRowsHtml}
+                <tr style="background:#FBF6E6; font-weight:700;">
+                  <td colspan="4" style="border:1px solid #333; padding:6px; text-align:right;">รวมตลอดภาคเรียน (${escapeHTML(s.scoreRatio)})</td>
+                  <td style="border:1px solid #333; padding:6px; text-align:center;">${totalHours}</td>
+                  <td style="border:1px solid #333; padding:6px; text-align:center;">${totalUnitScore}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="margin-top:6px; font-size:13px;"><strong>อัตราส่วนคะแนน:</strong> ${escapeHTML(s.scoreRatio)} · <strong>K : P : A =</strong> ${escapeHTML(s.kpaRatio)}</div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <strong>5.1 แผนการวัดผล</strong>
+            <table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:13px;">
+              <thead>
+                <tr style="background:#F6EEF9; color:#521C68;">
+                  <th style="border:1px solid #333; padding:6px;">การประเมิน</th>
+                  <th style="border:1px solid #333; padding:6px;">คะแนน</th>
+                  <th style="border:1px solid #333; padding:6px;">วิธีวัด</th>
+                  <th style="border:1px solid #333; padding:6px;">ชนิดของเครื่องมือ</th>
+                  <th style="border:1px solid #333; padding:6px;">ตัวชี้วัด</th>
+                  <th style="border:1px solid #333; padding:6px;">เวลาที่ใช้</th>
+                </tr>
+              </thead>
+              <tbody>${assessRowsHtml}</tbody>
+            </table>
+          </div>
+
+          <div style="margin-bottom:18px;">
+            <strong>5.2 กำหนดภาระงานนักเรียน (${(s.tasks || []).length} ชิ้น)</strong>
+            <table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:13px;">
+              <thead>
+                <tr style="background:#F6EEF9; color:#521C68;">
+                  <th style="border:1px solid #333; padding:6px;">ที่</th>
+                  <th style="border:1px solid #333; padding:6px;">ชื่องาน</th>
+                  <th style="border:1px solid #333; padding:6px;">ตัวชี้วัด</th>
+                  <th style="border:1px solid #333; padding:6px;">ประเภทงาน</th>
+                  <th style="border:1px solid #333; padding:6px;">กำหนดส่ง</th>
+                </tr>
+              </thead>
+              <tbody>${taskRowsHtml}</tbody>
+            </table>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:24px; font-size:13.5px; text-align:center;">
+            <div>
+              <div>ลงชื่อ..............................................ผู้รับรอง</div>
+              <div style="margin-top:4px; font-weight:600;">(${escapeHTML(s.headOfDept)})</div>
+              <div style="font-size:12.5px; color:#444;">หัวหน้า${escapeHTML(s.subjectGroup)}</div>
+            </div>
+            <div>
+              <div>ลงชื่อ..............................................ผู้อนุมัติ</div>
+              <div style="margin-top:4px; font-weight:600;">(${escapeHTML(s.deputyDirector)})</div>
+              <div style="font-size:12.5px; color:#444;">รองผู้อำนวยการฯ กลุ่มบริหารวิชาการ</div>
+            </div>
+          </div>
+          <div style="margin-top:18px; text-align:center; font-size:13.5px;">
+            <div>ลงชื่อ..............................................</div>
+            <div style="margin-top:4px; font-weight:600;">(${escapeHTML(s.schoolDirector)})</div>
+            <div style="font-size:12.5px; color:#444;">ผู้อำนวยการ${escapeHTML(s.schoolName)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOriginalPage() {
+      updateSelectorOptions();
+      const s = getActiveSyllabus();
+      if (!s) return;
+
+      const pdfUrl = safePdfUrl(s.originalPdfUrl);
+      const isPdfMode = state.originalSubMode === 'pdf';
+
+      const btnPdf = document.getElementById('btn-mode-pdf');
+      const btnA4 = document.getElementById('btn-mode-a4');
+      if (btnPdf && btnA4) {
+        btnPdf.className = isPdfMode
+          ? 'px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition flex items-center gap-1.5 bg-brand-purple text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition flex items-center gap-1.5 text-brand-dark hover:bg-white';
+        btnA4.className = !isPdfMode
+          ? 'px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition flex items-center gap-1.5 bg-brand-purple text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-heading font-semibold transition flex items-center gap-1.5 text-brand-dark hover:bg-white';
+      }
+
+      const newTabLink = document.getElementById('original-pdf-newtab');
+      if (newTabLink) {
+        if (pdfUrl) {
+          newTabLink.href = pdfUrl;
+          newTabLink.classList.remove('hidden');
+        } else {
+          newTabLink.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('original-pdf-pane').classList.toggle('hidden', !isPdfMode);
+      document.getElementById('original-a4-pane').classList.toggle('hidden', isPdfMode);
+
+      if (isPdfMode) {
+        document.getElementById('pdf-banner-title').textContent = `เอกสารตัวอย่างต้นฉบับ: ${s.courseCode} ${s.courseName} (PDF)`;
+        const host = document.getElementById('pdf-viewer-host');
+        if (pdfUrl) {
+          host.innerHTML = `<iframe src="${escapeHTML(pdfUrl)}" title="เอกสารต้นฉบับ ${escapeHTML(s.courseCode)}" class="w-full h-[820px] border-0"></iframe>`;
+        } else {
+          host.innerHTML = `
+            <div class="p-12 text-center space-y-3">
+              <i class="fa-solid fa-file-pdf text-4xl text-gray-300"></i>
+              <p class="text-sm text-gray-600">โครงการสอนนี้ยังไม่มีไฟล์ PDF ต้นฉบับแนบไว้</p>
+              <button type="button" onclick="navigateTo('editor')" class="px-4 py-2 rounded-xl bg-brand-purple text-white text-xs font-heading font-semibold">ไปหน้าแก้ไขเพื่อแนบไฟล์ PDF</button>
+            </div>
+          `;
+        }
+      } else {
+        document.getElementById('a4-document').innerHTML = buildFormattedDocumentHTML(s);
+      }
+    }
+
+    function renderAll() {
+      renderOverview();
+      if (state.currentPage === 'editor') renderEditorPage();
+      if (state.currentPage === 'original') renderOriginalPage();
+    }
+
+    function copyFormattedToClipboard() {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      const buf = document.getElementById('clipboard-buffer');
+      buf.innerHTML = buildFormattedDocumentHTML(s);
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(buf);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand('copy');
+        sel.removeAllRanges();
+        showToast('คัดลอกรูปแบบเอกสารพร้อมวางใน Google Docs แล้ว');
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาใช้ปุ่มดาวน์โหลด .DOC');
+      }
+    }
+
+    function downloadDocFile() {
+      const s = getActiveSyllabus();
+      if (!s) return;
+      const htmlContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>${escapeHTML(s.courseCode)}</title></head><body>${buildFormattedDocumentHTML(s)}</body></html>`;
+      const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `โครงการสอน_${s.courseCode || 'syllabus'}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ .DOC เรียบร้อยแล้ว');
+    }
+
+    function printDocument() {
+      if (state.originalSubMode !== 'a4') {
+        setOriginalSubMode('a4');
+      }
+      setTimeout(() => window.print(), 150);
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state.syllabi, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `course_syllabus_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ส่งออกไฟล์สำรองข้อมูล JSON เรียบร้อยแล้ว');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const list = Array.isArray(parsed) ? parsed : parsed?.syllabi;
+          if (!Array.isArray(list) || !list.length) {
+            showToast('ไฟล์ JSON ไม่มีข้อมูลโครงการสอนที่ถูกต้อง');
+            return;
+          }
+          state.syllabi = normalizeSyllabi(list);
+          state.activeId = state.syllabi[0].id;
+          saveState();
+          renderAll();
+          showToast(`นำเข้าโครงการสอนสำเร็จ ${state.syllabi.length} รายการ`);
+        } catch (e) {
+          showToast('ไม่สามารถอ่านไฟล์ JSON ได้');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>

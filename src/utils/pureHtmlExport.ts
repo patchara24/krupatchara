@@ -3,7 +3,6 @@ import { SCHOOL_LOGO_URL } from '../data/seedData';
 import { KmDatabaseState } from '../types/km';
 
 export interface PureHtmlExportOptions {
-  spreadsheetId?: string;
   appsScriptUrl?: string;
   assetBaseUrl?: string;
   bannerUrlOverride?: string;
@@ -48,7 +47,6 @@ export function generatePureHtmlGoogleSitesPage(
   options: PureHtmlExportOptions = {}
 ): string {
   const assetBaseUrl = (options.assetBaseUrl ?? '').trim();
-  const spreadsheetId = (options.spreadsheetId ?? sourceState.sync.spreadsheetId ?? '').trim();
   const appsScriptUrl = (options.appsScriptUrl ?? sourceState.sync.appsScriptUrl ?? '').trim();
   const defaultReadOnly = options.defaultReadOnly ?? true;
 
@@ -99,7 +97,6 @@ export function generatePureHtmlGoogleSitesPage(
     topics: normalizedTopics,
     sync: {
       ...sourceState.sync,
-      spreadsheetId,
       appsScriptUrl,
     },
   };
@@ -108,7 +105,6 @@ export function generatePureHtmlGoogleSitesPage(
   const seedJson = safeJsonForHtmlScript({
     state: cleanSeedState,
     config: {
-      spreadsheetId,
       appsScriptUrl,
       defaultReadOnly,
       embedMode: options.embedMode ?? 'google-sites',
@@ -190,8 +186,7 @@ export function generatePureHtmlGoogleSitesPage(
 
     var SEED_BUNDLE = JSON.parse(document.getElementById('km-seed-json').textContent || '{}');
     var CONFIG = SEED_BUNDLE.config || {};
-    var STORAGE_KEY = 'nssc-km-pure-html-v2-' + (CONFIG.spreadsheetId || 'default');
-    var SHEET_NAMES = ['Categories', 'Menus', 'Menu_Content', 'Evidence_Items', 'Schedule', 'Profile_Workload'];
+    var STORAGE_KEY = 'nssc-km-pure-html-v3-' + ((SEED_BUNDLE.state && SEED_BUNDLE.state.sync && SEED_BUNDLE.state.sync.driveFolderId) || 'default');
     var DAYS = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์'];
     var PERIOD_TIMES = {
       0: '07:40–08:35',
@@ -200,10 +195,8 @@ export function generatePureHtmlGoogleSitesPage(
     };
 
     var params = new URLSearchParams(window.location.search);
-    var SPREADSHEET_ID = (params.get('sheetId') || CONFIG.spreadsheetId || '').trim();
     var APPS_SCRIPT_URL = (params.get('scriptUrl') || CONFIG.appsScriptUrl || '').trim();
     var isAdminUnlocked = false;
-    var writePassword = '';
     var activeSection = 'home';
     var activeTopicId = '';
     var editingTopic = false;
@@ -217,7 +210,7 @@ export function generatePureHtmlGoogleSitesPage(
     var lightboxAttachment = null;
     var showUnlockModal = false;
     var unlockError = '';
-    var syncStatus = { loading: false, source: 'ข้อมูลเริ่มต้น (Local)', error: '', lastSynced: '' };
+    var syncStatus = { source: 'ข้อมูลในเบราว์เซอร์ (Local)', lastSynced: '' };
 
     function clone(obj) {
       return JSON.parse(JSON.stringify(obj));
@@ -279,7 +272,6 @@ export function generatePureHtmlGoogleSitesPage(
       if (SEED_BUNDLE.state && Array.isArray(SEED_BUNDLE.state.pdfDocuments)) {
         base.pdfDocuments = SEED_BUNDLE.state.pdfDocuments;
       }
-      if (SPREADSHEET_ID) base.sync.spreadsheetId = SPREADSHEET_ID;
       if (APPS_SCRIPT_URL) base.sync.appsScriptUrl = APPS_SCRIPT_URL;
       return base;
     }
@@ -480,400 +472,6 @@ export function generatePureHtmlGoogleSitesPage(
       };
     }
 
-    function normalizeStatus(raw, fallback) {
-      return (raw === 'ครบถ้วน' || raw === 'กำลังดำเนินการ' || raw === 'รอตรวจสอบ') ? raw : fallback;
-    }
-
-    function applyRelationalTables(tables, sourceLabel) {
-      if (!tables || typeof tables !== 'object') return false;
-      var changed = false;
-
-      if (Array.isArray(tables.Categories) && tables.Categories.length >= 2) {
-        var nextCats = [];
-        for (var i = 1; i < tables.Categories.length; i++) {
-          var cr = tables.Categories[i];
-          if (!cr || !String(cr[0] || '').trim()) continue;
-          nextCats.push({
-            id: String(cr[0]).trim(),
-            title: String(cr[1] || cr[0]).trim(),
-            indicatorsLabel: String(cr[2] || 'ตัวชี้วัด').trim(),
-            sortOrder: Number(cr[3]) || i
-          });
-        }
-        if (nextCats.length > 0) {
-          state.categories = nextCats.sort(function (a, b) { return a.sortOrder - b.sortOrder; });
-          changed = true;
-        }
-      }
-
-      var catMap = {};
-      (state.categories || []).forEach(function (c) { catMap[c.id] = c; });
-
-      var contentByMenu = {};
-      if (Array.isArray(tables.Menu_Content) && tables.Menu_Content.length >= 2) {
-        for (var ci = 1; ci < tables.Menu_Content.length; ci++) {
-          var mcr = tables.Menu_Content[ci];
-          if (mcr && String(mcr[0] || '').trim()) {
-            contentByMenu[String(mcr[0]).trim()] = mcr;
-          }
-        }
-      }
-
-      var evByMenu = {};
-      var hasEvSheet = Array.isArray(tables.Evidence_Items) && tables.Evidence_Items.length >= 2;
-      if (hasEvSheet) {
-        for (var ei = 1; ei < tables.Evidence_Items.length; ei++) {
-          var er = tables.Evidence_Items[ei];
-          if (!er || !String(er[1] || '').trim()) continue;
-          var mid = String(er[1]).trim();
-          if (!evByMenu[mid]) evByMenu[mid] = [];
-          evByMenu[mid].push({
-            id: String(er[0] || ('ev-' + ei)).trim(),
-            title: String(er[3] || ''),
-            fileType: String(er[4] || 'เอกสาร'),
-            recordedDate: String(er[5] || ''),
-            linkUrl: String(er[6] || ''),
-            status: normalizeStatus(String(er[7] || ''), 'ครบถ้วน'),
-            note: String(er[8] || '')
-          });
-        }
-      }
-
-      var existingById = {};
-      (state.topics || []).forEach(function (t) { existingById[t.id] = t; });
-
-      if (Array.isArray(tables.Menus) && tables.Menus.length >= 2) {
-        var nextTopics = [];
-        for (var mi = 1; mi < tables.Menus.length; mi++) {
-          var mr = tables.Menus[mi];
-          if (!mr || !String(mr[0] || '').trim()) continue;
-          var id = String(mr[0]).trim();
-          var prev = existingById[id] || {};
-          var c = contentByMenu[id];
-          var domId = String(mr[1] || prev.domainId || (state.categories[0] && state.categories[0].id) || 'cat-curriculum').trim();
-          var catMeta = catMap[domId];
-
-          var metrics = prev.studentMetrics || [];
-          if (c && c[5]) {
-            try {
-              var pm = JSON.parse(c[5]);
-              if (Array.isArray(pm)) metrics = pm;
-            } catch (err) {}
-          }
-
-          var objRaw = c ? String(c[3] || '') : '';
-          var objectives = objRaw
-            ? objRaw.split('|').map(function (s) { return s.trim(); }).filter(Boolean)
-            : (prev.objectives || []);
-
-          nextTopics.push({
-            id: id,
-            domainId: domId,
-            domainTitle: (catMeta && catMeta.title) || String(mr[2] || prev.domainTitle || domId).trim(),
-            indicatorCountLabel: (catMeta && catMeta.indicatorsLabel) || prev.indicatorCountLabel || 'ตัวชี้วัด',
-            indicatorCode: String(mr[3] != null ? mr[3] : (prev.indicatorCode || '')),
-            menuTitle: String(mr[4] || (c && c[1]) || prev.menuTitle || id).trim(),
-            academicYear: String(mr[5] || prev.academicYear || '2569').trim(),
-            fiscalYear: String(mr[6] || prev.fiscalYear || '2569').trim(),
-            status: normalizeStatus(String(mr[7] || ''), prev.status || 'กำลังดำเนินการ'),
-            description: c ? String(c[2] || prev.description || '') : (prev.description || ''),
-            objectives: objectives,
-            studentOutcomes: c ? String(c[4] || prev.studentOutcomes || '') : (prev.studentOutcomes || ''),
-            studentMetrics: metrics,
-            reflection: c ? String(c[6] || prev.reflection || '') : (prev.reflection || ''),
-            improvementNotes: c ? String(c[7] || prev.improvementNotes || '') : (prev.improvementNotes || ''),
-            nextSteps: c ? String(c[8] || prev.nextSteps || '') : (prev.nextSteps || ''),
-            workspaceLinks: {
-              driveFolderUrl: c ? String(c[9] || (prev.workspaceLinks && prev.workspaceLinks.driveFolderUrl) || '') : ((prev.workspaceLinks && prev.workspaceLinks.driveFolderUrl) || ''),
-              sheetsUrl: c ? String(c[10] || (prev.workspaceLinks && prev.workspaceLinks.sheetsUrl) || '') : ((prev.workspaceLinks && prev.workspaceLinks.sheetsUrl) || ''),
-              docsUrl: c ? String(c[11] || (prev.workspaceLinks && prev.workspaceLinks.docsUrl) || '') : ((prev.workspaceLinks && prev.workspaceLinks.docsUrl) || ''),
-              slidesUrl: c ? String(c[12] || (prev.workspaceLinks && prev.workspaceLinks.slidesUrl) || '') : ((prev.workspaceLinks && prev.workspaceLinks.slidesUrl) || ''),
-              canvaUrl: c ? String(c[13] || (prev.workspaceLinks && prev.workspaceLinks.canvaUrl) || '') : ((prev.workspaceLinks && prev.workspaceLinks.canvaUrl) || '')
-            },
-            evidenceRows: evByMenu[id] || (hasEvSheet ? [] : (prev.evidenceRows || [])),
-            attachments: prev.attachments || [],
-            updatedAt: String(mr[9] || (c && c[14]) || prev.updatedAt || '')
-          });
-        }
-        if (nextTopics.length > 0) {
-          state.topics = nextTopics;
-          if (!nextTopics.some(function (t) { return t.id === activeTopicId; })) {
-            activeTopicId = nextTopics[0].id;
-          }
-          changed = true;
-        }
-      }
-
-      if (Array.isArray(tables.Schedule) && tables.Schedule.length >= 2) {
-        var nextSch = [];
-        for (var si = 1; si < tables.Schedule.length; si++) {
-          var sr = tables.Schedule[si];
-          if (!sr || !sr[1]) continue;
-          nextSch.push({
-            id: String(sr[0] || ('sc-' + si)).trim(),
-            day: DAYS.indexOf(String(sr[1])) >= 0 ? String(sr[1]) : 'จันทร์',
-            period: Number(sr[2]) || 1,
-            timeRange: String(sr[3] || ''),
-            subjectCode: String(sr[4] || ''),
-            subjectName: String(sr[5] || ''),
-            classroom: String(sr[6] || ''),
-            room: String(sr[7] || ''),
-            isActivity: String(sr[8]) === 'true'
-          });
-        }
-        if (nextSch.length > 0) {
-          state.schedule = nextSch;
-          changed = true;
-        }
-      }
-
-      if (Array.isArray(tables.Profile_Workload) && tables.Profile_Workload.length >= 2) {
-        var nextWl = [];
-        for (var wi = 1; wi < tables.Profile_Workload.length; wi++) {
-          var wr = tables.Profile_Workload[wi];
-          if (!wr || !wr[0]) continue;
-          if (wr[0] === 'workload') {
-            nextWl.push({
-              id: String(wr[1] || ('wl-' + wi)).trim(),
-              category: String(wr[2] || 'ภาระงาน'),
-              taskTitle: String(wr[3] || ''),
-              hoursPerWeek: Number(wr[4]) || 0,
-              detail: String(wr[5] || '')
-            });
-          } else if (wr[0] === 'profile') {
-            if (wr[1] === 'name' && wr[3]) state.profile.fullName = String(wr[3]);
-            if (wr[1] === 'school' && wr[3]) state.profile.schoolName = String(wr[3]);
-            if (wr[1] === 'email' && wr[3]) state.profile.email = String(wr[3]);
-          }
-        }
-        if (nextWl.length > 0) {
-          state.workload = nextWl;
-          changed = true;
-        }
-      }
-
-      if (changed) {
-        syncStatus.source = sourceLabel;
-        syncStatus.lastSynced = new Date().toLocaleString('th-TH');
-        syncStatus.error = '';
-        persistLocal();
-      }
-      return changed;
-    }
-
-    function toRelationalTables() {
-      var cats = (state.categories || []).slice().sort(function (a, b) { return (a.sortOrder || 0) - (b.sortOrder || 0); });
-      return {
-        Categories: [['category_id', 'category_title', 'indicators_label', 'sort_order']].concat(
-          cats.map(function (c) { return [c.id, c.title, c.indicatorsLabel || '', String(c.sortOrder || 1)]; })
-        ),
-        Menus: [['menu_id', 'category_id', 'category_title', 'indicator_code', 'menu_title', 'academic_year', 'fiscal_year', 'status', 'sort_order', 'updated_at']].concat(
-          (state.topics || []).map(function (t, i) {
-            return [t.id, t.domainId, t.domainTitle, t.indicatorCode, t.menuTitle, t.academicYear, t.fiscalYear, t.status, String(i + 1), t.updatedAt || ''];
-          })
-        ),
-        Menu_Content: [['menu_id', 'menu_title', 'description', 'objectives_pipe', 'student_outcomes', 'student_metrics_json', 'reflection', 'improvement_notes', 'next_steps', 'drive_url', 'sheets_url', 'docs_url', 'slides_url', 'canva_url', 'updated_at']].concat(
-          (state.topics || []).map(function (t) {
-            var wl = t.workspaceLinks || {};
-            return [t.id, t.menuTitle, t.description, (t.objectives || []).join(' | '), t.studentOutcomes, JSON.stringify(t.studentMetrics || []), t.reflection, t.improvementNotes || '', t.nextSteps, wl.driveFolderUrl || '', wl.sheetsUrl || '', wl.docsUrl || '', wl.slidesUrl || '', wl.canvaUrl || '', t.updatedAt || ''];
-          })
-        ),
-        Evidence_Items: [['evidence_id', 'menu_id', 'menu_title', 'title', 'file_type', 'recorded_date', 'link_url', 'status', 'note']].concat(
-          (state.topics || []).reduce(function (acc, t) {
-            (t.evidenceRows || []).forEach(function (ev) {
-              acc.push([ev.id, t.id, t.menuTitle, ev.title, ev.fileType, ev.recordedDate, ev.linkUrl, ev.status, ev.note || '']);
-            });
-            return acc;
-          }, [])
-        ),
-        Schedule: [['slot_id', 'day', 'period', 'time_range', 'subject_code', 'subject_name', 'classroom', 'room', 'is_activity']].concat(
-          (state.schedule || []).map(function (s) {
-            return [s.id, s.day, String(s.period), s.timeRange, s.subjectCode, s.subjectName, s.classroom, s.room, s.isActivity ? 'true' : 'false'];
-          })
-        ),
-        Profile_Workload: [
-          ['record_type', 'record_id', 'key_or_category', 'title', 'hours_per_week', 'detail'],
-          ['profile', 'name', 'ชื่อ-สกุล', state.profile.fullName, '', ''],
-          ['profile', 'position', 'ตำแหน่ง/วิทยฐานะ', state.profile.position + ' ' + state.profile.academicStanding, '', ''],
-          ['profile', 'school', 'โรงเรียน', state.profile.schoolName, '', ''],
-          ['profile', 'email', 'อีเมล', state.profile.email, '', '']
-        ].concat(
-          (state.workload || []).map(function (w) {
-            return ['workload', w.id, w.category, w.taskTitle, String(w.hoursPerWeek), w.detail];
-          })
-        )
-      };
-    }
-
-    function parseGvizText(txt) {
-      var s = txt.indexOf('{');
-      var e = txt.lastIndexOf('}');
-      if (s < 0 || e <= s) return null;
-      var parsed = JSON.parse(txt.slice(s, e + 1));
-      if (!parsed || parsed.status === 'error' || !parsed.table) return null;
-      var cols = parsed.table.cols || [];
-      var rows = parsed.table.rows || [];
-      var header = cols.map(function (c) { return String(c.label || c.id || '').trim(); });
-      var hasHeader = header.some(function (h) { return h.length > 0 && !/^[A-Z]+$/.test(h); });
-      var matrix = rows.map(function (r) {
-        return (r.c || []).map(function (cell) {
-          if (!cell) return '';
-          if (cell.f !== undefined && cell.f !== null) return String(cell.f);
-          if (cell.v !== undefined && cell.v !== null) return String(cell.v);
-          return '';
-        });
-      });
-      return hasHeader ? [header].concat(matrix) : matrix;
-    }
-
-    function jsonpCall(url) {
-      return new Promise(function (resolve, reject) {
-        var cbName = '__kmJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        var script = document.createElement('script');
-        var timer = setTimeout(function () {
-          cleanup();
-          reject(new Error('หมดเวลาเชื่อมต่อ Google Apps Script'));
-        }, 12000);
-        function cleanup() {
-          clearTimeout(timer);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-        window[cbName] = function (data) {
-          cleanup();
-          resolve(data);
-        };
-        script.onerror = function () {
-          cleanup();
-          reject(new Error('ไม่สามารถโหลด JSONP จาก Apps Script ได้'));
-        };
-        var sep = url.indexOf('?') >= 0 ? '&' : '?';
-        script.src = url + sep + 'callback=' + encodeURIComponent(cbName);
-        document.head.appendChild(script);
-      });
-    }
-
-    function pullFromGoogleSheetsLive(silent) {
-      if (!SPREADSHEET_ID && !APPS_SCRIPT_URL && !(window.google && window.google.script && window.google.script.run)) {
-        return Promise.resolve(false);
-      }
-      syncStatus.loading = true;
-      if (!silent) renderAll();
-
-      if (window.google && window.google.script && window.google.script.run) {
-        return new Promise(function (resolve) {
-          window.google.script.run
-            .withSuccessHandler(function (res) {
-              syncStatus.loading = false;
-              if (res && res.tables && applyRelationalTables(res.tables, 'Google Sheets (Apps Script)')) {
-                if (!silent) showToast('ซิงค์ฐานข้อมูล 6 ชีตจาก Google Sheets แล้ว');
-                renderAll();
-                resolve(true);
-                return;
-              }
-              renderAll();
-              resolve(false);
-            })
-            .withFailureHandler(function (err) {
-              syncStatus.loading = false;
-              syncStatus.error = (err && err.message) || 'ไม่สามารถดึงข้อมูลจาก Apps Script ได้';
-              renderAll();
-              resolve(false);
-            })
-            .getKmDatabaseFromSheets(SPREADSHEET_ID);
-        });
-      }
-
-      if (APPS_SCRIPT_URL) {
-        var jsonUrl = APPS_SCRIPT_URL + (APPS_SCRIPT_URL.indexOf('?') >= 0 ? '&' : '?') + 'mode=json&spreadsheetId=' + encodeURIComponent(SPREADSHEET_ID);
-        return jsonpCall(jsonUrl)
-          .then(function (res) {
-            syncStatus.loading = false;
-            if (res && res.tables && applyRelationalTables(res.tables, 'Google Sheets (Apps Script)')) {
-              if (!silent) showToast('ซิงค์ข้อมูล 6 ชีตจาก Google Sheets สำเร็จ');
-              renderAll();
-              return true;
-            }
-            return pullViaGviz(silent);
-          })
-          .catch(function () {
-            return pullViaGviz(silent);
-          });
-      }
-
-      return pullViaGviz(silent);
-    }
-
-    function pullViaGviz(silent) {
-      if (!SPREADSHEET_ID) {
-        syncStatus.loading = false;
-        renderAll();
-        return Promise.resolve(false);
-      }
-      var tables = {};
-      var loaded = 0;
-      return Promise.all(
-        SHEET_NAMES.map(function (name) {
-          var url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(SPREADSHEET_ID) + '/gviz/tq?tqx=out:json&headers=1&sheet=' + encodeURIComponent(name);
-          return fetch(url)
-            .then(function (r) { return r.ok ? r.text() : ''; })
-            .then(function (txt) {
-              if (!txt) return;
-              var m = parseGvizText(txt);
-              if (m && m.length >= 2) {
-                tables[name] = m;
-                loaded += 1;
-              }
-            })
-            .catch(function () {});
-        })
-      ).then(function () {
-        syncStatus.loading = false;
-        if (loaded > 0 && applyRelationalTables(tables, 'Google Sheets (' + loaded + ' ชีต)')) {
-          if (!silent) showToast('อัปเดตข้อมูลจาก Google Sheets (' + loaded + ' ชีต) แล้ว');
-          renderAll();
-          return true;
-        }
-        renderAll();
-        return false;
-      });
-    }
-
-    function pushToGoogleSheetsLive() {
-      var tables = toRelationalTables();
-      if (window.google && window.google.script && window.google.script.run) {
-        return new Promise(function (resolve, reject) {
-          window.google.script.run
-            .withSuccessHandler(function (res) {
-              if (res && res.ok === false) { reject(new Error(res.error || 'รหัสผ่านไม่ถูกต้อง')); return; }
-              syncStatus.lastSynced = new Date().toLocaleString('th-TH');
-              syncStatus.source = 'Google Sheets (Apps Script)';
-              resolve(res);
-            })
-            .withFailureHandler(function (err) { reject(new Error((err && err.message) || 'ซิงค์ไม่สำเร็จ')); })
-            .saveKmDatabaseToSheets(tables, writePassword, SPREADSHEET_ID);
-        });
-      }
-      if (!APPS_SCRIPT_URL) {
-        return Promise.reject(new Error('กรุณาตั้งค่า Google Apps Script Web App URL เพื่อบันทึกข้อมูลขึ้น Google Sheets'));
-      }
-      return fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'pushDatabase',
-          payload: { spreadsheetId: SPREADSHEET_ID, password: writePassword, tables: tables }
-        })
-      })
-      .then(function (r) { return r.json(); })
-      .then(function (res) {
-        if (!res || res.ok === false) throw new Error((res && res.error) || 'บันทึกขึ้น Google Sheets ไม่สำเร็จ');
-        syncStatus.lastSynced = new Date().toLocaleString('th-TH');
-        syncStatus.source = 'Google Sheets (Apps Script)';
-        return res;
-      });
-    }
-
     function renderHeader() {
       var host = document.getElementById('top-header');
       if (!host) return;
@@ -899,9 +497,9 @@ export function generatePureHtmlGoogleSitesPage(
                 '</button>' +
               '</div>' +
               '<div class="flex items-center gap-1.5 lg:hidden shrink-0">' +
-                '<button type="button" id="hdr-sync-btn-mob" title="ซิงค์ Google Sheets" class="inline-flex items-center gap-1 rounded-xl border border-[#D5B9E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#742B90]">' +
-                  svgIcon('refresh', 'h-3.5 w-3.5 ' + (syncStatus.loading ? 'animate-spin' : '')) +
-                '</button>' +
+                (isAdminUnlocked
+                  ? '<button type="button" id="hdr-lock-btn-mob" class="rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white">แก้ไขอยู่</button>'
+                  : '<button type="button" id="hdr-unlock-btn-mob" class="inline-flex items-center gap-1 rounded-xl border border-[#D5B9E1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#742B90]">' + svgIcon('lock', 'h-3.5 w-3.5') + '</button>') +
               '</div>' +
             '</div>' +
             '<div class="flex-1 text-center">' +
@@ -913,13 +511,9 @@ export function generatePureHtmlGoogleSitesPage(
               '</div>' +
             '</div>' +
             '<div class="hidden lg:flex items-center gap-2 shrink-0">' +
-              '<button type="button" id="hdr-sync-btn" title="ซิงค์ข้อมูลล่าสุดจาก Google Sheets" class="inline-flex items-center gap-1.5 rounded-xl border border-[#D5B9E1] bg-white px-3 py-2 text-xs font-semibold text-[#742B90] hover:bg-[#F4ECF7] whitespace-nowrap">' +
-                svgIcon('refresh', 'h-3.5 w-3.5 ' + (syncStatus.loading ? 'animate-spin' : '')) +
-                '<span>' + (syncStatus.loading ? 'กำลังโหลด...' : 'ซิงค์ Sheets') + '</span>' +
-              '</button>' +
               (isAdminUnlocked
                 ? '<button type="button" id="hdr-lock-btn" class="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 whitespace-nowrap">โหมดแก้ไข (ล็อก)</button>'
-                : '<button type="button" id="hdr-unlock-btn" class="inline-flex items-center gap-1.5 rounded-xl border border-[#D5B9E1] bg-white px-3 py-2 text-xs font-semibold text-zinc-700 hover:border-[#742B90] hover:text-[#742B90] whitespace-nowrap">' + svgIcon('lock', 'h-3.5 w-3.5') + '<span>ผู้ดูแล</span></button>') +
+                : '<button type="button" id="hdr-unlock-btn" class="inline-flex items-center gap-1.5 rounded-xl border border-[#D5B9E1] bg-white px-3 py-2 text-xs font-semibold text-zinc-700 hover:border-[#742B90] hover:text-[#742B90] whitespace-nowrap">' + svgIcon('lock', 'h-3.5 w-3.5') + '<span>แก้ไขข้อมูล</span></button>') +
             '</div>' +
           '</div>' +
         '</div>';
@@ -982,7 +576,7 @@ export function generatePureHtmlGoogleSitesPage(
 
       var driveUrl = state.sync && state.sync.driveFolderId
         ? 'https://drive.google.com/drive/folders/' + encodeURIComponent(state.sync.driveFolderId)
-        : 'https://drive.google.com/drive/folders/1JzU4mtcXEM2ZDHTSdqS8wbbej-Ce7Mbs';
+        : 'https://drive.google.com/drive/folders/1NkaasNsllImra6G4wGQfewpKmbolPP1C';
 
       return '' +
         '<div class="overflow-hidden rounded-2xl border border-[#D5B9E1] bg-gradient-to-b from-white to-[#FAF6FB] p-3.5 shadow-xs">' +
@@ -993,7 +587,7 @@ export function generatePureHtmlGoogleSitesPage(
             '<div class="min-w-0 flex-1">' +
               '<h2 class="font-display text-sm font-bold leading-snug text-[#2A0F35]">' + esc(p.fullName) + '</h2>' +
               '<p class="mt-0.5 text-[11px] font-medium text-zinc-700">ตำแหน่ง ' + esc(p.position) + '</p>' +
-              '<p class="text-[11px] font-semibold text-[#742B90]">' + esc(p.academicStanding) + '</p>' +
+              (p.academicStanding ? '<p class="text-[11px] font-semibold text-[#742B90]">' + esc(p.academicStanding) + '</p>' : '') +
             '</div>' +
           '</div>' +
           '<div class="mt-3 rounded-xl bg-gradient-to-r from-[#5B2072] to-[#742B90] px-3 py-2 text-center text-white">' +
@@ -1012,10 +606,9 @@ export function generatePureHtmlGoogleSitesPage(
         catGroupsHtml +
 
         '<div class="rounded-2xl border border-[#5B2072]/30 bg-gradient-to-br from-[#5B2072] to-[#2A0F35] p-3.5 text-white shadow-xs">' +
-          '<div class="flex items-center gap-1.5 text-xs font-bold text-[#FDE68A]">' + svgIcon('sparkles', 'h-4 w-4') + '<span>ฐานข้อมูล Google Workspace</span></div>' +
+          '<div class="flex items-center gap-1.5 text-xs font-bold text-[#FDE68A]">' + svgIcon('sparkles', 'h-4 w-4') + '<span>คลังเอกสาร Google Drive</span></div>' +
           '<div class="mt-2.5 space-y-1.5">' +
             '<a href="' + esc(driveUrl) + '" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FBBF24] px-3 py-2 text-xs font-bold text-[#2A0F35] hover:bg-[#F59E0B]">' + svgIcon('folder', 'h-3.5 w-3.5') + '<span>เปิดโฟลเดอร์ Google Drive</span></a>' +
-            (SPREADSHEET_ID ? '<a href="https://docs.google.com/spreadsheets/d/' + encodeURIComponent(SPREADSHEET_ID) + '/edit" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-white/20">' + svgIcon('sheet', 'h-3.5 w-3.5') + '<span>เปิดฐานข้อมูล 6 ชีต</span></a>' : '') +
           '</div>' +
         '</div>';
     }
@@ -1071,7 +664,7 @@ export function generatePureHtmlGoogleSitesPage(
       var inputItems = [
         { label: 'โครงการสอน ส22107 · ส23105', topicId: 'syllabus-s22107-s23105' },
         { label: 'โครงสร้างหลักสูตรแกนกลางฯ 2551', topicId: 'd4-curriculum' },
-        { label: 'บริบทและข้อมูลครู คศ.3', nav: 'profile-personal' },
+        { label: 'บริบทและข้อมูลครูผู้สอน', nav: 'profile-personal' },
         { label: 'ข้อตกลง PA ว9/2564', topicId: 'd3-pa' },
         { label: 'สื่อ ใบงาน และบทบาทสมมติ', topicId: 'd1-media' }
       ];
@@ -1084,7 +677,7 @@ export function generatePureHtmlGoogleSitesPage(
         { label: 'แผนฯ ส22107 (8 หน่วย)', filter: 'แผน', topicId: 'd1-lesson-plan' },
         { label: 'สื่อ / ใบงาน 1.1–5.4', filter: 'Slides', topicId: 'd1-media' },
         { label: 'ภาระงาน 7 ชิ้น (ส22107/ส23105)', filter: 'Drive', topicId: 'd2-student-works' },
-        { label: 'วิจัยในชั้นเรียน (CAR)', filter: 'Sheets', topicId: 'd1-research' },
+        { label: 'วิจัยในชั้นเรียน (CAR)', filter: 'เอกสาร', topicId: 'd1-research' },
         { label: 'กิจกรรม & สมรรถนะ 5 ข้อ', filter: 'รูปภาพ', topicId: 'd2-competency' },
         { label: 'คลังเอกสารต้นฉบับ (3 PDF)', filter: 'PDF', topicId: 'd3-tsar' },
         { label: 'ผลตรวจแผนฯ 29/30 (22 ต.ค. 69)', filter: 'Docs', topicId: 'd1-supervision' }
@@ -1232,7 +825,7 @@ export function generatePureHtmlGoogleSitesPage(
                 '<li><button type="button" data-open-topic="syllabus-s22107-s23105" class="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-[#FAF6FB]"><span class="text-emerald-600">' + svgIcon('check', 'h-3.5 w-3.5') + '</span><span>วัดผล K:P:A = 60:20:20 ครบ 2 วิชา</span></button></li>' +
                 '<li><button type="button" data-open-topic="d4-curriculum" class="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-[#FAF6FB]"><span class="text-emerald-600">' + svgIcon('check', 'h-3.5 w-3.5') + '</span><span>เทียบเคียงหลักสูตรฯ 2551 & สู่สากล</span></button></li>' +
                 '<li><button type="button" data-open-topic="d3-plc" class="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-[#FAF6FB]"><span class="text-emerald-600">' + svgIcon('check', 'h-3.5 w-3.5') + '</span><span>PLC กลุ่มสาระฯ วันศุกร์ คาบ 5</span></button></li>' +
-                '<li><button type="button" data-open-topic="d3-pa" class="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-[#FAF6FB]"><span class="text-emerald-600">' + svgIcon('check', 'h-3.5 w-3.5') + '</span><span>เชื่อมโยงเกณฑ์ PA ว9/2564 (คศ.3)</span></button></li>' +
+                '<li><button type="button" data-open-topic="d3-pa" class="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left hover:bg-[#FAF6FB]"><span class="text-emerald-600">' + svgIcon('check', 'h-3.5 w-3.5') + '</span><span>เชื่อมโยงเกณฑ์ข้อตกลง PA ว9/2564</span></button></li>' +
               '</ul>' +
             '</div>' +
           '</section>' +
@@ -1362,7 +955,7 @@ export function generatePureHtmlGoogleSitesPage(
       return '<div class="rounded-2xl border border-[#D5B9E1] bg-white p-4 shadow-xs space-y-4 sm:p-6">' +
         '<div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7D8EF] pb-4">' +
           '<div>' +
-            '<div class="text-xs font-bold text-[#742B90]">E-PORTFOLIO · ระบบแฟ้มงานครู คศ.3</div>' +
+            '<div class="text-xs font-bold text-[#742B90]">E-PORTFOLIO · ระบบแฟ้มงานครู โรงเรียนนครสวรรค์</div>' +
             '<h2 class="mt-0.5 text-xl font-bold text-[#2A0F35]">หัวข้องานทั้งหมด (' + topics.length + ' รายการ)</h2>' +
           '</div>' +
           '<div class="flex flex-wrap gap-1.5">' +
@@ -1542,23 +1135,23 @@ export function generatePureHtmlGoogleSitesPage(
       if (activeSection === 'profile-personal') {
         var av = safeUrl(p.avatarUrl);
         return '<div class="rounded-2xl border border-[#D5B9E1] bg-white p-4 shadow-xs space-y-5 sm:p-6">' +
-          '<div class="border-b border-[#E7D8EF] pb-4"><div class="text-xs font-semibold text-[#742B90]">PROFILE · ประวัติส่วนตัว</div><h2 class="mt-1 text-2xl font-bold">' + esc(p.fullName) + '</h2><p class="text-sm text-zinc-600">' + esc(p.academicStanding) + ' · ' + esc(p.schoolName) + '</p></div>' +
+          '<div class="border-b border-[#E7D8EF] pb-4"><div class="text-xs font-semibold text-[#742B90]">PROFILE · ประวัติส่วนตัว</div><h2 class="mt-1 text-2xl font-bold">' + esc(p.fullName) + '</h2><p class="text-sm text-zinc-600">' + (p.academicStanding ? esc(p.academicStanding) + ' · ' : '') + esc(p.schoolName) + '</p></div>' +
           '<div class="grid gap-6 lg:grid-cols-3">' +
             '<div class="rounded-xl border border-[#E7D8EF] bg-[#FAF6FB]/75 p-5 text-center">' +
               (av ? '<img src="' + esc(av) + '" alt="' + esc(p.fullName) + '" referrerpolicy="no-referrer" onerror="this.style.display=\\'none\\';if(this.nextElementSibling)this.nextElementSibling.style.display=\\'flex\\';" class="mx-auto h-44 w-44 rounded-xl border border-[#D5B9E1] object-cover object-top" /><div style="display:none" class="mx-auto h-32 w-32 items-center justify-center rounded-xl bg-[#F4ECF7] text-[#742B90]">' + svgIcon('user', 'h-12 w-12') + '</div>' : '<div class="mx-auto flex h-32 w-32 items-center justify-center rounded-xl bg-[#F4ECF7] text-[#742B90]">' + svgIcon('user', 'h-12 w-12') + '</div>') +
               '<h3 class="mt-4 text-lg font-bold">' + esc(p.fullName) + '</h3>' +
-              '<p class="text-sm font-medium text-[#742B90]">' + esc(p.academicStanding) + '</p>' +
+              (p.academicStanding ? '<p class="text-sm font-medium text-[#742B90]">' + esc(p.academicStanding) + '</p>' : '') +
               '<p class="mt-1 text-xs text-zinc-600">' + esc(p.subjectGroup) + '</p>' +
-              '<div class="mt-4 space-y-1 border-t border-[#E7D8EF] pt-3 text-left text-xs text-zinc-700"><div>อีเมล: ' + esc(p.email) + '</div><div>โทร: ' + esc(p.phone) + '</div></div>' +
+              '<div class="mt-4 space-y-1 border-t border-[#E7D8EF] pt-3 text-left text-xs text-zinc-700"><div>อีเมล: ' + esc(p.email) + '</div>' + (p.phone ? '<div>โทร: ' + esc(p.phone) + '</div>' : '') + '</div>' +
             '</div>' +
             '<div class="space-y-5 lg:col-span-2">' +
               '<dl class="grid gap-3 text-sm sm:grid-cols-2">' +
                 '<div class="rounded-lg bg-[#FAF6FB] p-3"><dt class="text-xs text-zinc-500">สถานศึกษา</dt><dd class="mt-0.5 font-semibold">' + esc(p.schoolName) + '</dd></div>' +
                 '<div class="rounded-lg bg-[#FAF6FB] p-3"><dt class="text-xs text-zinc-500">สังกัด</dt><dd class="mt-0.5 font-semibold">' + esc(p.affiliation) + '</dd></div>' +
-                '<div class="rounded-lg bg-[#FAF6FB] p-3"><dt class="text-xs text-zinc-500">ตำแหน่ง</dt><dd class="mt-0.5 font-semibold">' + esc(p.position) + ' · ' + esc(p.academicStanding) + '</dd></div>' +
+                '<div class="rounded-lg bg-[#FAF6FB] p-3"><dt class="text-xs text-zinc-500">ตำแหน่ง</dt><dd class="mt-0.5 font-semibold">' + esc(p.position) + (p.academicStanding ? ' · ' + esc(p.academicStanding) : '') + '</dd></div>' +
                 '<div class="rounded-lg bg-[#FAF6FB] p-3"><dt class="text-xs text-zinc-500">กลุ่มสาระฯ</dt><dd class="mt-0.5 font-semibold">' + esc(p.subjectGroup) + '</dd></div>' +
               '</dl>' +
-              '<div><h4 class="text-sm font-bold text-[#742B90]">ประวัติการศึกษา</h4><ul class="mt-2 list-disc space-y-1 pl-5 text-sm">' + (p.education || []).map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>' +
+              ((p.education && p.education.length > 0) ? '<div><h4 class="text-sm font-bold text-[#742B90]">ประวัติการศึกษา</h4><ul class="mt-2 list-disc space-y-1 pl-5 text-sm">' + p.education.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul></div>' : '') +
               '<div class="rounded-xl border border-[#D5B9E1] bg-[#FAF6FB] p-4"><div class="text-xs font-semibold text-[#742B90]">อุดมการณ์ในการสอน</div><p class="mt-1 text-sm font-medium">“' + esc(p.motto) + '”</p></div>' +
             '</div>' +
           '</div>' +
@@ -1613,7 +1206,7 @@ export function generatePureHtmlGoogleSitesPage(
         return '<div class="rounded-2xl border border-[#D5B9E1] bg-white p-4 shadow-xs space-y-4 sm:p-6"><div class="flex flex-wrap items-end justify-between gap-2 border-b border-[#E7D8EF] pb-3"><div><div class="text-xs font-semibold text-[#742B90]">' + esc(p.subjectGroup) + ' · จำนวนคาบสอน 17 คาบ</div><h2 class="mt-1 text-xl font-bold">ตารางสอนภาคเรียนที่ 2 ปีการศึกษา 2569</h2></div>' + filterButtonsHtml + '</div>' + refCard + '<div class="overflow-x-auto rounded-xl border border-[#E7D8EF]"><table class="w-full min-w-[980px] border-collapse text-xs"><thead><tr class="bg-[#742B90] text-white"><th class="border border-[#5B2072] px-3 py-2.5 text-left whitespace-nowrap">วัน / คาบ</th>' + periodNums.map(function (per) { return '<th class="border border-[#5B2072] px-2 py-2.5 text-center whitespace-nowrap">' + per + '<div class="font-normal text-[10px] text-white/80">' + PERIOD_TIMES[per] + '</div></th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div><p class="text-xs text-zinc-600">หมายเหตุ: ตารางเรียน ทดลองใช้งาน ระหว่างวันที่ 26 - 30 ตุลาคม 2569 (ปรับปรุงแก้ไข ณ วันที่ 24 ต.ค. 69)</p></div>';
       }
       var totalH = (state.workload || []).reduce(function (s, w) { return s + (Number(w.hoursPerWeek) || 0); }, 0);
-      return '<div class="rounded-2xl border border-[#D5B9E1] bg-white p-4 shadow-xs space-y-4 sm:p-6"><div class="flex items-center justify-between border-b border-[#E7D8EF] pb-3"><h2 class="text-xl font-bold">ภาระงานครู คศ.3</h2><span class="rounded-lg bg-[#F4ECF7] px-3 py-1.5 text-xs font-bold text-[#742B90] tabular-nums">รวม ' + totalH + ' ชม./สัปดาห์</span></div><div class="overflow-x-auto rounded-xl border border-[#E7D8EF]"><table class="w-full text-left text-sm"><thead><tr class="bg-[#742B90] text-xs text-white"><th class="px-4 py-3">หมวดภาระงาน</th><th class="px-4 py-3">รายละเอียดงาน</th><th class="px-4 py-3 text-right">ชม./สัปดาห์</th></tr></thead><tbody class="divide-y divide-[#E7D8EF]">' +
+      return '<div class="rounded-2xl border border-[#D5B9E1] bg-white p-4 shadow-xs space-y-4 sm:p-6"><div class="flex items-center justify-between border-b border-[#E7D8EF] pb-3"><h2 class="text-xl font-bold">ภาระงานครูประจำสัปดาห์</h2><span class="rounded-lg bg-[#F4ECF7] px-3 py-1.5 text-xs font-bold text-[#742B90] tabular-nums">รวม ' + totalH + ' ชม./สัปดาห์</span></div><div class="overflow-x-auto rounded-xl border border-[#E7D8EF]"><table class="w-full text-left text-sm"><thead><tr class="bg-[#742B90] text-xs text-white"><th class="px-4 py-3">หมวดภาระงาน</th><th class="px-4 py-3">รายละเอียดงาน</th><th class="px-4 py-3 text-right">ชม./สัปดาห์</th></tr></thead><tbody class="divide-y divide-[#E7D8EF]">' +
         (state.workload || []).map(function (w) {
           return '<tr><td class="px-4 py-3 font-semibold text-[#742B90]">' + esc(w.category) + '</td><td class="px-4 py-3"><div class="font-bold text-zinc-900">' + esc(w.taskTitle) + '</div><div class="text-xs text-zinc-600">' + esc(w.detail) + '</div></td><td class="px-4 py-3 text-right font-mono font-bold tabular-nums">' + esc(w.hoursPerWeek) + '</td></tr>';
         }).join('') + '</tbody></table></div></div>';
@@ -1634,7 +1227,7 @@ export function generatePureHtmlGoogleSitesPage(
           '<div><label class="block text-xs font-semibold">วัตถุประสงค์ (บรรทัดละ 1 ข้อ)</label><textarea id="ed-obj" rows="3" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm">' + esc((topic.objectives || []).join('\\n')) + '</textarea></div>' +
           '<div><label class="block text-xs font-semibold">ผลลัพธ์ที่เกิดกับผู้เรียน</label><textarea id="ed-out" rows="2" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm">' + esc(topic.studentOutcomes) + '</textarea></div>' +
           '<div class="grid gap-4 sm:grid-cols-2"><div><label class="block text-xs font-semibold">การสะท้อนผล</label><textarea id="ed-ref" rows="2" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm">' + esc(topic.reflection) + '</textarea></div><div><label class="block text-xs font-semibold">แนวทางพัฒนาต่อยอด</label><textarea id="ed-next" rows="2" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm">' + esc(topic.nextSteps) + '</textarea></div></div>' +
-          '<div class="flex justify-end gap-2"><button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-[#742B90] px-5 py-2 text-xs font-semibold text-white hover:bg-[#581E6E]">' + svgIcon('save', 'h-4 w-4') + '<span>บันทึกและส่งขึ้น Google Sheets</span></button></div>' +
+          '<div class="flex justify-end gap-2"><button type="submit" class="inline-flex items-center gap-1.5 rounded-lg bg-[#742B90] px-5 py-2 text-xs font-semibold text-white hover:bg-[#581E6E]">' + svgIcon('save', 'h-4 w-4') + '<span>บันทึกข้อมูล (localStorage)</span></button></div>' +
         '</form>';
       }
 
@@ -1737,24 +1330,21 @@ export function generatePureHtmlGoogleSitesPage(
         return;
       }
       if (showUnlockModal) {
+        var hasScript = Boolean(APPS_SCRIPT_URL || (window.google && window.google.script));
         host.innerHTML = '<div id="unlock-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"><div class="w-full max-w-md rounded-2xl border bg-white p-6 shadow-2xl space-y-4">' +
-          '<div class="flex items-center justify-between"><h3 class="text-base font-bold text-[#742B90]">เข้าสู่โหมดผู้ดูแลระบบ (Google Sheets)</h3><button type="button" id="unlock-close">' + svgIcon('x', 'h-4 w-4') + '</button></div>' +
-          '<p class="text-xs text-zinc-600">กรอกรหัสผ่าน KM_WRITE_PASSWORD ที่ตั้งไว้ใน Google Apps Script เพื่อแก้ไขข้อมูลและซิงค์ขึ้น Google Sheets</p>' +
+          '<div class="flex items-center justify-between"><h3 class="text-base font-bold text-[#742B90]">เข้าสู่โหมดแก้ไขข้อมูล</h3><button type="button" id="unlock-close">' + svgIcon('x', 'h-4 w-4') + '</button></div>' +
+          '<p class="text-xs text-zinc-600">' + (hasScript ? 'กรอกรหัสผ่าน KM_WRITE_PASSWORD เพื่อปลดล็อกการแก้ไขข้อมูล (บันทึกลงในเบราว์เซอร์ localStorage)' : 'ปลดล็อกโหมดแก้ไขเพื่อปรับปรุงข้อมูลในหน้านี้ โดยบันทึกผลลงในเบราว์เซอร์ (localStorage)') + '</p>' +
           (unlockError ? '<div class="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">' + esc(unlockError) + '</div>' : '') +
-          '<form id="unlock-form" class="space-y-3"><input id="unlock-pw-input" type="password" required placeholder="รหัสผ่าน Apps Script" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm" />' +
+          '<form id="unlock-form" class="space-y-3">' + (hasScript ? '<input id="unlock-pw-input" type="password" required placeholder="รหัสผ่าน Apps Script" class="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm" />' : '<input id="unlock-pw-input" type="hidden" value="local" />') +
           '<div class="flex justify-end gap-2"><button type="button" id="unlock-cancel" class="rounded-lg border px-3 py-2 text-xs font-semibold">ยกเลิก</button><button type="submit" class="rounded-lg bg-[#742B90] px-4 py-2 text-xs font-semibold text-white">ยืนยันปลดล็อก</button></div></form>' +
         '</div></div>';
         document.getElementById('unlock-close').onclick = document.getElementById('unlock-cancel').onclick = function () { showUnlockModal = false; renderModals(); };
         document.getElementById('unlock-form').onsubmit = function (e) {
           e.preventDefault();
-          var pw = document.getElementById('unlock-pw-input').value.trim();
-          if (!pw) return;
-          if (!APPS_SCRIPT_URL && !(window.google && window.google.script)) {
-            unlockError = 'หน้านี้ไม่ได้เชื่อมต่อ Apps Script URL สำหรับแก้ไขข้อมูล';
-            renderModals();
-            return;
-          }
+          var pwInput = document.getElementById('unlock-pw-input');
+          var pw = pwInput ? pwInput.value.trim() : '';
           if (APPS_SCRIPT_URL) {
+            if (!pw) return;
             fetch(APPS_SCRIPT_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1765,7 +1355,6 @@ export function generatePureHtmlGoogleSitesPage(
                 renderModals();
                 return;
               }
-              writePassword = pw;
               isAdminUnlocked = true;
               showUnlockModal = false;
               unlockError = '';
@@ -1776,9 +1365,10 @@ export function generatePureHtmlGoogleSitesPage(
               renderModals();
             });
           } else {
-            writePassword = pw;
             isAdminUnlocked = true;
             showUnlockModal = false;
+            unlockError = '';
+            showToast('เปิดโหมดแก้ไขข้อมูล (บันทึกในเครื่อง) แล้ว');
             renderAll();
           }
         };
@@ -1923,15 +1513,14 @@ export function generatePureHtmlGoogleSitesPage(
       var mobBack = document.getElementById('mobile-drawer-backdrop');
       if (mobBack) mobBack.onclick = function () { mobileMenuOpen = false; renderAll(); };
 
-      var syncBtn = document.getElementById('hdr-sync-btn');
-      if (syncBtn) syncBtn.onclick = function () { pullFromGoogleSheetsLive(false); };
-      var syncBtnMob = document.getElementById('hdr-sync-btn-mob');
-      if (syncBtnMob) syncBtnMob.onclick = function () { pullFromGoogleSheetsLive(false); };
-
       var unlockBtn = document.getElementById('hdr-unlock-btn');
       if (unlockBtn) unlockBtn.onclick = function () { showUnlockModal = true; unlockError = ''; renderModals(); };
+      var unlockBtnMob = document.getElementById('hdr-unlock-btn-mob');
+      if (unlockBtnMob) unlockBtnMob.onclick = function () { showUnlockModal = true; unlockError = ''; renderModals(); };
       var lockBtn = document.getElementById('hdr-lock-btn');
-      if (lockBtn) lockBtn.onclick = function () { isAdminUnlocked = false; writePassword = ''; editingTopic = false; renderAll(); showToast('ล็อกเป็นโหมดอ่านอย่างเดียวแล้ว'); };
+      if (lockBtn) lockBtn.onclick = function () { isAdminUnlocked = false; editingTopic = false; renderAll(); showToast('ล็อกเป็นโหมดอ่านอย่างเดียวแล้ว'); };
+      var lockBtnMob = document.getElementById('hdr-lock-btn-mob');
+      if (lockBtnMob) lockBtnMob.onclick = function () { isAdminUnlocked = false; editingTopic = false; renderAll(); showToast('ล็อกเป็นโหมดอ่านอย่างเดียวแล้ว'); };
 
       var startEdit = document.getElementById('start-topic-edit');
       if (startEdit) startEdit.onclick = function () { editingTopic = true; renderAll(); };
@@ -1952,18 +1541,16 @@ export function generatePureHtmlGoogleSitesPage(
           topic.reflection = document.getElementById('ed-ref').value;
           topic.nextSteps = document.getElementById('ed-next').value;
           topic.updatedAt = new Date().toISOString().slice(0, 10);
+          syncStatus.lastSynced = new Date().toLocaleString('th-TH');
           persistLocal();
           editingTopic = false;
           renderAll();
-          pushToGoogleSheetsLive()
-            .then(function () { showToast('บันทึกและซิงค์ขึ้น Google Sheets เรียบร้อยแล้ว'); renderAll(); })
-            .catch(function (err) { showToast('บันทึกในเครื่องแล้ว (' + err.message + ')'); });
+          showToast('บันทึกข้อมูลลงในเบราว์เซอร์ (localStorage) เรียบร้อยแล้ว');
         };
       }
     }
 
     renderAll();
-    pullFromGoogleSheetsLive(true);
   })();
   </script>
 </body>

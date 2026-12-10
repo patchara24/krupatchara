@@ -155,10 +155,6 @@ const ALLOWED_APPS_SCRIPT_ACTIONS = new Set([
   'verifyPassword',
   'setupScriptPassword',
   'changeScriptPassword',
-  'pushDatabase',
-  'pullDatabase',
-  'upsertRow',
-  'deleteRow',
   'listDriveFiles',
   'getAlbums',
   'uploadDriveFile',
@@ -170,9 +166,6 @@ const PROTECTED_APPS_SCRIPT_ACTIONS = new Set([
   'verifyPassword',
   'setupScriptPassword',
   'changeScriptPassword',
-  'pushDatabase',
-  'upsertRow',
-  'deleteRow',
   'uploadDriveFile',
   'deleteDriveFile',
   'createKmDoc',
@@ -220,7 +213,7 @@ app.post('/api/apps-script', async (req, res) => {
     !authManager.verifyAuthorizationHeader(req.headers.authorization)
   ) {
     res.status(401).json({
-      error: 'กรุณาปลดล็อกรหัสผ่านผู้ดูแลระบบก่อนแก้ไข เพิ่ม หรือลบข้อมูลบน Google Sheets',
+      error: 'กรุณาปลดล็อกรหัสผ่านผู้ดูแลระบบก่อนแก้ไข เพิ่ม หรือลบไฟล์บน Google Drive / Docs',
     });
     return;
   }
@@ -241,15 +234,25 @@ app.post('/api/apps-script', async (req, res) => {
 
     const contentType = upstream.headers.get('content-type') || '';
     const textBody = await upstream.text();
-    if (!upstream.ok || contentType.includes('text/html')) {
+    const trimmedBody = textBody.trim();
+    if (!upstream.ok || contentType.includes('text/html') || trimmedBody.startsWith('<')) {
       res.status(403).json({
         error:
-          'ไม่สามารถเชื่อมต่อ Google Apps Script ได้ กรุณาตรวจสอบว่า Deploy เป็น Web App และตั้งค่า Who has access เป็น Anyone (ทุกคน)',
+          'ไม่สามารถเชื่อมต่อ Google Apps Script ได้ กรุณาตรวจสอบว่า Deploy เป็น Web App (/exec) และตั้งค่า Who has access เป็น Anyone (ทุกคน)',
       });
       return;
     }
 
-    const parsed = JSON.parse(textBody) as { ok?: boolean; error?: string };
+    let parsed: { ok?: boolean; error?: string };
+    try {
+      parsed = JSON.parse(trimmedBody) as { ok?: boolean; error?: string };
+    } catch {
+      res.status(502).json({
+        error: 'การตอบกลับจาก Google Apps Script ไม่ใช่รูปแบบ JSON ที่ถูกต้อง',
+      });
+      return;
+    }
+
     if (parsed.ok === false) {
       res.status(400).json({
         error: parsed.error || 'Google Apps Script แจ้งข้อผิดพลาดในการดำเนินการ',
@@ -261,46 +264,6 @@ app.post('/api/apps-script', async (req, res) => {
   } catch (err) {
     const message =
       err instanceof Error ? err.message : 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้';
-    res.status(502).json({ error: message });
-  }
-});
-
-// Proxy public/shared Google Sheets xlsx export cleanly with strict ID validation
-app.get('/api/google-sheet-export/:spreadsheetId', async (req, res) => {
-  const rawId = typeof req.params.spreadsheetId === 'string' ? req.params.spreadsheetId.trim() : '';
-  if (!/^[a-zA-Z0-9_-]{10,120}$/.test(rawId)) {
-    res.status(400).json({ error: 'รูปแบบ Google Spreadsheet ID ไม่ถูกต้อง' });
-    return;
-  }
-
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    const exportUrl = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(rawId)}/export?format=xlsx`;
-    const upstream = await fetch(exportUrl, {
-      signal: controller.signal,
-      redirect: 'follow',
-    });
-    clearTimeout(timer);
-
-    const contentType = upstream.headers.get('content-type') || '';
-    if (!upstream.ok || contentType.includes('text/html')) {
-      res.status(403).json({
-        error:
-          'ไม่สามารถเข้าถึงสเปรดชีตแบบสาธารณะได้ กรุณาตรวจสอบว่าตั้งค่าแชร์เป็น "ทุกคนที่มีลิงก์สามารถดูได้" หรือเข้าสู่ระบบ Google',
-      });
-      return;
-    }
-
-    const buf = Buffer.from(await upstream.arrayBuffer());
-    res.setHeader(
-      'Content-Type',
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-    );
-    res.send(buf);
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : 'ไม่สามารถดึงข้อมูลจาก Google Sheets ได้';
     res.status(502).json({ error: message });
   }
 });
@@ -319,8 +282,8 @@ app.post('/api/search-km', async (req, res) => {
 
     const ai = getGeminiClient();
     const prompt = contextTitle
-      ? `คุณคือผู้เชี่ยวชาญด้านการจัดการความรู้ (KM) และเกณฑ์วิทยฐานะครู คศ.3 (ว9/2564 PA) สำหรับครูโรงเรียนนครสวรรค์ หัวข้อที่กำลังจัดทำคือ "${contextTitle}" คำถามคือ: ${query} กรุณาตอบเป็นภาษาไทยอย่างเป็นระบบ กระชับ นำไปใช้เขียนรายงานและรวบรวมหลักฐานได้จริง`
-      : `คุณคือผู้เชี่ยวชาญด้านการจัดการความรู้ (KM) และเกณฑ์วิทยฐานะครู คศ.3 (ว9/2564 PA) กรุณาตอบคำถามต่อไปนี้เป็นภาษาไทยอย่างเป็นระบบและอ้างอิงข้อมูลปัจจุบัน: ${query}`;
+      ? `คุณคือผู้เชี่ยวชาญด้านการจัดการความรู้ (KM) และแนวทางพัฒนาวิชาชีพครู (ว9/2564 PA) สำหรับครูโรงเรียนนครสวรรค์ หัวข้อที่กำลังจัดทำคือ "${contextTitle}" คำถามคือ: ${query} กรุณาตอบเป็นภาษาไทยอย่างเป็นระบบ กระชับ นำไปใช้เขียนรายงานและรวบรวมหลักฐานได้จริง`
+      : `คุณคือผู้เชี่ยวชาญด้านการจัดการความรู้ (KM) และแนวทางพัฒนาวิชาชีพครู (ว9/2564 PA) กรุณาตอบคำถามต่อไปนี้เป็นภาษาไทยอย่างเป็นระบบและอ้างอิงข้อมูลปัจจุบัน: ${query}`;
 
     const response = await ai.models.generateContent({
       model: 'gemini-4-hydrogen',

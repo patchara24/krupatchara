@@ -263,134 +263,6 @@ export function normalizeCanvaUrls(rawUrl: string): NormalizedCanvaResult {
   };
 }
 
-export const SHEETS_HEADERS = [
-  'topic_id',
-  'domain_id',
-  'domain_title',
-  'indicator_code',
-  'menu_title',
-  'academic_year',
-  'fiscal_year',
-  'status',
-  'description',
-  'objectives_pipe',
-  'student_outcomes',
-  'reflection',
-  'next_steps',
-  'drive_url',
-  'sheets_url',
-  'docs_url',
-  'slides_url',
-  'evidence_json',
-  'updated_at',
-  'improvement_notes',
-  'canva_url',
-] as const;
-
-export function toGoogleSheetsRows(state: KmDatabaseState): string[][] {
-  const header = [...SHEETS_HEADERS];
-  const rows = state.topics.map((t) => [
-    t.id,
-    t.domainId,
-    t.domainTitle,
-    t.indicatorCode,
-    t.menuTitle,
-    t.academicYear,
-    t.fiscalYear,
-    t.status,
-    t.description,
-    t.objectives.join(' | '),
-    t.studentOutcomes,
-    t.reflection,
-    t.nextSteps,
-    t.workspaceLinks.driveFolderUrl,
-    t.workspaceLinks.sheetsUrl,
-    t.workspaceLinks.docsUrl,
-    t.workspaceLinks.slidesUrl,
-    JSON.stringify(t.evidenceRows),
-    t.updatedAt,
-    t.improvementNotes ?? '',
-    t.workspaceLinks.canvaUrl ?? '',
-  ]);
-  return [header, ...rows];
-}
-
-export function fromGoogleSheetsRows(
-  rows: string[][],
-  currentTopics: KmTopic[],
-  currentCategories: KmCategory[] = []
-): KmTopic[] {
-  if (!rows || rows.length < 2) return currentTopics;
-  const byId = new Map(currentTopics.map((t) => [t.id, t]));
-  const catMap = new Map(currentCategories.map((c) => [c.id, c]));
-  const updatedList: KmTopic[] = [];
-
-  for (let i = 1; i < rows.length; i++) {
-    const r = rows[i];
-    if (!r || !r[0]) continue;
-    const id = r[0].trim();
-    const existing = byId.get(id);
-    let parsedEvidence: EvidenceRow[] = existing?.evidenceRows ?? [];
-    if (r[17]) {
-      try {
-        const candidate = JSON.parse(r[17]);
-        if (Array.isArray(candidate)) {
-          parsedEvidence = candidate;
-        }
-      } catch {
-        // Keep existing evidence if JSON cell is malformed
-      }
-    }
-
-    const domainId = (r[1]?.trim() || existing?.domainId || currentCategories[0]?.id || 'cat-curriculum') as DomainId;
-    const catMeta = catMap.get(domainId);
-
-    const status: EvidenceStatus =
-      r[7] === 'ครบถ้วน' || r[7] === 'กำลังดำเนินการ' || r[7] === 'รอตรวจสอบ'
-        ? r[7]
-        : existing?.status ?? 'กำลังดำเนินการ';
-
-    updatedList.push({
-      id,
-      domainId,
-      domainTitle: r[2]?.trim() || catMeta?.title || existing?.domainTitle || 'หมวดหมู่ทั่วไป',
-      indicatorCountLabel:
-        catMeta?.indicatorsLabel ||
-        existing?.indicatorCountLabel ||
-        formatCategoryIndicatorsLabel(domainId, ''),
-      indicatorCode: r[3] ?? existing?.indicatorCode ?? '',
-      menuTitle: r[4]?.trim() || existing?.menuTitle || id,
-      academicYear: r[5]?.trim() || existing?.academicYear || '2569',
-      fiscalYear: r[6]?.trim() || existing?.fiscalYear || '2569',
-      status,
-      description: r[8] ?? existing?.description ?? '',
-      objectives: r[9]
-        ? r[9]
-            .split('|')
-            .map((s) => s.trim())
-            .filter(Boolean)
-        : existing?.objectives ?? [],
-      studentOutcomes: r[10] ?? existing?.studentOutcomes ?? '',
-      studentMetrics: existing?.studentMetrics ?? [],
-      reflection: r[11] ?? existing?.reflection ?? '',
-      improvementNotes: r[19] ?? existing?.improvementNotes ?? '',
-      nextSteps: r[12] ?? existing?.nextSteps ?? '',
-      workspaceLinks: {
-        driveFolderUrl: r[13] ?? existing?.workspaceLinks.driveFolderUrl ?? '',
-        sheetsUrl: r[14] ?? existing?.workspaceLinks.sheetsUrl ?? '',
-        docsUrl: r[15] ?? existing?.workspaceLinks.docsUrl ?? '',
-        slidesUrl: r[16] ?? existing?.workspaceLinks.slidesUrl ?? '',
-        canvaUrl: r[20] ?? existing?.workspaceLinks.canvaUrl ?? '',
-      },
-      evidenceRows: parsedEvidence,
-      attachments: existing?.attachments ?? [],
-      updatedAt: r[18] || new Date().toISOString().slice(0, 10),
-    });
-  }
-
-  return updatedList.length > 0 ? updatedList : currentTopics;
-}
-
 export const RELATIONAL_SHEET_NAMES = [
   'Categories',
   'Menus',
@@ -468,7 +340,7 @@ export function toRelationalDatabaseTables(state: KmDatabaseState): RelationalTa
       t.improvementNotes ?? '',
       t.nextSteps,
       t.workspaceLinks.driveFolderUrl,
-      t.workspaceLinks.sheetsUrl,
+      t.workspaceLinks.sheetsUrl ?? '',
       t.workspaceLinks.docsUrl,
       t.workspaceLinks.slidesUrl,
       t.workspaceLinks.canvaUrl ?? '',
@@ -555,7 +427,6 @@ function normalizeFileType(raw: string | undefined): EvidenceRow['fileType'] {
   const valid: EvidenceRow['fileType'][] = [
     'PDF',
     'รูปภาพ',
-    'Google Sheets',
     'Google Docs',
     'Google Slides',
     'Google Drive',
@@ -687,7 +558,6 @@ export function fromRelationalDatabaseTables(
         nextSteps: c?.[8] ?? existing?.nextSteps ?? '',
         workspaceLinks: {
           driveFolderUrl: c?.[9] ?? existing?.workspaceLinks.driveFolderUrl ?? '',
-          sheetsUrl: c?.[10] ?? existing?.workspaceLinks.sheetsUrl ?? '',
           docsUrl: c?.[11] ?? existing?.workspaceLinks.docsUrl ?? '',
           slidesUrl: c?.[12] ?? existing?.workspaceLinks.slidesUrl ?? '',
           canvaUrl: c?.[13] ?? existing?.workspaceLinks.canvaUrl ?? '',
@@ -834,21 +704,20 @@ export function validateAppsScriptUrl(rawUrl: string): {
 }
 
 export function generateAppsScriptCode(
-  defaultSpreadsheetId = '1EwXiDGvnreoiY2iqnNJMNoKOO6fPT6OQFgHp3haDnWU'
+  defaultDriveFolderId = '1NkaasNsllImra6G4wGQfewpKmbolPP1C'
 ): string {
-  const safeId = (defaultSpreadsheetId || '1EwXiDGvnreoiY2iqnNJMNoKOO6fPT6OQFgHp3haDnWU').replace(
+  const safeFolderId = (defaultDriveFolderId || '1NkaasNsllImra6G4wGQfewpKmbolPP1C').replace(
     /[^a-zA-Z0-9_-]/g,
     ''
   );
-  return `// Google Apps Script (Code.gs) สำหรับระบบ KM ครู คศ.3 โรงเรียนนครสวรรค์ (Google Sheets + Google Sites)
+  return `// Google Apps Script (Code.gs) สำหรับระบบ KM ครูพัชรา ทาเอื้อ โรงเรียนนครสวรรค์ (Google Drive + Google Docs + Google Sites)
 // วิธีติดตั้ง:
-// 1) เปิด Google Sheets -> ส่วนขยาย (Extensions) -> Apps Script -> วางโค้ดนี้ใน Code.gs
+// 1) เปิด https://script.google.com -> สร้างโปรเจกต์ใหม่ -> วางโค้ดนี้ใน Code.gs
 // 2) (สำหรับฝังใน Google Sites แบบเต็มระบบ) กด + เพิ่มไฟล์ HTML ชื่อ "Index" แล้ววางโค้ด Index.html ที่ดาวน์โหลด/คัดลอกจากระบบ
 // 3) กด ทำให้ใช้งานได้ (Deploy) -> Web app -> Execute as: Me -> Who has access: Anyone
-// 4) นำ Web App URL (/exec) ไปวางในหน้า "ตั้งค่า Apps Script" หรือนำไปฝังใน Google Sites -> แทรก -> ฝัง -> ตาม URL
+// 4) นำ Web App URL (/exec) ไปวางในหน้า "ตั้งค่า Google Drive & Apps Script" หรือนำไปฝังใน Google Sites -> แทรก -> ฝัง -> ตาม URL
 
-const DEFAULT_SPREADSHEET_ID = '${safeId}';
-const SHEET_NAMES = ['Categories', 'Menus', 'Menu_Content', 'Evidence_Items', 'Schedule', 'Profile_Workload'];
+const DEFAULT_DRIVE_FOLDER_ID = '${safeFolderId}';
 const PROP_PLAIN_KEY = 'KM_WRITE_PASSWORD';
 const PROP_HASH_KEY = 'KM_WRITE_PASSWORD_HASH';
 
@@ -886,7 +755,7 @@ function verifyWritePassword_(candidate) {
     return { ok: true, configured: false };
   }
   if (!input) {
-    return { ok: false, error: 'กรุณาระบุรหัสผ่าน Google Sheets (KM_WRITE_PASSWORD)' };
+    return { ok: false, error: 'กรุณาระบุรหัสผ่าน Google Apps Script (KM_WRITE_PASSWORD)' };
   }
   if (hash && sha256Hex_(input) === hash) {
     return { ok: true, configured: true };
@@ -894,85 +763,11 @@ function verifyWritePassword_(candidate) {
   if (plain && input === plain) {
     return { ok: true, configured: true };
   }
-  return { ok: false, error: 'รหัสผ่าน Google Sheets (Code.gs) ไม่ถูกต้อง' };
-}
-
-function readAllTablesFromSheet_(spreadsheetId) {
-  const ss = SpreadsheetApp.openById((spreadsheetId || DEFAULT_SPREADSHEET_ID).trim());
-  const tables = {};
-  const readTabs = [];
-
-  SHEET_NAMES.forEach(function (name) {
-    const sheet = ss.getSheetByName(name);
-    if (!sheet) return;
-    const values = sheet.getDataRange().getDisplayValues();
-    if (values && values.length > 0) {
-      tables[name] = values;
-      readTabs.push(name);
-    }
-  });
-
-  if (readTabs.length === 0) {
-    const firstSheet = ss.getSheets()[0];
-    const firstValues = firstSheet ? firstSheet.getDataRange().getDisplayValues() : [];
-    return {
-      ok: true,
-      spreadsheetId: ss.getId(),
-      spreadsheetTitle: ss.getName(),
-      legacyRows: firstValues,
-      sheetTitle: firstSheet ? firstSheet.getName() : '',
-    };
-  }
-
-  return {
-    ok: true,
-    spreadsheetId: ss.getId(),
-    spreadsheetTitle: ss.getName(),
-    tables: tables,
-    sheetTitle: readTabs.join(', '),
-  };
-}
-
-function writeAllTablesToSheet_(spreadsheetId, tables) {
-  const ss = SpreadsheetApp.openById((spreadsheetId || DEFAULT_SPREADSHEET_ID).trim());
-  let updatedRows = 0;
-
-  SHEET_NAMES.forEach(function (name) {
-    const rows = tables[name];
-    if (!Array.isArray(rows)) return;
-    let sheet = ss.getSheetByName(name);
-    if (!sheet) {
-      sheet = ss.insertSheet(name);
-    }
-    sheet.clearContents();
-    if (rows.length > 0 && Array.isArray(rows[0]) && rows[0].length > 0) {
-      const width = rows[0].length;
-      const normalized = rows.map(function (r) {
-        const out = [];
-        for (var i = 0; i < width; i++) {
-          out.push(r[i] !== undefined && r[i] !== null ? String(r[i]) : '');
-        }
-        return out;
-      });
-      sheet.getRange(1, 1, normalized.length, width).setValues(normalized);
-      updatedRows += normalized.length;
-    }
-  });
-
-  return {
-    ok: true,
-    updatedRows: updatedRows,
-    sheetTitle: SHEET_NAMES.join(', '),
-  };
-}
-
-// สำหรับเรียกใช้จาก Index.html ผ่าน google.script.run เมื่อฝังใน Google Sites
-function getKmDatabaseFromSheets(spreadsheetId) {
-  return readAllTablesFromSheet_(spreadsheetId || DEFAULT_SPREADSHEET_ID);
+  return { ok: false, error: 'รหัสผ่าน Google Apps Script (Code.gs) ไม่ถูกต้อง' };
 }
 
 function getDriveActivityAlbums_(folderId) {
-  const rootId = String(folderId || '1NkaasNsllImra6G4wGQfewpKmbolPP1C').trim();
+  const rootId = String(folderId || DEFAULT_DRIVE_FOLDER_ID).trim();
   const rootFolder = DriveApp.getFolderById(rootId);
   const subFolders = rootFolder.getFolders();
   const albums = [];
@@ -1009,15 +804,7 @@ function getDriveActivityAlbums_(folderId) {
 }
 
 function getKmActivityAlbumsFromDrive(folderId) {
-  return getDriveActivityAlbums_(folderId || '1NkaasNsllImra6G4wGQfewpKmbolPP1C');
-}
-
-function saveKmDatabaseToSheets(tables, password, spreadsheetId) {
-  const auth = verifyWritePassword_(password);
-  if (!auth.ok) {
-    return { ok: false, error: auth.error };
-  }
-  return writeAllTablesToSheet_(spreadsheetId || DEFAULT_SPREADSHEET_ID, tables || {});
+  return getDriveActivityAlbums_(folderId || DEFAULT_DRIVE_FOLDER_ID);
 }
 
 function doGet(e) {
@@ -1025,26 +812,17 @@ function doGet(e) {
   const mode = String(params.mode || '').trim();
   const action = String(params.action || '').trim();
   const callback = String(params.callback || '').trim();
-  const spreadsheetId = String(params.spreadsheetId || DEFAULT_SPREADSHEET_ID).trim();
-
-  if (mode === 'json' || action === 'pullDatabase') {
-    try {
-      return jsonResponse(readAllTablesFromSheet_(spreadsheetId), callback);
-    } catch (err) {
-      return jsonResponse({ ok: false, error: err && err.message ? err.message : String(err) }, callback);
-    }
-  }
+  const folderId = String(params.folderId || params.driveFolderId || DEFAULT_DRIVE_FOLDER_ID).trim();
 
   if (mode === 'ping' || action === 'ping') {
     try {
-      const ss = SpreadsheetApp.openById(spreadsheetId);
+      const folder = DriveApp.getFolderById(folderId);
       return jsonResponse({
         ok: true,
-        service: 'NSSC-KM-Apps-Script',
-        spreadsheetId: ss.getId(),
-        spreadsheetTitle: ss.getName(),
-        spreadsheetUrl: ss.getUrl(),
-        sheetNames: ss.getSheets().map(function (s) { return s.getName(); }),
+        service: 'NSSC-KM-Drive-Apps-Script',
+        driveFolderId: folder.getId(),
+        folderName: folder.getName(),
+        folderUrl: folder.getUrl(),
         passwordConfigured: isWritePasswordConfigured_(),
       }, callback);
     } catch (err) {
@@ -1054,7 +832,6 @@ function doGet(e) {
 
   if (action === 'getAlbums') {
     try {
-      const folderId = String(params.folderId || '1NkaasNsllImra6G4wGQfewpKmbolPP1C').trim();
       return jsonResponse(getDriveActivityAlbums_(folderId), callback);
     } catch (err) {
       return jsonResponse({ ok: false, error: err && err.message ? err.message : String(err) }, callback);
@@ -1064,16 +841,16 @@ function doGet(e) {
   // ค่าเริ่มต้น: ให้บริการหน้าเว็บ HTML (Index.html) พร้อมอนุญาตฝังบน Google Sites (ALLOWALL)
   try {
     return HtmlService.createHtmlOutputFromFile('Index')
-      .setTitle('KM ครู คศ.3 โรงเรียนนครสวรรค์')
+      .setTitle('KM ครูพัชรา ทาเอื้อ · โรงเรียนนครสวรรค์')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   } catch (htmlErr) {
     return jsonResponse({
       ok: true,
-      service: 'NSSC-KM-Apps-Script',
-      spreadsheetId: DEFAULT_SPREADSHEET_ID,
+      service: 'NSSC-KM-Drive-Apps-Script',
+      driveFolderId: DEFAULT_DRIVE_FOLDER_ID,
       passwordConfigured: isWritePasswordConfigured_(),
-      hint: 'สร้างไฟล์ HTML ชื่อ Index ใน Apps Script เพื่อแสดงหน้าเว็บใน Google Sites หรือเรียก ?mode=json เพื่อดึงข้อมูล 6 ชีต',
+      hint: 'สร้างไฟล์ HTML ชื่อ Index ใน Apps Script เพื่อแสดงหน้าเว็บใน Google Sites',
     }, callback);
   }
 }
@@ -1083,16 +860,16 @@ function doPost(e) {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const action = body.action || '';
     const payload = body.payload || {};
-    const spreadsheetId = (payload.spreadsheetId || DEFAULT_SPREADSHEET_ID).trim();
+    const targetFolderId = String(payload.driveFolderId || payload.folderId || DEFAULT_DRIVE_FOLDER_ID).trim();
 
     if (action === 'ping') {
-      const ss = SpreadsheetApp.openById(spreadsheetId);
+      const folder = DriveApp.getFolderById(targetFolderId);
       return jsonResponse({
         ok: true,
-        spreadsheetId: ss.getId(),
-        spreadsheetTitle: ss.getName(),
-        spreadsheetUrl: ss.getUrl(),
-        sheetNames: ss.getSheets().map(function (s) { return s.getName(); }),
+        service: 'NSSC-KM-Drive-Apps-Script',
+        driveFolderId: folder.getId(),
+        folderName: folder.getName(),
+        folderUrl: folder.getUrl(),
         passwordConfigured: isWritePasswordConfigured_(),
       });
     }
@@ -1132,19 +909,8 @@ function doPost(e) {
       return jsonResponse({ ok: true, passwordConfigured: true });
     }
 
-    if (action === 'pullDatabase') {
-      return jsonResponse(readAllTablesFromSheet_(spreadsheetId));
-    }
-
-    // คำสั่งเขียนข้อมูลทั้งหมดต้องผ่านการยืนยันรหัสผ่าน (ถ้าตั้งค่าไว้)
-    if (action === 'pushDatabase') {
-      const auth = verifyWritePassword_(payload.password);
-      if (!auth.ok) return jsonResponse({ ok: false, error: auth.error });
-      return jsonResponse(writeAllTablesToSheet_(spreadsheetId, payload.tables || {}));
-    }
-
     if (action === 'listDriveFiles') {
-      const folderId = (payload.folderId || '').trim();
+      const folderId = (payload.folderId || DEFAULT_DRIVE_FOLDER_ID).trim();
       const files = [];
       let iter;
       if (folderId) {
@@ -1176,7 +942,7 @@ function doPost(e) {
     }
 
     if (action === 'getAlbums') {
-      return jsonResponse(getDriveActivityAlbums_(payload.folderId || '1NkaasNsllImra6G4wGQfewpKmbolPP1C'));
+      return jsonResponse(getDriveActivityAlbums_(payload.folderId || DEFAULT_DRIVE_FOLDER_ID));
     }
 
     if (action === 'uploadDriveFile') {
@@ -1189,7 +955,7 @@ function doPost(e) {
         payload.mimeType || 'application/octet-stream',
         payload.fileName || 'km-evidence-file'
       );
-      const folderId = (payload.folderId || '').trim();
+      const folderId = (payload.folderId || DEFAULT_DRIVE_FOLDER_ID).trim();
       const file = folderId
         ? DriveApp.getFolderById(folderId).createFile(blob)
         : DriveApp.createFile(blob);
@@ -1240,7 +1006,7 @@ function doPost(e) {
       }
       doc.saveAndClose();
 
-      const folderId = (payload.folderId || '').trim();
+      const folderId = (payload.folderId || DEFAULT_DRIVE_FOLDER_ID).trim();
       if (folderId) {
         const docFile = DriveApp.getFileById(doc.getId());
         DriveApp.getFolderById(folderId).addFile(docFile);

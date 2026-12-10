@@ -199,10 +199,34 @@ interface GoogleScriptRunBridge {
   withFailureHandler: (cb: (err: unknown) => void) => GoogleScriptRunBridge;
 }
 
+export function parseJsonTextSafe<T = unknown>(text: string): T | null {
+  if (typeof text !== 'string') return null;
+  const trimmed = text.trim();
+  if (!trimmed || trimmed.startsWith('<')) return null;
+  try {
+    return JSON.parse(trimmed) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function isAppsScriptDevUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.hostname === 'script.google.com' && parsed.pathname.endsWith('/dev');
+  } catch {
+    return /\/dev(?:[?#].*)?$/i.test(trimmed);
+  }
+}
+
 export async function fetchDriveActivityAlbums(
   appsScriptUrl: string,
-  folderId = ACTIVITY_ROOT_FOLDER_ID
+  folderId = ACTIVITY_ROOT_FOLDER_ID,
+  options?: { manual?: boolean }
 ): Promise<unknown[] | null> {
+  const manual = Boolean(options?.manual);
   const cleanFolderId = (folderId || ACTIVITY_ROOT_FOLDER_ID).trim();
 
   // 1. Direct Apps Script HtmlService bridge if hosted inside Google Sites / Apps Script
@@ -224,6 +248,15 @@ export async function fetchDriveActivityAlbums(
   const trimmedUrl = appsScriptUrl.trim();
   if (!trimmedUrl) return null;
 
+  if (isAppsScriptDevUrl(trimmedUrl)) {
+    if (manual) {
+      throw new Error(
+        'URL ปัจจุบันเป็นโหมดทดสอบ (/dev) กรุณา Deploy เป็น Web App (/exec) และตั้งค่า Who has access เป็น Anyone ก่อนซิงค์'
+      );
+    }
+    return null;
+  }
+
   const sep = trimmedUrl.includes('?') ? '&' : '?';
   const albumApiUrl = `${trimmedUrl}${sep}action=getAlbums&folderId=${encodeURIComponent(
     cleanFolderId
@@ -236,7 +269,7 @@ export async function fetchDriveActivityAlbums(
       redirect: 'follow',
       cache: 'no-store',
     });
-    const data = JSON.parse(await res.text()) as unknown;
+    const data = parseJsonTextSafe<unknown>(await res.text());
     const extracted = extractRawAlbumsPayload(data);
     if (extracted) return extracted;
   } catch {
@@ -262,9 +295,19 @@ export async function fetchDriveActivityAlbums(
       payload: { folderId: cleanFolderId },
     }),
   });
-  const proxyData = (await proxyRes.json()) as { error?: string };
+  const proxyText = await proxyRes.text();
+  const proxyData = parseJsonTextSafe<{ error?: string }>(proxyText);
+  if (!proxyData) {
+    if (manual) {
+      throw new Error('ไม่สามารถซิงค์อัลบั้มภาพจาก Google Drive ได้ในขณะนี้ (เซิร์ฟเวอร์ไม่ได้ส่งข้อมูล JSON)');
+    }
+    return null;
+  }
   if (!proxyRes.ok) {
-    throw new Error(proxyData.error || 'ไม่สามารถซิงค์อัลบั้มภาพจาก Google Drive ได้');
+    if (manual) {
+      throw new Error(proxyData.error || 'ไม่สามารถซิงค์อัลบั้มภาพจาก Google Drive ได้');
+    }
+    return null;
   }
   return extractRawAlbumsPayload(proxyData);
 }

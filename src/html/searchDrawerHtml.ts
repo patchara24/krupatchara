@@ -2,7 +2,7 @@ import { AppActions, escapeHtml, safeUrl } from './dom';
 import { iconSvg } from './icons';
 
 const PRESET_QUERIES = [
-  'เกณฑ์การประเมิน PA ครู คศ.3 ว9/2564 ด้านที่ 1 การจัดการเรียนรู้',
+  'เกณฑ์การประเมิน PA ตำแหน่งครู ว9/2564 ด้านที่ 1 การจัดการเรียนรู้',
   'แนวทางการเขียนรายงานวิจัยในชั้นเรียน 5 บท และ PLC 50 ชั่วโมง',
   'การเขียนรายงาน T-SAR และผลลัพธ์ผู้เรียน ระดับมัธยมศึกษา',
 ];
@@ -99,7 +99,7 @@ export function renderSearchDrawer(
       <div class="flex h-full w-full max-w-xl flex-col border-l border-zinc-200 bg-white shadow-2xl">
         <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
           <div>
-            <h2 class="text-base font-bold text-black">สืบค้นข้อมูลเกณฑ์ คศ.3 และแนวทาง KM</h2>
+            <h2 class="text-base font-bold text-black">สืบค้นข้อมูลเกณฑ์ PA และแนวทาง KM</h2>
             ${contextTitle ? `<p class="mt-0.5 text-xs text-zinc-600">หัวข้อปัจจุบัน: ${escapeHtml(contextTitle)}</p>` : ''}
           </div>
           <button type="button" id="search-drawer-close" aria-label="ปิดหน้าต่างสืบค้น" class="rounded-lg p-2 text-zinc-500 hover:bg-zinc-100 hover:text-black">
@@ -111,7 +111,7 @@ export function renderSearchDrawer(
           <form id="km-search-form" class="space-y-3">
             <label for="km-search-input" class="block text-sm font-medium text-black">คำถามหรือเกณฑ์ที่ต้องการอ้างอิงจาก Google Search</label>
             <div class="flex gap-2">
-              <input id="km-search-input" type="text" value="${escapeHtml(query)}" placeholder="เช่น เกณฑ์ประเด็นท้าทาย คศ.3 ว9/2564..." class="flex-1 rounded-lg border border-zinc-300 px-3.5 py-2 text-sm text-black focus:border-[#742B90] focus:outline-none" />
+              <input id="km-search-input" type="text" value="${escapeHtml(query)}" placeholder="เช่น เกณฑ์ประเด็นท้าทาย ว9/2564..." class="flex-1 rounded-lg border border-zinc-300 px-3.5 py-2 text-sm text-black focus:border-[#742B90] focus:outline-none" />
               <button type="submit" ${loading ? 'disabled' : ''} class="inline-flex items-center gap-2 rounded-lg bg-[#742B90] px-4 py-2 text-sm font-semibold text-white hover:bg-[#581E6E] disabled:opacity-60 whitespace-nowrap shrink-0">
                 ${iconSvg('search', 'h-4 w-4')}
                 <span>${loading ? 'กำลังค้นหา...' : 'สืบค้น'}</span>

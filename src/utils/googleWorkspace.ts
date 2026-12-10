@@ -1,20 +1,7 @@
-import {
-  KmCategory,
-  KmDatabaseState,
-  KmTopic,
-  ScheduleSlot,
-  TeacherProfile,
-  WorkloadItem,
-} from '../types/km';
+import { KmTopic } from '../types/km';
 import { getAppsScriptWritePassword, getAuthToken } from './authSession';
-import {
-  fromGoogleSheetsRows,
-  fromRelationalDatabaseTables,
-  RELATIONAL_SHEET_NAMES,
-  RelationalTables,
-  toRelationalDatabaseTables,
-  validateAppsScriptUrl,
-} from './kmLogic';
+import { parseJsonTextSafe } from './driveAlbums';
+import { validateAppsScriptUrl } from './kmLogic';
 
 export interface DriveFileSummary {
   id: string;
@@ -27,10 +14,10 @@ export interface DriveFileSummary {
 
 export interface AppsScriptPingResult {
   ok: true;
-  spreadsheetId: string;
-  spreadsheetTitle: string;
-  spreadsheetUrl: string;
-  sheetNames: string[];
+  service?: string;
+  driveFolderId: string;
+  folderName: string;
+  folderUrl: string;
   passwordConfigured?: boolean;
 }
 
@@ -39,10 +26,6 @@ type AppsScriptAction =
   | 'verifyPassword'
   | 'setupScriptPassword'
   | 'changeScriptPassword'
-  | 'pushDatabase'
-  | 'pullDatabase'
-  | 'upsertRow'
-  | 'deleteRow'
   | 'listDriveFiles'
   | 'uploadDriveFile'
   | 'deleteDriveFile'
@@ -76,7 +59,13 @@ async function callAppsScript<T>(
     }),
   });
 
-  const data = (await res.json()) as T & { error?: string };
+  const textBody = await res.text();
+  const data = parseJsonTextSafe<T & { error?: string }>(textBody);
+  if (!data) {
+    throw new Error(
+      'ไม่สามารถเชื่อมต่อบริการ Google Apps Script ได้ (เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON กรุณาตรวจสอบ Web App URL /exec)'
+    );
+  }
   if (!res.ok) {
     throw new Error(data.error || 'ไม่สามารถติดต่อ Google Apps Script ได้');
   }
@@ -87,7 +76,7 @@ function resolveWritePassword(explicitPassword?: string): string {
   const pw = (explicitPassword ?? getAppsScriptWritePassword()).trim();
   if (!pw) {
     throw new Error(
-      'กรุณาระบุรหัสผ่าน Google Sheets (Apps Script Write Password) ก่อนแก้ไข เพิ่ม หรือลบข้อมูล'
+      'กรุณาระบุรหัสผ่าน Google Apps Script (Write Password) ก่อนแก้ไข เพิ่ม หรือลบไฟล์บน Google Drive'
     );
   }
   return pw;
@@ -95,10 +84,10 @@ function resolveWritePassword(explicitPassword?: string): string {
 
 export async function testAppsScriptConnection(
   scriptUrl: string,
-  spreadsheetId?: string
+  driveFolderId?: string
 ): Promise<AppsScriptPingResult> {
   return callAppsScript<AppsScriptPingResult>(scriptUrl, 'ping', {
-    spreadsheetId: spreadsheetId?.trim() || undefined,
+    driveFolderId: driveFolderId?.trim() || undefined,
   });
 }
 
@@ -139,157 +128,6 @@ export async function changeAppsScriptWritePassword(
   );
 }
 
-export async function pushToGoogleSheets(
-  scriptUrl: string,
-  spreadsheetId: string,
-  state: KmDatabaseState,
-  scriptPassword?: string
-): Promise<{ updatedRows: number; sheetTitle: string }> {
-  const tables = toRelationalDatabaseTables(state);
-  const res = await callAppsScript<{
-    ok: true;
-    updatedRows: number;
-    sheetTitle?: string;
-  }>(scriptUrl, 'pushDatabase', {
-    spreadsheetId: spreadsheetId.trim(),
-    password: resolveWritePassword(scriptPassword),
-    tables,
-  });
-
-  return {
-    updatedRows: res.updatedRows ?? 0,
-    sheetTitle: res.sheetTitle || RELATIONAL_SHEET_NAMES.join(', '),
-  };
-}
-
-export async function pullFromGoogleSheets(
-  scriptUrl: string,
-  spreadsheetId: string,
-  currentState: KmDatabaseState
-): Promise<{
-  categories: KmCategory[];
-  topics: KmTopic[];
-  schedule: ScheduleSlot[];
-  workload: WorkloadItem[];
-  profile: TeacherProfile;
-  sheetTitle: string;
-}> {
-  const res = await callAppsScript<{
-    ok: true;
-    tables?: Partial<RelationalTables>;
-    legacyRows?: string[][];
-    sheetTitle?: string;
-  }>(scriptUrl, 'pullDatabase', {
-    spreadsheetId: spreadsheetId.trim(),
-  });
-
-  if (res.legacyRows && (!res.tables || Object.keys(res.tables).length === 0)) {
-    const topics = fromGoogleSheetsRows(
-      res.legacyRows,
-      currentState.topics,
-      currentState.categories
-    );
-    return {
-      categories: currentState.categories,
-      topics,
-      schedule: currentState.schedule,
-      workload: currentState.workload,
-      profile: currentState.profile,
-      sheetTitle: res.sheetTitle || 'Sheet1',
-    };
-  }
-
-  const restored = fromRelationalDatabaseTables(res.tables ?? {}, currentState);
-  return {
-    ...restored,
-    sheetTitle: res.sheetTitle || RELATIONAL_SHEET_NAMES.join(', '),
-  };
-}
-
-interface GvizResponse {
-  status?: string;
-  table?: {
-    cols?: Array<{ label?: string; id?: string }>;
-    rows?: Array<{ c?: Array<{ v?: unknown; f?: string } | null> }>;
-  };
-}
-
-function parseGvizPayload(rawText: string): string[][] {
-  const start = rawText.indexOf('{');
-  const end = rawText.lastIndexOf('}');
-  if (start < 0 || end <= start) {
-    throw new Error('รูปแบบข้อมูลจาก Google Sheets ไม่ถูกต้อง');
-  }
-  const parsed = JSON.parse(rawText.slice(start, end + 1)) as GvizResponse;
-  if (parsed.status === 'error' || !parsed.table) {
-    throw new Error('ไม่สามารถอ่านชีตจาก Google Sheets ได้');
-  }
-  const cols = parsed.table.cols ?? [];
-  const rows = parsed.table.rows ?? [];
-  const header = cols.map((c) => String(c.label || c.id || '').trim());
-  const hasRealHeader = header.some((h) => h.length > 0 && !/^[A-Z]+$/.test(h));
-  const dataRows = rows.map((r) =>
-    (r.c ?? []).map((cell) => {
-      if (!cell) return '';
-      if (cell.f !== undefined && cell.f !== null) return String(cell.f);
-      if (cell.v !== undefined && cell.v !== null) return String(cell.v);
-      return '';
-    })
-  );
-  return hasRealHeader ? [header, ...dataRows] : dataRows;
-}
-
-export async function pullFromPublicGoogleSheetGviz(
-  spreadsheetId: string,
-  currentState: KmDatabaseState
-): Promise<{
-  categories: KmCategory[];
-  topics: KmTopic[];
-  schedule: ScheduleSlot[];
-  workload: WorkloadItem[];
-  profile: TeacherProfile;
-  sheetTitle: string;
-}> {
-  const cleanId = spreadsheetId.trim();
-  if (!cleanId) {
-    throw new Error('กรุณาระบุ Google Spreadsheet ID');
-  }
-
-  const tables: Partial<RelationalTables> = {};
-  const loadedSheets: string[] = [];
-
-  await Promise.all(
-    RELATIONAL_SHEET_NAMES.map(async (sheetName) => {
-      const url = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(
-        cleanId
-      )}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(sheetName)}`;
-      const res = await fetch(url);
-      if (!res.ok) return;
-      const txt = await res.text();
-      try {
-        const matrix = parseGvizPayload(txt);
-        if (matrix.length >= 2) {
-          tables[sheetName] = matrix;
-          loadedSheets.push(sheetName);
-        }
-      } catch {
-        // Ignore missing optional sheet
-      }
-    })
-  );
-
-  if (loadedSheets.length === 0) {
-    throw new Error(
-      'ไม่พบชีตฐานข้อมูล (Categories, Menus, Menu_Content, Evidence_Items, Schedule, Profile_Workload) หรือสเปรดชีตไม่ได้เปิดแชร์แบบสาธารณะ'
-    );
-  }
-
-  const restored = fromRelationalDatabaseTables(tables, currentState);
-  return {
-    ...restored,
-    sheetTitle: loadedSheets.join(', '),
-  };
-}
 
 export async function listDriveKmFiles(
   scriptUrl: string,

@@ -1,18 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import { NSSC_CURRICULUM_FRAMEWORKS, SUPERVISION_EVALUATION } from '../data/realCurriculumData';
 import { INITIAL_KM_STATE } from '../data/seedData';
 import {
   buildXlsxSheetData,
   computeDashboardMetrics,
   filterTopics,
-  fromGoogleSheetsRows,
   fromRelationalDatabaseTables,
   generateAppsScriptCode,
   generateCategoryIdFromTitle,
   generateMenuIdFromTitle,
   normalizeCanvaUrls,
-  toGoogleSheetsRows,
+  RELATIONAL_SHEET_NAMES,
   toRelationalDatabaseTables,
   validateAppsScriptUrl,
   validateKmTopic,
@@ -113,7 +113,8 @@ test('generateMenuIdFromTitle & generateCategoryIdFromTitle derive clean unique 
   assert.equal(generateCategoryIdFromTitle('***'), 'cat');
 });
 
-test('toRelationalDatabaseTables and fromRelationalDatabaseTables round-trip all 6 sheets by menu_id', () => {
+test('toRelationalDatabaseTables and fromRelationalDatabaseTables round-trip all 6 local tables by menu_id', () => {
+  assert.equal(RELATIONAL_SHEET_NAMES.length, 6);
   const newMenuId = generateMenuIdFromTitle('คลังนวัตกรรม AI');
   const customState = {
     ...INITIAL_KM_STATE,
@@ -163,20 +164,6 @@ test('toRelationalDatabaseTables and fromRelationalDatabaseTables round-trip all
   assert.equal(foundNew.evidenceRows[0].fileType, 'Canva');
 });
 
-test('toGoogleSheetsRows and fromGoogleSheetsRows round-trip KM topics losslessly', () => {
-  const rows = toGoogleSheetsRows(INITIAL_KM_STATE);
-  assert.equal(rows.length, INITIAL_KM_STATE.topics.length + 1);
-  rows[1][4] = 'จัดการเรียนรู้เชิงรุก (อัปเดตจาก Sheets)';
-  const restored = fromGoogleSheetsRows(
-    rows,
-    INITIAL_KM_STATE.topics,
-    INITIAL_KM_STATE.categories
-  );
-  assert.equal(restored.length, INITIAL_KM_STATE.topics.length);
-  assert.equal(restored[0].menuTitle, 'จัดการเรียนรู้เชิงรุก (อัปเดตจาก Sheets)');
-  assert.equal(restored[0].evidenceRows.length, INITIAL_KM_STATE.topics[0].evidenceRows.length);
-});
-
 test('buildXlsxSheetData produces expected relational structures', () => {
   const sheets = buildXlsxSheetData(INITIAL_KM_STATE);
   assert.equal(sheets.categoryRows.length, 3);
@@ -204,7 +191,7 @@ test('normalizeCanvaUrls validates and converts Canva design URLs to view and em
   assert.equal(siteLink.viewUrl, 'https://patchara-km.my.canva.site/portfolio');
 });
 
-test('validateAppsScriptUrl enforces https script.google.com macros endpoints and generateAppsScriptCode embeds Google Sites & password support', () => {
+test('validateAppsScriptUrl enforces https script.google.com macros endpoints and generateAppsScriptCode uses Drive-only integration without Google Sheets', () => {
   assert.equal(validateAppsScriptUrl('').valid, false);
   assert.equal(validateAppsScriptUrl('http://script.google.com/macros/s/abc/exec').valid, false);
   assert.equal(validateAppsScriptUrl('https://evil.example.com/macros/s/abc/exec').valid, false);
@@ -214,32 +201,43 @@ test('validateAppsScriptUrl enforces https script.google.com macros endpoints an
   assert.equal(okExec.valid, true);
   assert.equal(okExec.url, 'https://script.google.com/macros/s/AKfycb123/exec');
 
-  const code = generateAppsScriptCode('1EwXiDGvnreoiY2iqnNJMNoKOO6fPT6OQFgHp3haDnWU');
-  assert.ok(code.includes('1EwXiDGvnreoiY2iqnNJMNoKOO6fPT6OQFgHp3haDnWU'));
-  assert.ok(code.includes('pushDatabase'));
-  assert.ok(code.includes('pullDatabase'));
+  const code = generateAppsScriptCode('1NkaasNsllImra6G4wGQfewpKmbolPP1C');
+  assert.ok(code.includes('DEFAULT_DRIVE_FOLDER_ID'));
+  assert.ok(code.includes('1NkaasNsllImra6G4wGQfewpKmbolPP1C'));
+  assert.ok(code.includes('DriveApp'));
   assert.ok(code.includes('uploadDriveFile'));
   assert.ok(code.includes('createKmDoc'));
   assert.ok(code.includes('verifyPassword'));
   assert.ok(code.includes('setupScriptPassword'));
   assert.ok(code.includes('changeScriptPassword'));
   assert.ok(code.includes('XFrameOptionsMode.ALLOWALL'));
-  assert.ok(code.includes('getKmDatabaseFromSheets'));
-  assert.ok(code.includes('saveKmDatabaseToSheets'));
   assert.ok(code.includes('getAlbums'));
   assert.ok(code.includes('getKmActivityAlbumsFromDrive'));
+
+  assert.equal(code.includes('SpreadsheetApp'), false);
+  assert.equal(code.includes('DEFAULT_SPREADSHEET_ID'), false);
+  assert.equal(code.includes('pushDatabase'), false);
+  assert.equal(code.includes('pullDatabase'), false);
+  assert.equal(code.includes('getKmDatabaseFromSheets'), false);
+  assert.equal(code.includes('saveKmDatabaseToSheets'), false);
+  assert.equal(code.includes('คศ.3'), false);
 });
 
-test('generatePureHtmlGoogleSitesPage generates valid standalone HTML5 with Google Sheets live sync and syntactically valid JS', () => {
+test('generatePureHtmlGoogleSitesPage generates valid standalone HTML5 with localStorage persistence and zero Google Sheets references', () => {
   const html = generatePureHtmlGoogleSitesPage(INITIAL_KM_STATE, {
-    spreadsheetId: '1EwXiDGvnreoiY2iqnNJMNoKOO6fPT6OQFgHp3haDnWU',
     assetBaseUrl: '',
   });
   assert.ok(html.startsWith('<!DOCTYPE html>'));
   assert.ok(html.includes('id="km-seed-json"'));
-  assert.ok(html.includes('/gviz/tq?tqx=out:json&headers=1&sheet='));
-  assert.ok(html.includes('google.script.run'));
-  assert.ok(html.includes('1EwXiDGvnreoiY2iqnNJMNoKOO6fPT6OQFgHp3haDnWU'));
+  assert.ok(html.includes('2569'));
+  assert.ok(html.includes('ส22107'));
+  assert.ok(html.includes('ส23105'));
+  assert.ok(html.includes('localStorage'));
+  assert.equal(html.includes('/gviz/tq'), false);
+  assert.equal(html.includes('SpreadsheetApp'), false);
+  assert.equal(html.includes('Google Sheets'), false);
+  assert.equal(html.includes('1EwXiDGvnreoiY2iqnNJMNoKOO6fPT6OQFgHp3haDnWU'), false);
+  assert.equal(html.includes('คศ.3'), false);
   assert.equal(html.includes('/api/'), false);
 
   const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
@@ -247,5 +245,28 @@ test('generatePureHtmlGoogleSitesPage generates valid standalone HTML5 with Goog
   for (const match of scriptMatches) {
     new vm.Script(match[1]);
   }
+});
+
+test('INITIAL_KM_STATE.profile and curriculum rubrics match verified official PDFs without fabricated credentials', () => {
+  assert.equal(INITIAL_KM_STATE.profile.fullName, 'นางสาวพัชรา ทาเอื้อ');
+  assert.equal(INITIAL_KM_STATE.profile.position, 'ครู');
+  assert.equal(INITIAL_KM_STATE.profile.academicStanding, '');
+  assert.equal(INITIAL_KM_STATE.profile.phone, '');
+  assert.deepEqual(INITIAL_KM_STATE.profile.education, []);
+  assert.equal(INITIAL_KM_STATE.profile.email, 'patchara.t@nssc.ac.th');
+  assert.equal(INITIAL_KM_STATE.sync.driveFolderId, '1NkaasNsllImra6G4wGQfewpKmbolPP1C');
+
+  assert.equal(SUPERVISION_EVALUATION.totalScore, 29);
+  assert.equal(SUPERVISION_EVALUATION.maxTotalScore, 30);
+  assert.equal(SUPERVISION_EVALUATION.qualityScale.length, 3);
+  assert.equal(SUPERVISION_EVALUATION.qualityScale[2].label, 'น้อยมาก');
+  assert.equal(SUPERVISION_EVALUATION.qualityScale[2].range, '1.00 – 1.49');
+
+  assert.equal(NSSC_CURRICULUM_FRAMEWORKS.desirableTraitRubric10.totalScore, 10);
+  assert.ok(NSSC_CURRICULUM_FRAMEWORKS.desirableTraitRubric10.passRange.includes('6 – 10 คะแนน'));
+  assert.deepEqual(
+    NSSC_CURRICULUM_FRAMEWORKS.desirableTraitRubric10.indicators[0].criteria.map((c) => c.score),
+    [4, 3, 2, 1]
+  );
 });
 

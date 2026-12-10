@@ -13,8 +13,6 @@ import {
 import {
   createKmGoogleDoc,
   deleteDriveFile,
-  pullFromGoogleSheets,
-  pullFromPublicGoogleSheetGviz,
 } from './utils/googleWorkspace';
 import { ParsedWorkbookImport } from './utils/xlsxExport';
 import {
@@ -31,6 +29,8 @@ import {
   renderHeaderHtml,
   renderSidebarHtml,
 } from './html/sidebarHtml';
+import { mountDashboardView } from './html/dashboardHtml';
+import { mountDashboard2View } from './html/dashboard2Html';
 import {
   mountHomeMainView,
   mountScheduleView,
@@ -43,7 +43,6 @@ import {
   mountGoogleWorkspaceSyncView,
 } from './html/databaseSyncHtml';
 import { mountGoogleSitesExportView } from './html/googleSitesHtml';
-import { mountGoogleDriveView } from './html/googleDriveHtml';
 import {
   claimInitialAdminPassword,
   fetchAuthStatus,
@@ -168,6 +167,44 @@ function loadInitialState(): KmDatabaseState {
         ? INITIAL_KM_STATE.headerBannerUrl
         : rawBannerUrl;
 
+    const cleanTopics = migrated.topics.map((t) => {
+      const seedMatch = INITIAL_KM_STATE.topics.find((s) => s.id === t.id);
+      if (t.id === 'd1-research' && t.reflection.includes('Google Sheets') && seedMatch) {
+        return { ...t, reflection: seedMatch.reflection };
+      }
+      if (t.id === 'd3-pa' && (t.indicatorCode.includes('คศ.3') || t.menuTitle.includes('คศ.3') || t.description.includes('คศ.3')) && seedMatch) {
+        return {
+          ...t,
+          indicatorCode: seedMatch.indicatorCode,
+          menuTitle: seedMatch.menuTitle,
+          description: seedMatch.description,
+        };
+      }
+      return t;
+    });
+
+    const mergedProfile: TeacherProfile = {
+      ...INITIAL_KM_STATE.profile,
+      ...(parsed.profile ?? {}),
+      avatarUrl: resolvedAvatarUrl,
+      academicStanding: parsed.profile?.academicStanding?.includes('คศ.3')
+        ? ''
+        : (parsed.profile?.academicStanding ?? INITIAL_KM_STATE.profile.academicStanding),
+      phone: parsed.profile?.phone === '056-221-155'
+        ? ''
+        : (parsed.profile?.phone ?? INITIAL_KM_STATE.profile.phone),
+      education:
+        Array.isArray(parsed.profile?.education) &&
+        !parsed.profile.education.some((e) => e.includes('นเรศวร'))
+          ? parsed.profile.education
+          : INITIAL_KM_STATE.profile.education,
+      careerHistory:
+        Array.isArray(parsed.profile?.careerHistory) &&
+        !parsed.profile.careerHistory.some((c) => /คศ\.[123]/.test(c.position))
+          ? parsed.profile.careerHistory
+          : INITIAL_KM_STATE.profile.careerHistory,
+    };
+
     if (isLegacyScienceSeed || migrated.upgradedFromOldSeed) {
       return {
         ...INITIAL_KM_STATE,
@@ -181,19 +218,16 @@ function loadInitialState(): KmDatabaseState {
           ...INITIAL_KM_STATE.profile,
           fullName: parsed.profile?.fullName || INITIAL_KM_STATE.profile.fullName,
           email: parsed.profile?.email || INITIAL_KM_STATE.profile.email,
-          phone: parsed.profile?.phone || INITIAL_KM_STATE.profile.phone,
+          phone: mergedProfile.phone,
           avatarUrl: resolvedAvatarUrl,
         },
-        topics: migrated.topics,
+        topics: cleanTopics,
         sync: {
-          ...INITIAL_KM_STATE.sync,
-          ...(parsed.sync ?? {}),
-          spreadsheetId:
-            parsed.sync?.spreadsheetId?.trim() || INITIAL_KM_STATE.sync.spreadsheetId,
           driveFolderId:
             parsed.sync?.driveFolderId?.trim() || INITIAL_KM_STATE.sync.driveFolderId,
           appsScriptUrl:
             parsed.sync?.appsScriptUrl?.trim() || INITIAL_KM_STATE.sync.appsScriptUrl,
+          lastSyncedAt: parsed.sync?.lastSyncedAt || INITIAL_KM_STATE.sync.lastSyncedAt,
         },
       };
     }
@@ -203,22 +237,15 @@ function loadInitialState(): KmDatabaseState {
       ...parsed,
       headerBannerUrl: resolvedBannerUrl,
       categories: migrated.categories,
-      profile: {
-        ...INITIAL_KM_STATE.profile,
-        ...(parsed.profile ?? {}),
-        avatarUrl: resolvedAvatarUrl,
-      },
+      profile: mergedProfile,
       sync: {
-        ...INITIAL_KM_STATE.sync,
-        ...(parsed.sync ?? {}),
-        spreadsheetId:
-          parsed.sync?.spreadsheetId?.trim() || INITIAL_KM_STATE.sync.spreadsheetId,
         driveFolderId:
           parsed.sync?.driveFolderId?.trim() || INITIAL_KM_STATE.sync.driveFolderId,
         appsScriptUrl:
           parsed.sync?.appsScriptUrl?.trim() || INITIAL_KM_STATE.sync.appsScriptUrl,
+        lastSyncedAt: parsed.sync?.lastSyncedAt || INITIAL_KM_STATE.sync.lastSyncedAt,
       },
-      topics: migrated.topics,
+      topics: cleanTopics,
       schedule: Array.isArray(parsed.schedule)
         ? parsed.schedule
         : INITIAL_KM_STATE.schedule,
@@ -248,6 +275,8 @@ const PROFILE_MENU_ITEMS: Array<{
 
 const HASH_TO_SECTION: Record<string, NavSection> = {
   '#home': 'home',
+  '#dashboard': 'dashboard',
+  '#dashboard2': 'dashboard2',
   '#profile-personal': 'profile-personal',
   '#profile-career': 'profile-career',
   '#profile-subjects': 'profile-subjects',
@@ -268,11 +297,7 @@ let searchContextOverride: string | undefined;
 const urlParams =
   typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
 const urlReadOnly = urlParams?.get('mode') === 'readonly';
-const urlSheetId = urlParams?.get('sheetId')?.trim() || '';
 const urlScriptUrl = urlParams?.get('scriptUrl')?.trim() || '';
-if (urlSheetId) {
-  appState.sync.spreadsheetId = urlSheetId;
-}
 if (urlScriptUrl) {
   appState.sync.appsScriptUrl = urlScriptUrl;
 }
@@ -454,7 +479,7 @@ function renderModal(): void {
       e.preventDefault();
       const pw = modalRoot.querySelector<HTMLInputElement>('#script-pw-prompt-input')?.value.trim() ?? '';
       if (!pw) {
-        scriptPwModalState = { ...scriptPwModalState, errorMsg: 'กรุณากรอกรหัสผ่าน Google Sheets (Code.gs)' };
+        scriptPwModalState = { ...scriptPwModalState, errorMsg: 'กรุณากรอกรหัสผ่าน Google Apps Script (Code.gs)' };
         renderModal();
         return;
       }
@@ -569,6 +594,10 @@ function renderMainViewport(): void {
 
   if (activeSection === 'home') {
     mountHomeMainView(host, actions);
+  } else if (activeSection === 'dashboard') {
+    mountDashboardView(host, actions);
+  } else if (activeSection === 'dashboard2') {
+    mountDashboard2View(host, actions);
   } else if (activeSection === 'home-schedule') {
     mountScheduleView(host, actions);
   } else if (activeSection === 'home-workload') {
@@ -589,8 +618,6 @@ function renderMainViewport(): void {
     mountDatabaseXlsxView(host, actions);
   } else if (activeSection === 'workspace-sync') {
     mountGoogleWorkspaceSyncView(host, actions);
-  } else if (activeSection === 'google-drive') {
-    mountGoogleDriveView(host, actions);
   } else if (activeSection === 'google-sites') {
     mountGoogleSitesExportView(host, actions);
   }
@@ -650,6 +677,10 @@ const actions: AppActions = {
       window.history.replaceState(null, '', matchedProfile.href);
     } else if (section === 'home') {
       window.history.replaceState(null, '', '#home');
+    } else if (section === 'dashboard') {
+      window.history.replaceState(null, '', '#dashboard');
+    } else if (section === 'dashboard2') {
+      window.history.replaceState(null, '', '#dashboard2');
     } else if (window.location.hash) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
@@ -871,21 +902,17 @@ const actions: AppActions = {
   },
 
   updateSyncMeta: (
-    spreadsheetId: string,
     driveFolderId: string,
     appsScriptUrlNext: string,
-    lastSyncedAt?: string,
-    spreadsheetTitle?: string
+    lastSyncedAt?: string
   ) => {
     appState = {
       ...appState,
       sync: {
         ...appState.sync,
-        spreadsheetId,
         driveFolderId,
         appsScriptUrl: appsScriptUrlNext,
         lastSyncedAt: lastSyncedAt ?? appState.sync.lastSyncedAt,
-        spreadsheetTitle: spreadsheetTitle ?? appState.sync.spreadsheetTitle,
       },
     };
     persistState();
@@ -904,27 +931,6 @@ const actions: AppActions = {
     persistState();
     renderAll();
     renderToast('รีเซ็ตฐานข้อมูลกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว');
-  },
-
-  pullDatabase: (pulled, lastSyncedAt) => {
-    appState = {
-      ...appState,
-      categories: pulled.categories,
-      topics: pulled.topics,
-      schedule: pulled.schedule,
-      workload: pulled.workload,
-      profile: pulled.profile,
-      sync: { ...appState.sync, lastSyncedAt },
-    };
-    if (
-      pulled.topics.length > 0 &&
-      !pulled.topics.some((t) => t.id === activeTopicId)
-    ) {
-      activeTopicId = pulled.topics[0].id;
-    }
-    persistState();
-    renderAll();
-    renderToast('ดึงฐานข้อมูลจาก Google Sheets สำเร็จ');
   },
 };
 
@@ -1019,51 +1025,12 @@ function bindGlobalDelegation(): void {
   });
 }
 
-async function autoSyncFromGoogleSheetsOnBoot(): Promise<void> {
-  const sheetId = appState.sync.spreadsheetId.trim();
-  const scriptUrl = appState.sync.appsScriptUrl.trim();
-  if (!scriptUrl && !urlSheetId) return;
-
-  try {
-    if (scriptUrl) {
-      const res = await pullFromGoogleSheets(scriptUrl, sheetId, appState);
-      actions.pullDatabase(
-        {
-          categories: res.categories,
-          topics: res.topics,
-          schedule: res.schedule,
-          workload: res.workload,
-          profile: res.profile,
-        },
-        new Date().toLocaleString('th-TH')
-      );
-      return;
-    }
-    if (sheetId) {
-      const res = await pullFromPublicGoogleSheetGviz(sheetId, appState);
-      actions.pullDatabase(
-        {
-          categories: res.categories,
-          topics: res.topics,
-          schedule: res.schedule,
-          workload: res.workload,
-          profile: res.profile,
-        },
-        new Date().toLocaleString('th-TH')
-      );
-    }
-  } catch {
-    // Keep cached/seed data silently if Sheet is private or offline
-  }
-}
-
 function bootstrap(): void {
   bindGlobalDelegation();
   renderAll();
   void fetchAuthStatus().catch(() => {
     // Ignore offline status check failure
   });
-  void autoSyncFromGoogleSheetsOnBoot();
 }
 
 if (document.readyState === 'loading') {

@@ -38,7 +38,7 @@ export function downloadKmWorkbookXlsx(state: KmDatabaseState): string {
   );
 
   const dateStr = new Date().toISOString().slice(0, 10);
-  const fileName = `KM_ครูคศ3_โรงเรียนนครสวรรค์_${dateStr}.xlsx`;
+  const fileName = `KM_ครูพัชรา_โรงเรียนนครสวรรค์_${dateStr}.xlsx`;
   XLSX.writeFile(wb, fileName);
   return fileName;
 }
@@ -232,7 +232,6 @@ export function parseKmWorkbookBuffer(
       status,
       workspaceLinks: {
         driveFolderUrl: String(row['ลิงก์_Google_Drive'] ?? existing?.workspaceLinks.driveFolderUrl ?? ''),
-        sheetsUrl: String(row['ลิงก์_Google_Sheets'] ?? existing?.workspaceLinks.sheetsUrl ?? ''),
         docsUrl: String(row['ลิงก์_Google_Docs'] ?? existing?.workspaceLinks.docsUrl ?? ''),
         slidesUrl: String(row['ลิงก์_Google_Slides'] ?? existing?.workspaceLinks.slidesUrl ?? ''),
         canvaUrl: String(row['ลิงก์_Canva'] ?? row['canva_url'] ?? existing?.workspaceLinks.canvaUrl ?? ''),

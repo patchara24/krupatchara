@@ -12,6 +12,7 @@ import {
   fetchDriveActivityAlbums,
   getDriveFolderUrl,
   getDriveImageUrl,
+  isAppsScriptDevUrl,
   loadCachedActivityAlbums,
   normalizeActivityAlbums,
   pickRandomAlbumCovers,
@@ -74,7 +75,9 @@ function renderActivityAlbumsGrid(): void {
   updateAlbumHeaderControls();
 
   const state = activeHomeActions?.getState();
-  const hasScriptUrl = Boolean(state?.sync.appsScriptUrl.trim()) || hasAppsScriptBridge();
+  const rawScriptUrl = state?.sync.appsScriptUrl.trim() || '';
+  const hasScriptUrl =
+    (Boolean(rawScriptUrl) && !isAppsScriptDevUrl(rawScriptUrl)) || hasAppsScriptBridge();
   const readOnly = Boolean(activeHomeActions?.isReadOnlyMode());
   const rootFolderUrl = getDriveFolderUrl(getActiveDriveFolderId());
 
@@ -172,12 +175,20 @@ function renderActivityAlbumsGrid(): void {
 
 async function fetchActivityAlbumsFromCloud(manual = false): Promise<void> {
   const appsScriptUrl = activeHomeActions?.getState().sync.appsScriptUrl.trim() || '';
-  if (!appsScriptUrl && !hasAppsScriptBridge()) {
+  const hasBridge = hasAppsScriptBridge();
+
+  if (!appsScriptUrl && !hasBridge) {
     activityAlbumsLoaded = true;
     renderActivityAlbumsGrid();
     if (manual) {
-      activeHomeActions?.showToast('กรุณาตั้งค่า Apps Script Web App URL ในเมนู Google Sheets & Drive ก่อนซิงค์');
+      activeHomeActions?.showToast('กรุณาตั้งค่า Apps Script Web App URL ในเมนู Google Drive & Apps Script ก่อนซิงค์');
     }
+    return;
+  }
+
+  if (!manual && !hasBridge && isAppsScriptDevUrl(appsScriptUrl)) {
+    activityAlbumsLoaded = true;
+    renderActivityAlbumsGrid();
     return;
   }
 
@@ -190,18 +201,23 @@ async function fetchActivityAlbumsFromCloud(manual = false): Promise<void> {
 
   const folderId = getActiveDriveFolderId();
   try {
-    const rawAlbums = await fetchDriveActivityAlbums(appsScriptUrl, folderId);
+    const rawAlbums = await fetchDriveActivityAlbums(appsScriptUrl, folderId, { manual });
     if (Array.isArray(rawAlbums)) {
       activityAlbums = normalizeActivityAlbums(rawAlbums, activityAlbums, folderId);
       saveCachedActivityAlbums(activityAlbums);
       if (manual) {
         activeHomeActions?.showToast(`ซิงค์สำเร็จ (${activityAlbums.length} อัลบั้ม)`);
       }
+    } else if (manual) {
+      activeHomeActions?.showToast('ยังไม่สามารถดึงข้อมูลอัลบั้มจาก Google Drive ได้ในขณะนี้');
     }
   } catch (err) {
-    console.error('Album Sync Error:', err);
     if (manual) {
-      activeHomeActions?.showToast('ไม่สามารถซิงค์อัลบั้มได้ในขณะนี้');
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'ไม่สามารถซิงค์อัลบั้มได้ในขณะนี้';
+      activeHomeActions?.showToast(message);
     }
   } finally {
     activityAlbumsLoaded = true;
@@ -529,7 +545,7 @@ export function mountHomeMainView(container: HTMLElement, actions: AppActions): 
         <div class="grid grid-cols-1 divide-y divide-[#E7D8EF] border-t border-[#D5B9E1] bg-[#FAF6FB] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <button type="button" data-nav="profile-personal" class="flex items-center justify-between gap-2 p-4 text-left transition hover:bg-[#F4ECF7]">
             <div>
-              <div class="text-[11px] font-semibold text-[#742B90]">ครู คศ.3 · ${escapeHtml(subjectGroupShort)}</div>
+              <div class="text-[11px] font-semibold text-[#742B90]">ครูผู้สอน · ${escapeHtml(subjectGroupShort)}</div>
               <div class="mt-0.5 truncate text-sm font-bold text-[#2A0F35]">${escapeHtml(state.profile.fullName)}</div>
               <div class="text-[11px] text-zinc-600">ประวัติและรายวิชาที่สอน (ส22107 · ส23105 · ส20232)</div>
             </div>
@@ -576,7 +592,7 @@ export function mountHomeMainView(container: HTMLElement, actions: AppActions): 
           <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-[#742B90] to-[#9A5DAE] px-4 py-3 text-white">
             <div class="flex items-center gap-2 text-sm font-bold">
               ${iconSvg('clipboard-list', 'h-4 w-4 text-[#FDE68A]')}
-              <span>ภาระงานครู คศ.3 (${metrics.totalTeachingHours} ชม./สัปดาห์)</span>
+              <span>ภาระงานครูประจำสัปดาห์ (${metrics.totalTeachingHours} ชม./สัปดาห์)</span>
             </div>
             <button type="button" data-nav="home-workload" class="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-white/25">ดูทั้งหมด</button>
           </div>
@@ -978,7 +994,7 @@ export function mountWorkloadView(container: HTMLElement, actions: AppActions): 
   container.innerHTML = `<div class="space-y-6">
     <div class="flex flex-col justify-between gap-3 border-b border-zinc-200 pb-4 sm:flex-row sm:items-end">
       <div>
-        <div class="text-xs font-semibold text-[#742B90]">PROFILE · ภาระงานครู คศ.3</div>
+        <div class="text-xs font-semibold text-[#742B90]">PROFILE · ภาระงานครู</div>
         <h2 class="mt-1 text-2xl font-bold text-black">สรุปภาระงานตามมาตรฐานตำแหน่ง (ก.ค.ศ.)</h2>
       </div>
       <div class="flex items-center gap-2 rounded-lg border border-zinc-200 bg-[#F7F1FA] px-4 py-2 text-sm font-bold text-[#742B90] tabular-nums">

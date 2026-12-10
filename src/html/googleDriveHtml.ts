@@ -126,7 +126,7 @@ function getMimeLabel(mimeType: string): {
 function mapMimeToEvidenceFileType(mimeType: string): EvidenceRow['fileType'] {
   if (mimeType === 'application/pdf') return 'PDF';
   if (mimeType.startsWith('image/')) return 'รูปภาพ';
-  if (mimeType === 'application/vnd.google-apps.spreadsheet') return 'Google Sheets';
+  if (mimeType === 'application/vnd.google-apps.spreadsheet') return 'เอกสาร';
   if (mimeType === 'application/vnd.google-apps.document') return 'Google Docs';
   if (mimeType === 'application/vnd.google-apps.presentation') return 'Google Slides';
   return 'Google Drive';

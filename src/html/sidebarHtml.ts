@@ -104,20 +104,13 @@ export function renderHeaderHtml(
         }"
       >ตารางสอน 2/2569</button>
       ${catLinks}
-      <button
-        type="button"
-        data-nav="google-drive"
-        class="whitespace-nowrap shrink-0 transition-colors hover:text-[#742B90] ${
-          activeSection === 'google-drive' ? 'font-bold text-[#742B90]' : ''
-        }"
-      >Google Drive</button>
     </nav>
   </div>`;
 }
 
 export function renderFooterHtml(state: KmDatabaseState): string {
   return `<div class="mx-auto flex max-w-[1440px] flex-col justify-between gap-2 sm:flex-row sm:items-center">
-    <span>ระบบจัดการความรู้ (KM) ครู คศ.3 · ${escapeHtml(state.profile.fullName)} · ${escapeHtml(state.profile.schoolName)}</span>
+    <span>ระบบจัดการความรู้ (KM) · ${escapeHtml(state.profile.fullName)} · ${escapeHtml(state.profile.schoolName)}</span>
     <span>พัฒนาเพื่อการประเมิน ว9/2564 (PA) · โรงเรียนนครสวรรค์</span>
   </div>`;
 }
@@ -136,7 +129,7 @@ export function renderSidebarHtml(
       id: 'group-home',
       title: 'HOME',
       icon: 'home',
-      totalCount: 1,
+      totalCount: 3,
       items: [
         {
           id: 'home',
@@ -146,13 +139,29 @@ export function renderSidebarHtml(
           href: '#home',
           navSection: 'home',
         },
+        {
+          id: 'dashboard',
+          label: 'Dashboard',
+          icon: 'layout-dashboard',
+          active: activeSection === 'dashboard',
+          href: '#dashboard',
+          navSection: 'dashboard',
+        },
+        {
+          id: 'dashboard2',
+          label: 'Dashboard2',
+          icon: 'layers',
+          active: activeSection === 'dashboard2',
+          href: '#dashboard2',
+          navSection: 'dashboard2',
+        },
       ],
     },
     {
       id: 'group-profile',
-      title: 'PROFILE',
+      title: 'ครูผู้สอน',
       icon: 'user',
-      totalCount: 5,
+      totalCount: 3,
       items: [
         {
           id: 'profile-personal',
@@ -161,22 +170,6 @@ export function renderSidebarHtml(
           active: activeSection === 'profile-personal',
           href: '#profile-personal',
           navSection: 'profile-personal',
-        },
-        {
-          id: 'profile-career',
-          label: 'ประวัติการทำงาน',
-          icon: 'book-open',
-          active: activeSection === 'profile-career',
-          href: '#profile-career',
-          navSection: 'profile-career',
-        },
-        {
-          id: 'profile-subjects',
-          label: 'รายวิชาที่สอน',
-          icon: 'book-open',
-          active: activeSection === 'profile-subjects',
-          href: '#profile-subjects',
-          navSection: 'profile-subjects',
         },
         {
           id: 'home-schedule',
@@ -222,25 +215,18 @@ export function renderSidebarHtml(
       id: 'group-database',
       title: 'ฐานข้อมูล & เชื่อมต่อระบบ',
       icon: 'database',
-      totalCount: 5,
+      totalCount: 4,
       items: [
         {
-          id: 'google-drive',
-          label: 'คลังไฟล์ Google Drive',
-          icon: 'folder-open',
-          active: activeSection === 'google-drive',
-          navSection: 'google-drive',
-        },
-        {
           id: 'database-xlsx',
-          label: 'ฐานข้อมูล Google Sheets (6 ชีต)',
+          label: 'จัดการฐานข้อมูล 6 ตาราง (.xlsx)',
           icon: 'database',
           active: activeSection === 'database-xlsx',
           navSection: 'database-xlsx',
         },
         {
           id: 'workspace-sync',
-          label: 'Google Sheets & Drive',
+          label: 'Google Drive & Apps Script',
           icon: 'folder-sync',
           active: activeSection === 'workspace-sync',
           navSection: 'workspace-sync',
@@ -266,7 +252,7 @@ export function renderSidebarHtml(
   const driveFolderId = state.sync.driveFolderId.trim();
   const driveUrl = driveFolderId
     ? `https://drive.google.com/drive/folders/${encodeURIComponent(driveFolderId)}`
-    : 'https://drive.google.com/drive/folders/1JzU4mtcXEM2ZDHTSdqS8wbbej-Ce7Mbs';
+    : 'https://drive.google.com/drive/folders/1NkaasNsllImra6G4wGQfewpKmbolPP1C';
 
   const groupsHtml = groups
     .map((group) => {
@@ -397,22 +383,14 @@ export function renderSidebarHtml(
       <p class="mt-1 text-[11px] leading-relaxed text-purple-200">
         เข้าถึงแผนการสอน ผลงานนักเรียน สื่อการเรียนรู้ และเอกสารใน Google Drive
       </p>
-      <button
-        type="button"
-        data-sidebar-nav="google-drive"
-        class="mt-2.5 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#FBBF24] px-3 py-2 text-xs font-bold text-[#2A0F35] shadow transition hover:bg-[#F59E0B]"
-      >
-        ${iconSvg('folder-open', 'h-4 w-4 shrink-0')}
-        <span>จัดการไฟล์ Google Drive</span>
-      </button>
       <a
         href="${escapeHtml(driveUrl)}"
         target="_blank"
         rel="noopener noreferrer"
-        class="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-purple-300/35 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-white/20"
+        class="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FBBF24] px-3 py-2 text-xs font-bold text-[#2A0F35] shadow transition hover:bg-[#F59E0B]"
       >
-        ${iconSvg('external-link', 'h-3.5 w-3.5 shrink-0')}
-        <span>เปิดโฟลเดอร์บน Drive</span>
+        ${iconSvg('folder-open', 'h-4 w-4 shrink-0')}
+        <span>เปิดโฟลเดอร์ Google Drive</span>
       </a>
     </div>
 

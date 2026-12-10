@@ -20,7 +20,6 @@ import { iconSvg } from './icons';
 const EVIDENCE_FILE_TYPES: EvidenceRow['fileType'][] = [
   'PDF',
   'รูปภาพ',
-  'Google Sheets',
   'Google Docs',
   'Google Slides',
   'Google Drive',
@@ -69,7 +68,7 @@ export function mountSixSheetEditorPanel(
   let menuCategoryId = actions.getState().categories[0]?.id ?? '';
   let menuTitle = '';
   let menuIndicatorCode = 'ตัวชี้วัดที่ 1';
-  let menuAcademicYear = '2568';
+  let menuAcademicYear = '2569';
   let menuFiscalYear = '2569';
   let menuStatus: EvidenceStatus = 'กำลังดำเนินการ';
 
@@ -81,7 +80,6 @@ export function mountSixSheetEditorPanel(
   let contentImprovement = '';
   let contentNextSteps = '';
   let contentDriveUrl = '';
-  let contentSheetsUrl = '';
   let contentDocsUrl = '';
   let contentSlidesUrl = '';
   let contentCanvaUrl = '';
@@ -148,7 +146,6 @@ export function mountSixSheetEditorPanel(
       contentImprovement = found.improvementNotes ?? '';
       contentNextSteps = found.nextSteps;
       contentDriveUrl = found.workspaceLinks.driveFolderUrl;
-      contentSheetsUrl = found.workspaceLinks.sheetsUrl;
       contentDocsUrl = found.workspaceLinks.docsUrl;
       contentSlidesUrl = found.workspaceLinks.slidesUrl;
       contentCanvaUrl = found.workspaceLinks.canvaUrl ?? '';
@@ -220,7 +217,7 @@ export function mountSixSheetEditorPanel(
         'km03';
       menuTitle = '';
       menuIndicatorCode = 'ตัวชี้วัดที่ 1';
-      menuAcademicYear = '2568';
+      menuAcademicYear = '2569';
       menuFiscalYear = '2569';
       menuStatus = 'กำลังดำเนินการ';
       editor = { sheet: 'Menus', editingId: null };
@@ -486,7 +483,6 @@ export function mountSixSheetEditorPanel(
           attachments: [],
           workspaceLinks: {
             driveFolderUrl: '',
-            sheetsUrl: '',
             docsUrl: '',
             slidesUrl: '',
           },
@@ -519,7 +515,6 @@ export function mountSixSheetEditorPanel(
         nextSteps: contentNextSteps.trim(),
         workspaceLinks: {
           driveFolderUrl: contentDriveUrl.trim(),
-          sheetsUrl: contentSheetsUrl.trim(),
           docsUrl: contentDocsUrl.trim(),
           slidesUrl: contentSlidesUrl.trim(),
           canvaUrl: contentCanvaUrl.trim(),
@@ -764,14 +759,10 @@ export function mountSixSheetEditorPanel(
             <input id="ss-mc-next" type="text" value="${escapeHtml(contentNextSteps)}" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-black" />
           </div>
         </div>
-        <div class="grid gap-2 sm:grid-cols-5">
+        <div class="grid gap-2 sm:grid-cols-4">
           <div>
             <label for="ss-mc-drive" class="block text-[11px] font-semibold text-zinc-700">Drive URL</label>
             <input id="ss-mc-drive" type="url" value="${escapeHtml(contentDriveUrl)}" placeholder="https://..." class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-black" />
-          </div>
-          <div>
-            <label for="ss-mc-sheets" class="block text-[11px] font-semibold text-zinc-700">Sheets URL</label>
-            <input id="ss-mc-sheets" type="url" value="${escapeHtml(contentSheetsUrl)}" placeholder="https://..." class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-black" />
           </div>
           <div>
             <label for="ss-mc-docs" class="block text-[11px] font-semibold text-zinc-700">Docs URL</label>
@@ -1129,9 +1120,6 @@ export function mountSixSheetEditorPanel(
         });
         bindVal('#ss-mc-drive', (val) => {
           contentDriveUrl = val;
-        });
-        bindVal('#ss-mc-sheets', (val) => {
-          contentSheetsUrl = val;
         });
         bindVal('#ss-mc-docs', (val) => {
           contentDocsUrl = val;

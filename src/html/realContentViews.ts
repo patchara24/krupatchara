@@ -252,9 +252,9 @@ function renderSyllabusView(): string {
           </div>
         </div>
         <div class="grid gap-3 border-t border-[#E7D8EF] bg-[#FAF6FB] px-5 py-3 text-[11px] text-zinc-700 sm:grid-cols-3">
-          <div><span class="text-zinc-500">หัวหน้ากลุ่มสาระฯ:</span><div class="font-bold text-[#2A0F35]">${escapeHtml(s.departmentHead)}</div></div>
-          <div><span class="text-zinc-500">รองผู้อำนวยการฝ่ายวิชาการ:</span><div class="font-bold text-[#2A0F35]">${escapeHtml(s.deputyDirector)}</div></div>
-          <div><span class="text-zinc-500">ผู้อำนวยการโรงเรียน:</span><div class="font-bold text-[#2A0F35]">${escapeHtml(s.director)}</div></div>
+          <div><span class="text-zinc-500">หัวหน้ากลุ่มสาระฯ:</span><div class="font-bold text-[#2A0F35]">${escapeHtml(s.departmentHead)} <span class="font-medium text-emerald-700">(ลงนามแล้ว)</span></div></div>
+          <div><span class="text-zinc-500">รองผู้อำนวยการฝ่ายวิชาการ:</span><div class="font-bold text-[#2A0F35]">${escapeHtml(s.deputyDirector)} <span class="font-normal text-amber-700">(รอลงนามพิจารณาอนุมัติ)</span></div></div>
+          <div><span class="text-zinc-500">ผู้อำนวยการโรงเรียน:</span><div class="font-bold text-[#2A0F35]">${escapeHtml(s.director)} <span class="font-normal text-amber-700">(รอลงนามพิจารณาอนุมัติ)</span></div></div>
         </div>
       </section>
     </div>
@@ -300,10 +300,12 @@ function renderLessonPlanView(): string {
         <div class="rounded-lg border border-[#E7D8EF] bg-[#FAF6FB] p-3">
           <div class="text-zinc-500">รองผู้อำนวยการฯ ฝ่ายวิชาการ</div>
           <div class="mt-0.5 font-bold text-[#2A0F35]">${escapeHtml(OFFICIAL_APPROVAL_MEMO.deputyDirectorName)}</div>
+          <div class="mt-0.5 text-[11px] text-amber-700">รอลงนามพิจารณาอนุมัติ (ตามเอกสารต้นฉบับ)</div>
         </div>
         <div class="rounded-lg border border-[#E7D8EF] bg-[#FAF6FB] p-3">
           <div class="text-zinc-500">ผู้อำนวยการโรงเรียนนครสวรรค์</div>
           <div class="mt-0.5 font-bold text-[#2A0F35]">${escapeHtml(OFFICIAL_APPROVAL_MEMO.directorName)}</div>
+          <div class="mt-0.5 text-[11px] text-amber-700">รอลงนามพิจารณาอนุมัติ (ตามเอกสารต้นฉบับ)</div>
         </div>
       </div>
 
@@ -516,7 +518,7 @@ function renderSupervisionView(): string {
     </section>
 
     <!-- Quality Scale Reference + Approval Reference -->
-    <div class="grid gap-4 md:grid-cols-4">
+    <div class="grid gap-4 md:grid-cols-3">
       ${ev.qualityScale
         .map((qs) => {
           const active = qs.label === ev.qualityLevel;
@@ -790,20 +792,24 @@ function renderCharacterView(): string {
         <h3 class="text-sm font-bold text-[#431853]">เกณฑ์การประเมินคุณลักษณะอันพึงประสงค์ / จิตพิสัย (เต็ม ${fw.desirableTraitRubric10.totalScore} คะแนน)</h3>
         <span class="text-xs font-bold text-emerald-700">เกณฑ์ผ่าน: ${escapeHtml(fw.desirableTraitRubric10.passRange)}</span>
       </div>
+      <div class="border-b border-[#E7D8EF] bg-white px-5 py-2.5 text-xs text-[#431853]">
+        <span class="font-bold">เกณฑ์การตัดสิน (รวม 10 คะแนน):</span>
+        <span class="ml-1.5 font-mono">8–10 ดีมาก · 6–7 ดี · 4–5 พอใช้ · 2–3 ปรับปรุง · ผ่านเกณฑ์: 6–10 คะแนน</span>
+      </div>
       <div class="grid gap-6 p-5 lg:grid-cols-2">
         ${fw.desirableTraitRubric10.indicators
           .map(
             (ind) => `<div class="overflow-hidden rounded-lg border border-[#D5B9E1]">
               <div class="flex items-center justify-between bg-[#742B90] px-4 py-2.5 text-xs font-bold text-white">
                 <span>ด้านที่ประเมิน: ${escapeHtml(ind.name)}</span>
-                <span class="font-mono tabular-nums">เต็ม ${ind.maxScore} คะแนน</span>
+                <span class="font-mono tabular-nums">เต็ม ${ind.maxScore} คะแนน · เกณฑ์ 4 ระดับ</span>
               </div>
               <table class="w-full text-left text-xs">
                 <tbody class="divide-y divide-[#E7D8EF]">
                   ${ind.criteria
                     .map(
                       (c) => `<tr>
-                        <td class="w-20 px-3 py-2 text-center font-mono font-bold text-[#742B90] tabular-nums">${c.score} คะแนน</td>
+                        <td class="w-24 px-3 py-2 text-center font-mono font-bold text-[#742B90] tabular-nums whitespace-nowrap">ระดับ ${c.score}</td>
                         <td class="px-3 py-2 text-zinc-800">${escapeHtml(c.desc)}</td>
                       </tr>`
                     )
@@ -962,7 +968,7 @@ function renderPaView(state: KmDatabaseState, readOnly: boolean): string {
       <p class="mt-1">
         หน้านี้เชื่อมโยงข้อมูลภาระงานสอนจริงตามตารางสอน (${state.schedule.length} รายการ · ${totalWlHours} ชม./สัปดาห์)
         และผลตรวจแผนฯ จริง (${SUPERVISION_EVALUATION.totalScore}/${SUPERVISION_EVALUATION.maxTotalScore})
-        เข้ากับกรอบมาตรฐานตำแหน่งครู คศ.3 (ว9/2564) ${readOnly ? '' : '· สามารถกด “แก้ไขข้อมูล” เพื่ออัปโหลดไฟล์ วPA 1/ส และ วPA 2/ส ได้'}
+        เข้ากับกรอบมาตรฐานตำแหน่งครู (ว9/2564) ${readOnly ? '' : '· สามารถกด “แก้ไขข้อมูล” เพื่ออัปโหลดไฟล์ วPA 1/ส และ วPA 2/ส ได้'}
       </p>
     </section>
 
@@ -979,7 +985,7 @@ function renderPaView(state: KmDatabaseState, readOnly: boolean): string {
 
       <div class="rounded-xl border border-[#D5B9E1] bg-white p-5 space-y-2">
         <div class="font-mono text-xs font-bold text-[#742B90]">ส่วนที่ 2 · งานตามมาตรฐานตำแหน่ง</div>
-        <h3 class="text-sm font-bold text-[#2A0F35]">ระดับการปฏิบัติ “ริเริ่ม พัฒนา” (คศ.3)</h3>
+        <h3 class="text-sm font-bold text-[#2A0F35]">การปฏิบัติงานตามกรอบ วPA (ว9/2564)</h3>
         <p class="text-xs leading-relaxed text-zinc-700">
           ผ่านการอนุมัติโครงการสอน ส22107 / ส23105 และผลตรวจแผนการจัดการเรียนรู้ ${SUPERVISION_EVALUATION.totalScore}/${SUPERVISION_EVALUATION.maxTotalScore} (เฉลี่ย ${SUPERVISION_EVALUATION.averageScore.toFixed(2)} · ระดับ${escapeHtml(SUPERVISION_EVALUATION.qualityLevel)})
         </p>

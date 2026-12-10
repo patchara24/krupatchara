@@ -544,7 +544,6 @@ export function mountTopicEditView(
     if (val('edit-status') !== undefined) draft.status = val('edit-status')! as EvidenceStatus;
     if (val('edit-description') !== undefined) draft.description = val('edit-description')!;
     if (val('edit-drive-url') !== undefined) draft.workspaceLinks.driveFolderUrl = val('edit-drive-url')!;
-    if (val('edit-sheets-url') !== undefined) draft.workspaceLinks.sheetsUrl = val('edit-sheets-url')!;
     if (val('edit-docs-url') !== undefined) draft.workspaceLinks.docsUrl = val('edit-docs-url')!;
     if (val('edit-slides-url') !== undefined) draft.workspaceLinks.slidesUrl = val('edit-slides-url')!;
     if (val('edit-canva-url') !== undefined) draft.workspaceLinks.canvaUrl = val('edit-canva-url')!;
@@ -579,7 +578,7 @@ export function mountTopicEditView(
           <div class="sm:col-span-2">
             <label class="block text-[11px] font-medium text-zinc-600">ประเภท</label>
             <select data-ev-id="${escapeHtml(ev.id)}" data-ev-field="fileType" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm text-black">
-              ${(['PDF', 'รูปภาพ', 'Google Sheets', 'Google Docs', 'Google Slides', 'Google Drive', 'Canva', 'เอกสาร'] as const)
+              ${(['PDF', 'รูปภาพ', 'Google Docs', 'Google Slides', 'Google Drive', 'Canva', 'เอกสาร'] as const)
                 .map(
                   (ft) =>
                     `<option value="${ft}" ${ev.fileType === ft ? 'selected' : ''}>${ft}</option>`
@@ -592,7 +591,7 @@ export function mountTopicEditView(
             <input type="date" data-ev-id="${escapeHtml(ev.id)}" data-ev-field="recordedDate" value="${escapeHtml(ev.recordedDate)}" class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black tabular-nums" />
           </div>
           <div class="sm:col-span-3">
-            <label class="block text-[11px] font-medium text-zinc-600">URL ลิงก์ Drive / Sheets / Docs</label>
+            <label class="block text-[11px] font-medium text-zinc-600">URL ลิงก์ Drive / Docs / Canva</label>
             <input type="url" data-ev-id="${escapeHtml(ev.id)}" data-ev-field="linkUrl" value="${escapeHtml(ev.linkUrl)}" placeholder="https://..." class="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs text-black" />
           </div>
           <div class="flex items-end justify-end sm:col-span-1">
@@ -798,10 +797,6 @@ export function mountTopicEditView(
             <input id="edit-drive-url" type="url" value="${escapeHtml(draft.workspaceLinks.driveFolderUrl)}" class="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs text-black" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-black">ลิงก์ Google Sheets</label>
-            <input id="edit-sheets-url" type="url" value="${escapeHtml(draft.workspaceLinks.sheetsUrl)}" class="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs text-black" />
-          </div>
-          <div>
             <label class="block text-xs font-semibold text-black">ลิงก์ Google Docs</label>
             <input id="edit-docs-url" type="url" value="${escapeHtml(draft.workspaceLinks.docsUrl)}" class="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs text-black" />
           </div>
@@ -809,7 +804,7 @@ export function mountTopicEditView(
             <label class="block text-xs font-semibold text-black">ลิงก์ Google Slides</label>
             <input id="edit-slides-url" type="url" value="${escapeHtml(draft.workspaceLinks.slidesUrl)}" class="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs text-black" />
           </div>
-          <div class="sm:col-span-2">
+          <div>
             <label class="block text-xs font-semibold text-black">ลิงก์ Canva (งานออกแบบ / สื่อการสอน / อินโฟกราฟิก)</label>
             <input id="edit-canva-url" type="url" placeholder="https://www.canva.com/design/..." value="${escapeHtml(draft.workspaceLinks.canvaUrl ?? '')}" class="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2 text-xs text-black" />
           </div>

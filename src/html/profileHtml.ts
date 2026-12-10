@@ -81,7 +81,7 @@ export function mountProfileView(
                   </div>
                   <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-3">
                     <dt class="text-xs text-zinc-500">ตำแหน่ง</dt>
-                    <dd class="mt-0.5 font-semibold text-black">${escapeHtml(profile.position)} · ${escapeHtml(profile.academicStanding)}</dd>
+                    <dd class="mt-0.5 font-semibold text-black">${escapeHtml(profile.academicStanding ? `${profile.position} · ${profile.academicStanding}` : profile.position)}</dd>
                   </div>
                   <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-3">
                     <dt class="text-xs text-zinc-500">กลุ่มสาระการเรียนรู้</dt>
@@ -91,9 +91,13 @@ export function mountProfileView(
               </div>
               <div>
                 <h4 class="text-sm font-bold text-[#742B90]">ประวัติการศึกษา</h4>
-                <ul class="mt-2.5 list-disc space-y-1.5 pl-5 text-sm text-zinc-800">
-                  ${profile.education.map((edu) => `<li>${escapeHtml(edu)}</li>`).join('')}
-                </ul>
+                ${
+                  profile.education.length > 0
+                    ? `<ul class="mt-2.5 list-disc space-y-1.5 pl-5 text-sm text-zinc-800">
+                        ${profile.education.map((edu) => `<li>${escapeHtml(edu)}</li>`).join('')}
+                      </ul>`
+                    : `<p class="mt-2 text-sm text-zinc-500">ยังไม่ระบุข้อมูลวุฒิการศึกษา (สามารถเพิ่มได้ในโหมดแก้ไข)</p>`
+                }
               </div>
               <div class="rounded-lg border border-zinc-200 bg-[#F7F1FA] p-4">
                 <div class="text-xs font-semibold text-[#742B90]">อุดมการณ์และคติประจำใจในการจัดการเรียนรู้</div>
@@ -106,7 +110,7 @@ export function mountProfileView(
           <div>
             <div class="text-xs font-semibold text-[#742B90]">PROFILE · ประวัติส่วนตัว</div>
             <h2 class="mt-1 text-2xl font-bold text-black">${escapeHtml(profile.fullName)}</h2>
-            <p class="mt-0.5 text-sm text-zinc-600">${escapeHtml(profile.academicStanding)} · ${escapeHtml(profile.schoolName)}</p>
+            <p class="mt-0.5 text-sm text-zinc-600">${escapeHtml(profile.academicStanding || profile.position)} · ${escapeHtml(profile.schoolName)}</p>
           </div>
           ${
             !readOnly
@@ -140,11 +144,11 @@ export function mountProfileView(
                 : ''
             }
             <h3 class="mt-4 text-lg font-bold text-black">${escapeHtml(profile.fullName)}</h3>
-            <p class="text-sm font-medium text-[#742B90]">${escapeHtml(profile.academicStanding)}</p>
+            <p class="text-sm font-medium text-[#742B90]">${escapeHtml(profile.academicStanding || profile.position)}</p>
             <p class="mt-1 text-xs text-zinc-600">${escapeHtml(profile.subjectGroup)}</p>
             <div class="mt-5 space-y-2 border-t border-zinc-100 pt-4 text-left text-xs text-zinc-700">
-              <div class="flex items-center gap-2">${iconSvg('mail', 'h-3.5 w-3.5 text-[#742B90]')} <span>${escapeHtml(profile.email)}</span></div>
-              <div class="flex items-center gap-2">${iconSvg('phone', 'h-3.5 w-3.5 text-[#742B90]')} <span class="tabular-nums">${escapeHtml(profile.phone)}</span></div>
+              ${profile.email ? `<div class="flex items-center gap-2">${iconSvg('mail', 'h-3.5 w-3.5 text-[#742B90]')} <span>${escapeHtml(profile.email)}</span></div>` : ''}
+              ${profile.phone ? `<div class="flex items-center gap-2">${iconSvg('phone', 'h-3.5 w-3.5 text-[#742B90]')} <span class="tabular-nums">${escapeHtml(profile.phone)}</span></div>` : ''}
             </div>
           </div>
           <div class="rounded-xl border border-zinc-200 bg-white p-6 lg:col-span-2">${rightPanelHtml}</div>
@@ -256,7 +260,7 @@ export function mountProfileView(
       container.innerHTML = `<div class="space-y-6">
         <div class="border-b border-zinc-200 pb-4">
           <div class="text-xs font-semibold text-[#742B90]">PROFILE · ประวัติการทำงาน</div>
-          <h2 class="mt-1 text-2xl font-bold text-black">ประวัติการรับราชการและวิทยฐานะ · ${escapeHtml(profile.fullName)}</h2>
+          <h2 class="mt-1 text-2xl font-bold text-black">ประวัติการปฏิบัติงานและรับราชการ · ${escapeHtml(profile.fullName)}</h2>
         </div>
         <div class="space-y-4">${itemsHtml}</div>
         ${

@@ -113,23 +113,11 @@ export interface AppActions {
   createGoogleDoc: (topic: KmTopic) => Promise<void>;
   importDatabase: (imported: ParsedWorkbookImport) => void;
   updateSyncMeta: (
-    spreadsheetId: string,
     driveFolderId: string,
     appsScriptUrl: string,
-    lastSyncedAt?: string,
-    spreadsheetTitle?: string
+    lastSyncedAt?: string
   ) => void;
   resetDatabaseToDefaults: () => void;
-  pullDatabase: (
-    pulled: {
-      categories: KmCategory[];
-      topics: KmTopic[];
-      schedule: ScheduleSlot[];
-      workload: WorkloadItem[];
-      profile: TeacherProfile;
-    },
-    lastSyncedAt: string
-  ) => void;
 }
 
 export function renderConfirmModalHtml(opts: ConfirmDialogOptions): string {
