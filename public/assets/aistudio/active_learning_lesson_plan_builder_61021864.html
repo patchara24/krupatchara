@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจัดการแผนการจัดการเรียนรู้ (Active Learning Lesson Plan Builder)</title>
+
+  <!-- Google Fonts: Sarabun & Prompt -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              purple: '#742B90',
+              purpleDark: '#561D6C',
+              purpleLight: '#F6EEFA',
+              gold: '#F59E0B',
+              goldDark: '#D97706',
+              goldLight: '#FEF3C7',
+            }
+          },
+          fontFamily: {
+            prompt: ['Prompt', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #F8F7FA;
+      color: #1F2937;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', sans-serif;
+    }
+
+    /* Auto-resize textarea styling */
+    textarea {
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3E8FF;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C084FC;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #742B90;
+    }
+
+    /* Print & Preview Mode Styling */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 14pt !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #app-wrapper {
+        display: block !important;
+      }
+      #main-scroll-area {
+        overflow: visible !important;
+        height: auto !important;
+        padding: 0 !important;
+      }
+      #paper-container {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .page-break-inside-avoid {
+        break-inside: avoid;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 1.5cm 1.5cm 1.5cm 2cm;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-gradient-to-r from-[#561D6C] via-[#742B90] to-[#8E35B0] text-white shadow-lg sticky top-0 z-30 no-print">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <button id="toggle-sidebar-btn" onclick="toggleSidebar()" class="lg:hidden p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" title="เปิด/ปิดเมนูรายการแผน">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-[#561D6C] flex items-center justify-center shadow-md shrink-0">
+          <i class="fa-solid fa-book-open-reader text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-wide leading-tight">ระบบจัดการแผนการจัดการเรียนรู้</h1>
+            <span class="hidden sm:inline-block px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-400 text-[#561D6C]">ว PA • Active Learning</span>
+          </div>
+          <p class="text-xs text-purple-200 flex items-center gap-2 mt-0.5">
+            <span><i class="fa-solid fa-cloud-arrow-up text-amber-300 mr-1"></i>บันทึกอัตโนมัติ</span>
+            <span id="save-status-text" class="text-emerald-300 font-medium">• พร้อมใช้งาน</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Mode Switcher: Edit vs Preview -->
+        <div class="bg-black/20 p-1 rounded-xl flex items-center">
+          <button id="btn-mode-edit" onclick="setViewMode('edit')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-white text-[#742B90] shadow-sm">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>โหมดแก้ไข</span>
+          </button>
+          <button id="btn-mode-preview" onclick="setViewMode('preview')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-purple-100 hover:text-white">
+            <i class="fa-solid fa-eye"></i>
+            <span>ตัวอย่างเอกสาร</span>
+          </button>
+        </div>
+
+        <!-- Print / PDF -->
+        <button onclick="printDocument()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition flex items-center gap-2 border border-white/20 shadow-sm" title="พิมพ์เอกสารหรือบันทึกเป็น PDF">
+          <i class="fa-solid fa-print text-amber-300"></i>
+          <span class="hidden md:inline">พิมพ์ / PDF</span>
+        </button>
+
+        <!-- Download .doc -->
+        <button onclick="downloadWordDoc()" class="px-3.5 py-2 rounded-xl bg-white text-[#742B90] hover:bg-purple-50 text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm" title="ดาวน์โหลดเป็นไฟล์ .doc เปิดใน Word หรืออัปโหลดเข้า Google Drive">
+          <i class="fa-solid fa-file-word text-blue-600"></i>
+          <span class="hidden sm:inline">ดาวน์โหลด .DOC</span>
+        </button>
+
+        <!-- Export to Google Docs -->
+        <button onclick="openGoogleDocsModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-[#431454] text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md transform active:scale-95">
+          <i class="fa-brands fa-google-drive text-base"></i>
+          <span>ส่งออกเป็น Google Docs</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div id="app-wrapper" class="flex min-h-[calc(100vh-68px)] max-w-[1600px] mx-auto relative">
+
+    <!-- Sidebar Backdrop for Mobile -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-20 hidden lg:hidden no-print"></div>
+
+    <!-- Left Sidebar: Lesson Plan Manager (CRUD) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-20 w-80 bg-white border-r border-purple-100 shadow-xl lg:shadow-none transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col no-print pt-16 lg:pt-0">
+      <div class="p-4 border-b border-purple-100 bg-gradient-to-b from-purple-50/80 to-white">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-[#742B90] text-base flex items-center gap-2">
+            <i class="fa-solid fa-folder-tree text-amber-500"></i>
+            <span>คลังแผนการจัดการเรียนรู้</span>
+          </h2>
+          <span id="plan-count-badge" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-purple-100 text-[#742B90]">1 แผน</span>
+        </div>
+
+        <!-- Add New Plan Button -->
+        <button onclick="createNewPlan()" class="w-full py-2.5 px-4 rounded-xl bg-[#742B90] hover:bg-[#561D6C] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-plus-circle text-amber-300"></i>
+          <span>เพิ่มแผนการจัดการเรียนรู้ใหม่</span>
+        </button>
+      </div>
+
+      <!-- Plan List -->
+      <div id="plan-list-container" class="flex-1 overflow-y-auto p-3 space-y-2.5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Sidebar Footer Actions -->
+      <div class="p-3 border-t border-purple-100 bg-purple-50/40 space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="duplicateCurrentPlan()" class="py-2 px-3 rounded-xl bg-white hover:bg-amber-50 text-gray-700 hover:text-amber-700 border border-gray-200 hover:border-amber-300 text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i class="fa-regular fa-copy text-amber-500"></i>
+            <span>คัดลอกแผนนี้</span>
+          </button>
+          <button onclick="confirmDeleteCurrentPlan()" class="py-2 px-3 rounded-xl bg-white hover:bg-red-50 text-gray-700 hover:text-red-600 border border-gray-200 hover:border-red-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i class="fa-regular fa-trash-can text-red-500"></i>
+            <span>ลบแผนนี้</span>
+          </button>
+        </div>
+        <button onclick="confirmLoadSampleData()" class="w-full py-2 px-3 rounded-xl bg-purple-100/70 hover:bg-purple-200/70 text-[#742B90] text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>โหลดข้อมูลตัวอย่างเริ่มต้น (ว PA)</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Document Canvas -->
+    <main id="main-scroll-area" class="flex-1 overflow-y-auto p-3 sm:p-6 lg:p-8">
+
+      <!-- Quick Info Banner (Edit Mode only) -->
+      <div id="edit-helper-banner" class="max-w-5xl mx-auto mb-5 bg-white border border-purple-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-gray-800">คลิกแก้ไขข้อความได้ทุกช่อง ระบบบันทึกอัตโนมัติลงเบราว์เซอร์</p>
+            <p class="text-xs text-gray-500">เมื่อจัดทำเสร็จ สามารถกด <span class="font-semibold text-[#742B90]">"ตัวอย่างเอกสาร"</span> เพื่อตรวจสอบหน้าตาก่อนส่งออกเป็น Google Docs หรือพิมพ์ PDF</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-3 py-1.5 rounded-xl bg-purple-50 text-[#742B90] font-semibold border border-purple-100">
+            <i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>ครบ 8 องค์ประกอบมาตรฐาน ว PA
+          </span>
+        </div>
+      </div>
+
+      <!-- Paper Sheet Container (A4 Aesthetic) -->
+      <div id="paper-container" class="max-w-5xl mx-auto bg-white rounded-2xl shadow-md border border-purple-100 p-5 sm:p-8 lg:p-12 transition-all">
+        <!-- Content rendered dynamically based on viewMode ('edit' or 'preview') -->
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Google Docs Export Modal -->
+  <div id="gdocs-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-purple-100 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-[#561D6C] to-[#742B90] p-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-400 text-[#561D6C] flex items-center justify-center shadow">
+            <i class="fa-brands fa-google-drive text-xl"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg">ส่งออกไปยัง Google Docs</h3>
+            <p class="text-xs text-purple-200">คัดลอกรูปแบบเอกสารพร้อมตารางครบถ้วนอัตโนมัติ</p>
+          </div>
+        </div>
+        <button onclick="closeGoogleDocsModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5">
+        <!-- Copy Status Box -->
+        <div id="clipboard-status-box" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+          <i class="fa-solid fa-circle-check text-emerald-600 text-xl mt-0.5"></i>
+          <div>
+            <h4 class="font-bold text-emerald-900 text-sm">คัดลอกแผนการจัดการเรียนรู้ลงคลิปบอร์ดเรียบร้อยแล้ว!</h4>
+            <p class="text-xs text-emerald-700 mt-1">ระบบได้จัดรูปแบบหัวข้อ ตัวหนา และตารางการวัดผลให้พร้อมสำหรับการวางลงใน Google Docs ทันที</p>
+          </div>
+        </div>
+
+        <!-- Step-by-step Instructions -->
+        <div class="bg-purple-50/70 rounded-2xl p-4 border border-purple-100 space-y-3">
+          <p class="text-sm font-bold text-[#742B90]">ขั้นตอนการสร้างเอกสารใน Google Docs (เพียง 2 คลิก):</p>
+          <ol class="space-y-2.5 text-sm text-gray-700">
+            <li class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-[#742B90] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <span>คลิกปุ่ม <strong>"เปิดหน้าสร้างเอกสาร Google Docs"</strong> ด้านล่าง ระบบจะเปิดแท็บเอกสารใหม่ให้ทันที</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-amber-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <span>กดปุ่ม <kbd class="px-2 py-0.5 bg-white border border-gray-300 rounded-md text-xs font-bold shadow-xs">Ctrl + V</kbd> (หรือ <kbd class="px-2 py-0.5 bg-white border border-gray-300 rounded-md text-xs font-bold shadow-xs">Cmd + V</kbd> บน Mac) เพื่อวางแผนการสอนลงในหน้ากระดาษ</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <a href="https://docs.google.com/document/create" target="_blank" rel="noopener noreferrer" onclick="copyRichLessonPlanToClipboard(true)" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-[#742B90] to-[#8E35B0] hover:from-[#561D6C] hover:to-[#742B90] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 text-center">
+            <i class="fa-solid fa-arrow-up-right-from-square text-amber-300"></i>
+            <span>เปิดหน้าสร้างเอกสาร Google Docs</span>
+          </a>
+          <a href="https://docs.google.com/" target="_blank" rel="noopener noreferrer" class="py-3 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#742B90] font-semibold text-sm border border-purple-200 transition flex items-center justify-center gap-2 text-center">
+            <span>หน้าหลัก Docs</span>
+          </a>
+        </div>
+
+        <!-- Secondary Option: Download .doc -->
+        <div class="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+          <span>หรือต้องการนำเข้าไฟล์เข้า Google Drive โดยตรง?</span>
+          <div class="flex items-center gap-2">
+            <button onclick="copyRichLessonPlanToClipboard(false)" class="text-[#742B90] hover:underline font-semibold">
+              <i class="fa-regular fa-copy mr-1"></i>คัดลอกซ้ำอีกครั้ง
+            </button>
+            <span>•</span>
+            <button onclick="downloadWordDoc()" class="text-amber-600 hover:underline font-semibold">
+              <i class="fa-solid fa-download mr-1"></i>ดาวน์โหลดไฟล์ .doc
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal (Replaces window.confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-purple-100 overflow-hidden p-6 space-y-4">
+      <div class="flex items-center gap-3">
+        <div id="confirm-icon-bg" class="w-11 h-11 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+          <i id="confirm-icon" class="fa-solid fa-triangle-exclamation text-xl"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-bold text-gray-900 text-lg">ยืนยันการดำเนินการ</h3>
+          <p id="confirm-message" class="text-sm text-gray-600 mt-0.5">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm transition">
+          ยกเลิก
+        </button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm transition">
+          ยืนยัน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden container used for clean HTML copying -->
+  <div id="hidden-export-buffer" style="position: fixed; left: -9999px; top: 0; background: #ffffff; color: #000000;"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA MODEL & DEFAULT SAMPLE DATA (มาตรฐาน ว PA)
+    // =========================================================================
+    const STORAGE_KEY = 'active_learning_lesson_plans_v1';
+
+    const COMPETENCY_OPTIONS = [
+      'ความสามารถในการสื่อสาร',
+      'ความสามารถในการคิด',
+      'ความสามารถในการแก้ปัญหา',
+      'ความสามารถในการใช้ทักษะชีวิต',
+      'ความสามารถในการใช้เทคโนโลยี'
+    ];
+
+    const ATTRIBUTE_OPTIONS = [
+      'รักชาติ ศาสน์ กษัตริย์',
+      'ซื่อสัตย์สุจริต',
+      'มีวินัย',
+      'ใฝ่เรียนรู้',
+      'อยู่อย่างพอเพียง',
+      'มุ่งมั่นในการทำงาน',
+      'รักความเป็นไทย',
+      'มีจิตสาธารณะ'
+    ];
+
+    function getSampleLessonPlan() {
+      return {
+        id: 'plan-' + Date.now(),
+        updatedAt: new Date().toISOString(),
+        header: {
+          planNumber: 'แผนการจัดการเรียนรู้ที่ 1',
+          learningArea: 'สังคมศึกษา ศาสนา และวัฒนธรรม',
+          subject: 'สังคมศึกษา (ส31101)',
+          grade: 'ชั้นมัธยมศึกษาปีที่ 4',
+          unit: 'หน่วยการเรียนรู้ที่ 1 พลเมืองดีตามวิถีประชาธิปไตย (เวลา 6 ชั่วโมง)',
+          topic: 'สิทธิ เสรีภาพ และหน้าที่ของพลเมืองในยุคดิจิทัล',
+          hours: '2 ชั่วโมง',
+          semester: 'ภาคเรียนที่ 1 ปีการศึกษา 2569',
+          teacherName: 'นางสาวพัชรา ทาเอื้อ',
+          teacherPosition: 'ตำแหน่ง ครู วิทยฐานะ ครูชำนาญการพิเศษ'
+        },
+        standards: [
+          {
+            id: 'std-1',
+            code: 'มาตรฐาน ส 2.1',
+            description: 'เข้าใจและปฏิบัติตนตามหน้าที่ของการเป็นพลเมืองดี มีค่านิยมที่ดีงาม และธำรงรักษาประเพณีและวัฒนธรรมไทย ดำรงชีวิตอยู่ร่วมกันในสังคมไทยและสังคมโลกอย่างสันติสุข'
+          },
+          {
+            id: 'std-2',
+            code: 'ตัวชี้วัด ส 2.1 ม.4-6/1',
+            description: 'วิเคราะห์และปฏิบัติตนตามกฎหมายที่เกี่ยวข้องกับตนเอง ครอบครัว ชุมชน ประเทศชาติ และสังคมโลก'
+          }
+        ],
+        coreConcept: 'พลเมืองในยุคดิจิทัลจำเป็นต้องเข้าใจขอบเขตของสิทธิ เสรีภาพ และความรับผิดชอบต่อสังคมออนไลน์ เพื่อป้องกันการละเมิดสิทธิผู้อื่น รู้เท่าทันข่าวปลอม (Fake News) และมีส่วนร่วมในการสร้างสรรค์สังคมประชาธิปไตยอย่างยั่งยืน',
+        objectives: {
+          k: [
+            'นักเรียนสามารถอธิบายความแตกต่างระหว่างสิทธิ เสรีภาพ และหน้าที่ของพลเมืองในยุคดิจิทัลได้อย่างถูกต้อง'
+          ],
+          p: [
+            'นักเรียนสามารถวิเคราะห์กรณีศึกษาการละเมิดสิทธิออนไลน์ และเสนอแนวทางป้องกันหรือแก้ไขปัญหาผ่านกระบวนการกลุ่มได้'
+          ],
+          a: [
+            'นักเรียนเห็นความสำคัญของการเคารพสิทธิผู้อื่น และมีวินัยในการใช้สื่อสังคมออนไลน์อย่างสร้างสรรค์'
+          ]
+        },
+        competencies: [
+          'ความสามารถในการสื่อสาร',
+          'ความสามารถในการคิด',
+          'ความสามารถในการใช้เทคโนโลยี'
+        ],
+        customCompetencies: [],
+        attributes: [
+          'มีวินัย',
+          'ใฝ่เรียนรู้',
+          'มีจิตสาธารณะ'
+        ],
+        customAttributes: [],
+        activities: [
+          {
+            id: 'act-1',
+            stepName: 'ขั้นที่ 1 ขั้นนำ / กระตุ้นความสนใจ',
+            duration: '15 นาที',
+            items: [
+              'ครูเปิดคลิปข่าวสั้นหรือโพสต์ตัวอย่างกรณีดราม่าในโซเชียลมีเดีย (เช่น การคอมเมนต์หมิ่นประมาท หรือการแชร์ข้อมูลส่วนบุคคลของผู้อื่นโดยไม่ได้รับอนุญาต)',
+              'ครูตั้งคำถามชวนคิด: "การแสดงความคิดเห็นแบบนี้ ถือเป็น \'เสรีภาพ\' หรือ \'การละเมิดสิทธิ\' เพราะเหตุใด?" ให้นักเรียนร่วมกันตอบผ่านแอปพลิเคชัน Mentimeter / Padlet'
+            ]
+          },
+          {
+            id: 'act-2',
+            stepName: 'ขั้นที่ 2 ขั้นสำรวจและค้นหาความรู้',
+            duration: '25 นาที',
+            items: [
+              'แบ่งนักเรียนออกเป็นกลุ่มละ 4-5 คน แต่ละกลุ่มจับฉลากรับ "ซองภารกิจกรณีศึกษา" (เช่น คดี พ.ร.บ.คอมพิวเตอร์ฯ, การละเมิดลิขสิทธิ์ภาพ, กฎหมาย PDPA, Cyberbullying)',
+              'นักเรียนสืบค้นข้อมูลจากใบความรู้และอินเทอร์เน็ต เพื่อวิเคราะห์ว่ากรณีศึกษานั้นเกี่ยวข้องกับสิทธิ เสรีภาพ หรือหน้าที่ข้อใด และมีผลกระทบอย่างไร'
+            ]
+          },
+          {
+            id: 'act-3',
+            stepName: 'ขั้นที่ 3 ขั้นแลกเปลี่ยนเรียนรู้และลงมือปฏิบัติ',
+            duration: '35 นาที',
+            items: [
+              'แต่ละกลุ่มสรุปผลการวิเคราะห์ลงในผังความคิด (Mind Mapping) หรืออินโฟกราฟิกบน Canva / กระดาษปรู๊ฟ พร้อมเสนอ "แนวทางปฏิบัติตนเพื่อไม่ให้เกิดเหตุการณ์เช่นนี้"',
+              'จัดกิจกรรม Gallery Walk ให้แต่ละกลุ่มส่งตัวแทนนำเสนอผลงาน และเพื่อนกลุ่มอื่นเดินชมพร้อมติดสติกเกอร์ให้คะแนนและข้อเสนอแนะ'
+            ]
+          },
+          {
+            id: 'act-4',
+            stepName: 'ขั้นที่ 4 ขั้นสรุปและเชื่อมโยงความรู้',
+            duration: '15 นาที',
+            items: [
+              'ครูและนักเรียนร่วมกันสรุปหลักการสำคัญของ "เส้นแบ่งระหว่างเสรีภาพกับหน้าที่ของพลเมืองดิจิทัล"',
+              'ครูเสริมความรู้เพิ่มเติมในประเด็นข้อกฎหมายที่นักเรียนยังเข้าใจคลาดเคลื่อน'
+            ]
+          },
+          {
+            id: 'act-5',
+            stepName: 'ขั้นที่ 5 ขั้นประเมินผลและสะท้อนคิด',
+            duration: '10 นาที',
+            items: [
+              'นักเรียนทำแบบทดสอบสั้น ๆ ผ่าน Google Forms / Kahoot (5 ข้อ)',
+              'นักเรียนเขียน Exit Ticket สั้น ๆ ในหัวข้อ "1 สิ่งที่จะปรับเปลี่ยนพฤติกรรมการใช้โซเชียลของตนเองตั้งแต่วันนี้"'
+            ]
+          }
+        ],
+        media: [
+          'คลิปวิดีโอข่าวกรณีศึกษาการใช้สื่อออนไลน์',
+          'ซองภารกิจกรณีศึกษา (4 สถานการณ์) และใบความรู้เรื่อง สิทธิ เสรีภาพ และกฎหมายดิจิทัล',
+          'เครื่องมือดิจิทัล: Mentimeter / Padlet, Canva, Kahoot'
+        ],
+        assessment: [
+          {
+            id: 'eval-1',
+            aspect: 'ด้านความรู้ (K)',
+            method: 'ตรวจแบบทดสอบออนไลน์',
+            tool: 'แบบทดสอบ (Kahoot / Google Forms)',
+            criteria: 'ร้อยละ 70 ขึ้นไป'
+          },
+          {
+            id: 'eval-2',
+            aspect: 'ด้านทักษะ (P)',
+            method: 'ประเมินผลงานกลุ่มและการนำเสนอ',
+            tool: 'แบบประเมินชิ้นงาน (Rubric Score)',
+            criteria: 'ระดับคุณภาพ "ดี" ขึ้นไป'
+          },
+          {
+            id: 'eval-3',
+            aspect: 'ด้านคุณลักษณะ (A)',
+            method: 'สังเกตพฤติกรรมการทำงานกลุ่มและ Exit Ticket',
+            tool: 'แบบสังเกตพฤติกรรมรายบุคคล',
+            criteria: 'ระดับคุณภาพ "ผ่าน"'
+          }
+        ],
+        reflection: {
+          result: 'นักเรียนร้อยละ 92 ผ่านเกณฑ์การประเมิน สามารถแยกแยะขอบเขตสิทธิและเสรีภาพได้ชัดเจนขึ้นจากกรณีศึกษาจริง',
+          problems: 'บางกลุ่มใช้เวลาสืบค้นข้อมูลนานเกินกำหนด ทำให้เวลาช่วง Gallery Walk กระชั้นชิด',
+          solutions: 'ปรับลดจำนวนคำถามในซองภารกิจให้กระชับขึ้น และตั้งนาฬิกาจับเวลาบนหน้าจอให้ชัดเจนในแต่ละขั้นตอน',
+          teacherSignName: '(นางสาวพัชรา ทาเอื้อ)',
+          teacherSignPosition: 'ตำแหน่ง ครู วิทยฐานะ ครูชำนาญการพิเศษ',
+          directorName: '(..........................................................)',
+          directorPosition: 'ผู้อำนวยการสถานศึกษา'
+        }
+      };
+    }
+
+    function createBlankLessonPlan(planIndex) {
+      return {
+        id: 'plan-' + Date.now(),
+        updatedAt: new Date().toISOString(),
+        header: {
+          planNumber: `แผนการจัดการเรียนรู้ที่ ${planIndex}`,
+          learningArea: 'สังคมศึกษา ศาสนา และวัฒนธรรม',
+          subject: 'รายวิชาพื้นฐาน / เพิ่มเติม',
+          grade: 'ชั้นมัธยมศึกษาปีที่ ...',
+          unit: 'หน่วยการเรียนรู้ที่ ... เรื่อง ... (เวลา ... ชั่วโมง)',
+          topic: 'หัวข้อเรื่องใหม่ (คลิกเพื่อแก้ไขชื่อเรื่อง)',
+          hours: '1 ชั่วโมง',
+          semester: 'ภาคเรียนที่ 1 ปีการศึกษา 2569',
+          teacherName: 'นางสาวพัชรา ทาเอื้อ',
+          teacherPosition: 'ตำแหน่ง ครู วิทยฐานะ ครูชำนาญการพิเศษ'
+        },
+        standards: [
+          {
+            id: 'std-' + Date.now(),
+            code: 'มาตรฐาน / ตัวชี้วัด',
+            description: 'ระบุรายละเอียดมาตรฐานการเรียนรู้และตัวชี้วัด...'
+          }
+        ],
+        coreConcept: 'ระบุสาระสำคัญหรือความคิดรวบยอดของแผนการจัดการเรียนรู้นี้...',
+        objectives: {
+          k: ['นักเรียนสามารถอธิบาย...'],
+          p: ['นักเรียนสามารถวิเคราะห์ / ปฏิบัติ...'],
+          a: ['นักเรียนเห็นความสำคัญและมีวินัย...']
+        },
+        competencies: ['ความสามารถในการสื่อสาร', 'ความสามารถในการคิด'],
+        customCompetencies: [],
+        attributes: ['มีวินัย', 'ใฝ่เรียนรู้'],
+        customAttributes: [],
+        activities: [
+          {
+            id: 'act-' + Date.now() + '-1',
+            stepName: 'ขั้นที่ 1 ขั้นนำ / กระตุ้นความสนใจ',
+            duration: '10 นาที',
+            items: ['ครูนำเข้าสู่บทเรียนด้วยคำถามหรือสถานการณ์กระตุ้นความสนใจ...']
+          },
+          {
+            id: 'act-' + Date.now() + '-2',
+            stepName: 'ขั้นที่ 2 ขั้นสำรวจและค้นหาความรู้',
+            duration: '15 นาที',
+            items: ['นักเรียนศึกษาใบความรู้และสืบค้นข้อมูลตามประเด็นที่กำหนด...']
+          },
+          {
+            id: 'act-' + Date.now() + '-3',
+            stepName: 'ขั้นที่ 3 ขั้นแลกเปลี่ยนเรียนรู้และลงมือปฏิบัติ',
+            duration: '20 นาที',
+            items: ['นักเรียนทำกิจกรรมกลุ่ม วิเคราะห์ และสร้างสรรค์ชิ้นงาน...']
+          },
+          {
+            id: 'act-' + Date.now() + '-4',
+            stepName: 'ขั้นที่ 4 ขั้นสรุปและเชื่อมโยงความรู้',
+            duration: '10 นาที',
+            items: ['ครูและนักเรียนร่วมกันสรุปองค์ความรู้สำคัญ...']
+          },
+          {
+            id: 'act-' + Date.now() + '-5',
+            stepName: 'ขั้นที่ 5 ขั้นประเมินผลและสะท้อนคิด',
+            duration: '5 นาที',
+            items: ['ประเมินผลการเรียนรู้และให้นักเรียนสะท้อนคิด...']
+          }
+        ],
+        media: [
+          'ใบความรู้ / ใบงาน',
+          'สื่อนำเสนอ PowerPoint / Canva'
+        ],
+        assessment: [
+          {
+            id: 'eval-' + Date.now() + '-1',
+            aspect: 'ด้านความรู้ (K)',
+            method: 'ตรวจใบงาน / แบบทดสอบ',
+            tool: 'แบบทดสอบ / ใบงาน',
+            criteria: 'ร้อยละ 70 ขึ้นไป'
+          },
+          {
+            id: 'eval-' + Date.now() + '-2',
+            aspect: 'ด้านทักษะ (P)',
+            method: 'ประเมินชิ้นงาน / การนำเสนอ',
+            tool: 'แบบประเมินชิ้นงาน (Rubric)',
+            criteria: 'ระดับคุณภาพ "ดี" ขึ้นไป'
+          },
+          {
+            id: 'eval-' + Date.now() + '-3',
+            aspect: 'ด้านคุณลักษณะ (A)',
+            method: 'สังเกตพฤติกรรมรายบุคคล',
+            tool: 'แบบสังเกตพฤติกรรม',
+            criteria: 'ระดับคุณภาพ "ผ่าน"'
+          }
+        ],
+        reflection: {
+          result: 'บันทึกผลการจัดการเรียนรู้หลังสอน...',
+          problems: 'ระบุปัญหาหรืออุปสรรคที่พบ...',
+          solutions: 'ระบุแนวทางแก้ไขหรือพัฒนาในครั้งต่อไป...',
+          teacherSignName: '(นางสาวพัชรา ทาเอื้อ)',
+          teacherSignPosition: 'ตำแหน่ง ครู วิทยฐานะ ครูชำนาญการพิเศษ',
+          directorName: '(..........................................................)',
+          directorPosition: 'ผู้อำนวยการสถานศึกษา'
+        }
+      };
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE MANAGEMENT
+    // =========================================================================
+    let state = {
+      plans: [],
+      currentPlanId: null,
+      viewMode: 'edit', // 'edit' | 'preview'
+      sidebarOpen: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.plans) && parsed.plans.length > 0) {
+            state.plans = parsed.plans;
+            state.currentPlanId = parsed.currentPlanId || parsed.plans[0].id;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Error loading from localStorage:', e);
+      }
+      // Initialize with sample lesson plan
+      const sample = getSampleLessonPlan();
+      state.plans = [sample];
+      state.currentPlanId = sample.id;
+      saveState(false);
+    }
+
+    let saveTimeout = null;
+    function saveState(showIndicator = true) {
+      try {
+        const current = getCurrentPlan();
+        if (current) {
+          current.updatedAt = new Date().toISOString();
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          plans: state.plans,
+          currentPlanId: state.currentPlanId
+        }));
+
+        if (showIndicator) {
+          const statusEl = document.getElementById('save-status-text');
+          if (statusEl) {
+            statusEl.textContent = '• กำลังบันทึก...';
+            statusEl.className = 'text-amber-300 font-medium';
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+              statusEl.textContent = '• บันทึกแล้ว';
+              statusEl.className = 'text-emerald-300 font-medium';
+            }, 500);
+          }
+        }
+      } catch (e) {
+        console.error('Error saving to localStorage:', e);
+        showToast('ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้', 'error');
+      }
+    }
+
+    function getCurrentPlan() {
+      return state.plans.find(p => p.id === state.currentPlanId) || state.plans[0];
+    }
+
+    // =========================================================================
+    // 3. CRUD OPERATIONS FOR LESSON PLANS
+    // =========================================================================
+    function selectPlan(planId) {
+      state.currentPlanId = planId;
+      saveState(false);
+      renderSidebar();
+      renderMainDocument();
+      if (window.innerWidth < 1024 && state.sidebarOpen) {
+        toggleSidebar();
+      }
+    }
+
+    function createNewPlan() {
+      const nextNum = state.plans.length + 1;
+      const newPlan = createBlankLessonPlan(nextNum);
+      state.plans.push(newPlan);
+      state.currentPlanId = newPlan.id;
+      saveState();
+      renderSidebar();
+      renderMainDocument();
+      showToast(`สร้าง "${newPlan.header.planNumber}" เรียบร้อยแล้ว`, 'success');
+    }
+
+    function duplicateCurrentPlan() {
+      const current = getCurrentPlan();
+      if (!current) return;
+      const copy = JSON.parse(JSON.stringify(current));
+      copy.id = 'plan-' + Date.now();
+      copy.header.planNumber = current.header.planNumber + ' (สำเนา)';
+      copy.updatedAt = new Date().toISOString();
+      state.plans.push(copy);
+      state.currentPlanId = copy.id;
+      saveState();
+      renderSidebar();
+      renderMainDocument();
+      showToast('คัดลอกแผนการจัดการเรียนรู้เรียบร้อยแล้ว', 'success');
+    }
+
+    function confirmDeleteCurrentPlan() {
+      const current = getCurrentPlan();
+      if (!current) return;
+      if (state.plans.length <= 1) {
+        showToast('ต้องมีแผนการจัดการเรียนรู้อย่างน้อย 1 แผนในระบบ', 'warning');
+        return;
+      }
+      openConfirmModal(
+        'ลบแผนการจัดการเรียนรู้?',
+        `คุณต้องการลบ "${current.header.planNumber}: ${current.header.topic}" ใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้`,
+        'ลบแผนนี้',
+        'bg-red-600 hover:bg-red-700',
+        () => {
+          state.plans = state.plans.filter(p => p.id !== current.id);
+          state.currentPlanId = state.plans[0].id;
+          saveState();
+          renderSidebar();
+          renderMainDocument();
+          showToast('ลบแผนการจัดการเรียนรู้เรียบร้อยแล้ว', 'success');
+        }
+      );
+    }
+
+    function confirmLoadSampleData() {
+      openConfirmModal(
+        'เพิ่มข้อมูลตัวอย่างเริ่มต้น (ว PA)?',
+        'ระบบจะเพิ่ม "แผนการจัดการเรียนรู้ที่ 1: สิทธิ เสรีภาพ และหน้าที่ของพลเมืองในยุคดิจิทัล" เข้าไปในคลังแผนของคุณ',
+        'โหลดตัวอย่าง',
+        'bg-[#742B90] hover:bg-[#561D6C]',
+        () => {
+          const sample = getSampleLessonPlan();
+          state.plans.unshift(sample);
+          state.currentPlanId = sample.id;
+          saveState();
+          renderSidebar();
+          renderMainDocument();
+          showToast('โหลดแผนตัวอย่างมาตรฐาน ว PA เรียบร้อยแล้ว', 'success');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 4. INLINE FIELD & SUB-ITEM MUTATIONS
+    // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function updateHeaderField(field, value) {
+      const plan = getCurrentPlan();
+      if (!plan) return;
+      plan.header[field] = value;
+      saveState();
+      if (field === 'planNumber' || field === 'topic' || field === 'grade') {
+        renderSidebar();
+      }
+    }
+
+    function updateCoreConcept(value) {
+      const plan = getCurrentPlan();
+      if (!plan) return;
+      plan.coreConcept = value;
+      saveState();
+    }
+
+    // Standards CRUD
+    function addStandard() {
+      const plan = getCurrentPlan();
+      plan.standards.push({
+        id: 'std-' + Date.now(),
+        code: 'ตัวชี้วัดใหม่',
+        description: ''
+      });
+      saveState();
+      renderMainDocument();
+    }
+
+    function updateStandard(index, field, value) {
+      const plan = getCurrentPlan();
+      if (plan.standards[index]) {
+        plan.standards[index][field] = value;
+        saveState();
+      }
+    }
+
+    function removeStandard(index) {
+      const plan = getCurrentPlan();
+      plan.standards.splice(index, 1);
+      saveState();
+      renderMainDocument();
+    }
+
+    // Objectives K-P-A CRUD
+    function addObjective(type) {
+      const plan = getCurrentPlan();
+      plan.objectives[type].push('');
+      saveState();
+      renderMainDocument();
+    }
+
+    function updateObjective(type, index, value) {
+      const plan = getCurrentPlan();
+      plan.objectives[type][index] = value;
+      saveState();
+    }
+
+    function removeObjective(type, index) {
+      const plan = getCurrentPlan();
+      plan.objectives[type].splice(index, 1);
+      saveState();
+      renderMainDocument();
+    }
+
+    // Competencies & Attributes Checkboxes + Custom
+    function toggleCheckboxList(listKey, value) {
+      const plan = getCurrentPlan();
+      const idx = plan[listKey].indexOf(value);
+      if (idx > -1) {
+        plan[listKey].splice(idx, 1);
+      } else {
+        plan[listKey].push(value);
+      }
+      saveState();
+    }
+
+    function addCustomTag(customKey) {
+      const plan = getCurrentPlan();
+      plan[customKey].push('');
+      saveState();
+      renderMainDocument();
+    }
+
+    function updateCustomTag(customKey, index, value) {
+      const plan = getCurrentPlan();
+      plan[customKey][index] = value;
+      saveState();
+    }
+
+    function removeCustomTag(customKey, index) {
+      const plan = getCurrentPlan();
+      plan[customKey].splice(index, 1);
+      saveState();
+      renderMainDocument();
+    }
+
+    // Active Learning Steps & Sub-items CRUD
+    function addActivityStep() {
+      const plan = getCurrentPlan();
+      const stepNum = plan.activities.length + 1;
+      plan.activities.push({
+        id: 'act-' + Date.now(),
+        stepName: `ขั้นที่ ${stepNum} ขั้นตอนเพิ่มเติม`,
+        duration: '10 นาที',
+        items: ['ระบุรายละเอียดกิจกรรมการเรียนรู้...']
+      });
+      saveState();
+      renderMainDocument();
+    }
+
+    function updateActivityStep(stepIndex, field, value) {
+      const plan = getCurrentPlan();
+      if (plan.activities[stepIndex]) {
+        plan.activities[stepIndex][field] = value;
+        saveState();
+      }
+    }
+
+    function removeActivityStep(stepIndex) {
+      const plan = getCurrentPlan();
+      plan.activities.splice(stepIndex, 1);
+      saveState();
+      renderMainDocument();
+    }
+
+    function addActivitySubItem(stepIndex) {
+      const plan = getCurrentPlan();
+      plan.activities[stepIndex].items.push('');
+      saveState();
+      renderMainDocument();
+    }
+
+    function updateActivitySubItem(stepIndex, itemIndex, value) {
+      const plan = getCurrentPlan();
+      plan.activities[stepIndex].items[itemIndex] = value;
+      saveState();
+    }
+
+    function removeActivitySubItem(stepIndex, itemIndex) {
+      const plan = getCurrentPlan();
+      plan.activities[stepIndex].items.splice(itemIndex, 1);
+      saveState();
+      renderMainDocument();
+    }
+
+    // Media CRUD
+    function addMedia() {
+      const plan = getCurrentPlan();
+      plan.media.push('');
+      saveState();
+      renderMainDocument();
+    }
+
+    function updateMedia(index, value) {
+      const plan = getCurrentPlan();
+      plan.media[index] = value;
+      saveState();
+    }
+
+    function removeMedia(index) {
+      const plan = getCurrentPlan();
+      plan.media.splice(index, 1);
+      saveState();
+      renderMainDocument();
+    }
+
+    // Assessment Table CRUD
+    function addAssessmentRow() {
+      const plan = getCurrentPlan();
+      plan.assessment.push({
+        id: 'eval-' + Date.now(),
+        aspect: 'ด้านความรู้ (K)',
+        method: '',
+        tool: '',
+        criteria: ''
+      });
+      saveState();
+      renderMainDocument();
+    }
+
+    function updateAssessmentRow(index, field, value) {
+      const plan = getCurrentPlan();
+      if (plan.assessment[index]) {
+        plan.assessment[index][field] = value;
+        saveState();
+      }
+    }
+
+    function removeAssessmentRow(index) {
+      const plan = getCurrentPlan();
+      plan.assessment.splice(index, 1);
+      saveState();
+      renderMainDocument();
+    }
+
+    // Reflection Update
+    function updateReflectionField(field, value) {
+      const plan = getCurrentPlan();
+      plan.reflection[field] = value;
+      saveState();
+    }
+
+    // =========================================================================
+    // 5. UI RENDERING (SIDEBAR, EDIT MODE, PREVIEW MODE)
+    // =========================================================================
+    function toggleSidebar() {
+      state.sidebarOpen = !state.sidebarOpen;
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (state.sidebarOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const btnEdit = document.getElementById('btn-mode-edit');
+      const btnPreview = document.getElementById('btn-mode-preview');
+      const helperBanner = document.getElementById('edit-helper-banner');
+
+      if (mode === 'edit') {
+        btnEdit.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-white text-[#742B90] shadow-sm';
+        btnPreview.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-purple-100 hover:text-white';
+        helperBanner.classList.remove('hidden');
+      } else {
+        btnPreview.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-white text-[#742B90] shadow-sm';
+        btnEdit.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-purple-100 hover:text-white';
+        helperBanner.classList.add('hidden');
+      }
+      renderMainDocument();
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('plan-list-container');
+      const badge = document.getElementById('plan-count-badge');
+      badge.textContent = `${state.plans.length} แผน`;
+
+      container.innerHTML = state.plans.map((plan) => {
+        const isActive = plan.id === state.currentPlanId;
+        return `
+          <div onclick="selectPlan('${plan.id}')" class="cursor-pointer rounded-2xl p-3.5 border transition-all ${
+            isActive
+              ? 'bg-gradient-to-r from-purple-50 to-amber-50/50 border-[#742B90] shadow-sm ring-1 ring-[#742B90]/20'
+              : 'bg-white hover:bg-purple-50/40 border-gray-200'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                isActive ? 'bg-[#742B90] text-white' : 'bg-purple-100 text-[#742B90]'
+              }">
+                ${escapeHtml(plan.header.planNumber || 'แผนการจัดการเรียนรู้')}
+              </span>
+              <span class="text-[11px] text-gray-500 font-medium">${escapeHtml(plan.header.hours || '')}</span>
+            </div>
+            <h3 class="font-bold text-sm text-gray-800 line-clamp-2 leading-snug mt-1.5">
+              ${escapeHtml(plan.header.topic || 'ไม่มีชื่อเรื่อง')}
+            </h3>
+            <p class="text-xs text-gray-500 mt-1 truncate">
+              <i class="fa-solid fa-graduation-cap text-amber-500 mr-1"></i>${escapeHtml(plan.header.grade || '')} • ${escapeHtml(plan.header.subject || '')}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMainDocument() {
+      const plan = getCurrentPlan();
+      const container = document.getElementById('paper-container');
+      if (!plan || !container) return;
+
+      if (state.viewMode === 'preview') {
+        container.innerHTML = renderPreviewHTML(plan);
+      } else {
+        container.innerHTML = renderEditHTML(plan);
+        autoResizeAllTextareas();
+      }
+    }
+
+    function autoResizeAllTextareas() {
+      document.querySelectorAll('#paper-container textarea').forEach(el => {
+        el.style.height = 'auto';
+        el.style.height = (el.scrollHeight + 4) + 'px';
+      });
+    }
+
+    function autoGrow(el) {
+      el.style.height = 'auto';
+      el.style.height = (el.scrollHeight + 4) + 'px';
+    }
+
+    // -------------------------------------------------------------------------
+    // EDIT MODE TEMPLATE
+    // -------------------------------------------------------------------------
+    function renderEditHTML(plan) {
+      const h = plan.header;
+      return `
+        <div class="space-y-8">
+
+          <!-- Document Header Card -->
+          <section class="rounded-2xl border-2 border-purple-200 bg-gradient-to-br from-purple-50/70 via-white to-amber-50/40 p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-purple-200/80">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-[#742B90] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+                  <i class="fa-solid fa-file-signature"></i>
+                </span>
+                <h2 class="text-lg font-bold text-[#742B90]">ข้อมูลหัวแผนการจัดการเรียนรู้</h2>
+              </div>
+              <input type="text" value="${escapeHtml(h.planNumber)}" oninput="updateHeaderField('planNumber', this.value)"
+                class="px-3.5 py-1.5 rounded-xl bg-amber-100/80 border border-amber-300 text-[#561D6C] font-bold text-sm focus:outline-none focus:ring-2 focus:ring-[#742B90] w-full sm:w-64 text-center sm:text-right"
+                placeholder="เช่น แผนการจัดการเรียนรู้ที่ 1" />
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-[#742B90] mb-1">กลุ่มสาระการเรียนรู้</label>
+                <input type="text" value="${escapeHtml(h.learningArea)}" oninput="updateHeaderField('learningArea', this.value)"
+                  class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-sm bg-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-[#742B90] mb-1">รายวิชา / รหัสวิชา</label>
+                  <input type="text" value="${escapeHtml(h.subject)}" oninput="updateHeaderField('subject', this.value)"
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#742B90] mb-1">ระดับชั้น</label>
+                  <input type="text" value="${escapeHtml(h.grade)}" oninput="updateHeaderField('grade', this.value)"
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-sm bg-white" />
+                </div>
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-[#742B90] mb-1">หน่วยการเรียนรู้</label>
+                <input type="text" value="${escapeHtml(h.unit)}" oninput="updateHeaderField('unit', this.value)"
+                  class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-sm bg-white" />
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-[#742B90] mb-1">เรื่อง (หัวข้อแผนการจัดการเรียนรู้)</label>
+                <input type="text" value="${escapeHtml(h.topic)}" oninput="updateHeaderField('topic', this.value)"
+                  class="w-full px-3.5 py-2.5 rounded-xl border-2 border-purple-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-base font-bold text-gray-900 bg-white" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-[#742B90] mb-1">เวลาเรียน</label>
+                  <input type="text" value="${escapeHtml(h.hours)}" oninput="updateHeaderField('hours', this.value)"
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#742B90] mb-1">ภาคเรียน / ปีการศึกษา</label>
+                  <input type="text" value="${escapeHtml(h.semester)}" oninput="updateHeaderField('semester', this.value)"
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-sm bg-white" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-[#742B90] mb-1">ชื่อผู้สอน</label>
+                  <input type="text" value="${escapeHtml(h.teacherName)}" oninput="updateHeaderField('teacherName', this.value)"
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-sm bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#742B90] mb-1">ตำแหน่ง / วิทยฐานะ</label>
+                  <input type="text" value="${escapeHtml(h.teacherPosition)}" oninput="updateHeaderField('teacherPosition', this.value)"
+                    class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-sm bg-white" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 1. มาตรฐานการเรียนรู้ / ตัวชี้วัด -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between border-b-2 border-purple-100 pb-2">
+              <h3 class="text-base sm:text-lg font-bold text-[#742B90] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-[#742B90] flex items-center justify-center text-sm font-bold">1</span>
+                <span>มาตรฐานการเรียนรู้ / ตัวชี้วัด</span>
+              </h3>
+              <button onclick="addStandard()" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#742B90] text-xs font-bold transition flex items-center gap-1.5 border border-purple-200">
+                <i class="fa-solid fa-plus"></i>
+                <span>เพิ่มมาตรฐาน/ตัวชี้วัด</span>
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${plan.standards.map((std, idx) => `
+                <div class="flex flex-col sm:flex-row gap-2 items-start bg-gray-50/80 p-3 rounded-xl border border-gray-200">
+                  <input type="text" value="${escapeHtml(std.code)}" oninput="updateStandard(${idx}, 'code', this.value)"
+                    class="w-full sm:w-48 px-3 py-2 rounded-lg border border-gray-300 bg-white font-bold text-sm text-[#742B90] focus:outline-none focus:border-[#742B90]"
+                    placeholder="รหัสมาตรฐาน/ตัวชี้วัด" />
+                  <textarea rows="1" oninput="autoGrow(this); updateStandard(${idx}, 'description', this.value)"
+                    class="flex-1 w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:border-[#742B90]"
+                    placeholder="คำอธิบายมาตรฐานการเรียนรู้หรือตัวชี้วัด...">${escapeHtml(std.description)}</textarea>
+                  <button onclick="removeStandard(${idx})" class="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition self-end sm:self-center" title="ลบรายการนี้">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 2. สาระสำคัญ / ความคิดรวบยอด -->
+          <section class="space-y-3">
+            <div class="border-b-2 border-purple-100 pb-2">
+              <h3 class="text-base sm:text-lg font-bold text-[#742B90] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-[#742B90] flex items-center justify-center text-sm font-bold">2</span>
+                <span>สาระสำคัญ / ความคิดรวบยอด</span>
+              </h3>
+            </div>
+            <textarea rows="3" oninput="autoGrow(this); updateCoreConcept(this.value)"
+              class="w-full p-4 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-200 text-sm bg-white"
+              placeholder="เขียนสรุปสาระสำคัญหรือความคิดรวบยอด...">${escapeHtml(plan.coreConcept)}</textarea>
+          </section>
+
+          <!-- 3. จุดประสงค์การเรียนรู้ (K-P-A) -->
+          <section class="space-y-4">
+            <div class="border-b-2 border-purple-100 pb-2">
+              <h3 class="text-base sm:text-lg font-bold text-[#742B90] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-[#742B90] flex items-center justify-center text-sm font-bold">3</span>
+                <span>จุดประสงค์การเรียนรู้ (K - P - A)</span>
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+              ${renderObjectiveBlock('k', 'ด้านความรู้ (K - Knowledge)', 'bg-purple-50/70 border-purple-200', 'text-[#742B90]', plan.objectives.k)}
+              ${renderObjectiveBlock('p', 'ด้านทักษะ/กระบวนการ (P - Process)', 'bg-amber-50/60 border-amber-200', 'text-amber-800', plan.objectives.p)}
+              ${renderObjectiveBlock('a', 'ด้านคุณลักษณะอันพึงประสงค์ (A - Attitude)', 'bg-emerald-50/50 border-emerald-200', 'text-emerald-800', plan.objectives.a)}
+            </div>
+          </section>
+
+          <!-- 4. สมรรถนะสำคัญของผู้เรียน และคุณลักษณะอันพึงประสงค์ -->
+          <section class="space-y-4">
+            <div class="border-b-2 border-purple-100 pb-2">
+              <h3 class="text-base sm:text-lg font-bold text-[#742B90] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-[#742B90] flex items-center justify-center text-sm font-bold">4</span>
+                <span>สมรรถนะสำคัญของผู้เรียน และคุณลักษณะอันพึงประสงค์</span>
+              </h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- สมรรถนะสำคัญ -->
+              <div class="p-4 rounded-2xl border border-purple-200 bg-purple-50/30 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-sm text-[#742B90]">สมรรถนะสำคัญของผู้เรียน</h4>
+                  <button onclick="addCustomTag('customCompetencies')" class="text-xs font-bold text-[#742B90] hover:underline">
+                    + เพิ่มข้อกำหนดเอง
+                  </button>
+                </div>
+                <div class="space-y-2">
+                  ${COMPETENCY_OPTIONS.map(opt => {
+                    const checked = plan.competencies.includes(opt);
+                    return `
+                      <label class="flex items-center gap-2.5 cursor-pointer text-sm text-gray-700 hover:text-gray-900">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheckboxList('competencies', '${escapeHtml(opt)}')"
+                          class="w-4 h-4 rounded text-[#742B90] focus:ring-[#742B90] border-gray-300" />
+                        <span>${escapeHtml(opt)}</span>
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+                ${plan.customCompetencies.map((item, idx) => `
+                  <div class="flex items-center gap-2 pt-1">
+                    <input type="text" value="${escapeHtml(item)}" oninput="updateCustomTag('customCompetencies', ${idx}, this.value)"
+                      class="flex-1 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs" placeholder="ระบุสมรรถนะเพิ่มเติม..." />
+                    <button onclick="removeCustomTag('customCompetencies', ${idx})" class="text-gray-400 hover:text-red-500 p-1">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- คุณลักษณะอันพึงประสงค์ -->
+              <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/30 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-sm text-amber-800">คุณลักษณะอันพึงประสงค์ (8 ประการ)</h4>
+                  <button onclick="addCustomTag('customAttributes')" class="text-xs font-bold text-amber-700 hover:underline">
+                    + เพิ่มข้อกำหนดเอง
+                  </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${ATTRIBUTE_OPTIONS.map(opt => {
+                    const checked = plan.attributes.includes(opt);
+                    return `
+                      <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-700 hover:text-gray-900">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCheckboxList('attributes', '${escapeHtml(opt)}')"
+                          class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-gray-300" />
+                        <span>${escapeHtml(opt)}</span>
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+                ${plan.customAttributes.map((item, idx) => `
+                  <div class="flex items-center gap-2 pt-1">
+                    <input type="text" value="${escapeHtml(item)}" oninput="updateCustomTag('customAttributes', ${idx}, this.value)"
+                      class="flex-1 px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs" placeholder="ระบุคุณลักษณะเพิ่มเติม..." />
+                    <button onclick="removeCustomTag('customAttributes', ${idx})" class="text-gray-400 hover:text-red-500 p-1">
+                      <i class="fa-solid fa-xmark"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. กิจกรรมการเรียนรู้ (รูปแบบ Active Learning 5 ขั้นตอน) -->
+          <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-purple-100 pb-2">
+              <h3 class="text-base sm:text-lg font-bold text-[#742B90] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-[#742B90] flex items-center justify-center text-sm font-bold">5</span>
+                <span>กิจกรรมการเรียนรู้ (รูปแบบ Active Learning)</span>
+              </h3>
+              <button onclick="addActivityStep()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition flex items-center gap-1.5 border border-amber-300">
+                <i class="fa-solid fa-plus"></i>
+                <span>เพิ่มขั้นตอนการสอน</span>
+              </button>
+            </div>
+
+            <div class="space-y-4">
+              ${plan.activities.map((step, sIdx) => `
+                <div class="rounded-2xl border border-purple-200 bg-white shadow-xs overflow-hidden">
+                  <div class="bg-gradient-to-r from-purple-50 to-amber-50/60 px-4 py-3 border-b border-purple-100 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex-1 min-w-[220px] flex items-center gap-2">
+                      <span class="w-6 h-6 rounded-full bg-[#742B90] text-white text-xs font-bold flex items-center justify-center shrink-0">${sIdx + 1}</span>
+                      <input type="text" value="${escapeHtml(step.stepName)}" oninput="updateActivityStep(${sIdx}, 'stepName', this.value)"
+                        class="w-full px-2.5 py-1 rounded-lg border border-purple-200 bg-white font-bold text-sm text-[#742B90] focus:outline-none focus:border-[#742B90]" />
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-amber-300">
+                        <i class="fa-regular fa-clock text-amber-500 text-xs"></i>
+                        <input type="text" value="${escapeHtml(step.duration)}" oninput="updateActivityStep(${sIdx}, 'duration', this.value)"
+                          class="w-20 text-xs font-bold text-amber-800 focus:outline-none text-center" placeholder="เวลา" />
+                      </div>
+                      <button onclick="removeActivityStep(${sIdx})" class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition" title="ลบขั้นตอนนี้">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="p-4 space-y-2.5">
+                    ${step.items.map((item, iIdx) => `
+                      <div class="flex items-start gap-2">
+                        <span class="text-[#742B90] font-bold mt-2 text-xs">•</span>
+                        <textarea rows="1" oninput="autoGrow(this); updateActivitySubItem(${sIdx}, ${iIdx}, this.value)"
+                          class="flex-1 px-3 py-2 rounded-xl border border-gray-200 focus:border-[#742B90] focus:ring-2 focus:ring-purple-100 text-sm bg-gray-50/40 focus:bg-white"
+                          placeholder="อธิบายกิจกรรมครูและนักเรียน...">${escapeHtml(item)}</textarea>
+                        <button onclick="removeActivitySubItem(${sIdx}, ${iIdx})" class="p-2 text-gray-400 hover:text-red-500 transition mt-0.5" title="ลบข้อย่อย">
+                          <i class="fa-solid fa-xmark"></i>
+                        </button>
+                      </div>
+                    `).join('')}
+                    <button onclick="addActivitySubItem(${sIdx})" class="ml-4 mt-1 px-3 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-[#742B90] text-xs font-semibold transition inline-flex items-center gap-1">
+                      <i class="fa-solid fa-plus text-[10px]"></i>
+                      <span>เพิ่มกิจกรรมย่อย</span>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 6. สื่อและแหล่งการเรียนรู้ -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between border-b-2 border-purple-100 pb-2">
+              <h3 class="text-base sm:text-lg font-bold text-[#742B90] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-[#742B90] flex items-center justify-center text-sm font-bold">6</span>
+                <span>สื่อและแหล่งการเรียนรู้</span>
+              </h3>
+              <button onclick="addMedia()" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#742B90] text-xs font-bold transition flex items-center gap-1.5 border border-purple-200">
+                <i class="fa-solid fa-plus"></i>
+                <span>เพิ่มรายการสื่อ</span>
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${plan.media.map((m, idx) => `
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                  <input type="text" value="${escapeHtml(m)}" oninput="updateMedia(${idx}, this.value)"
+                    class="flex-1 px-3.5 py-2 rounded-xl border border-gray-300 focus:border-[#742B90] focus:ring-2 focus:ring-purple-100 text-sm bg-white"
+                    placeholder="ระบุชื่อสื่อ ใบงาน หรือแหล่งการเรียนรู้..." />
+                  <button onclick="removeMedia(${idx})" class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- 7. การวัดและประเมินผล -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between border-b-2 border-purple-100 pb-2">
+              <h3 class="text-base sm:text-lg font-bold text-[#742B90] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-[#742B90] flex items-center justify-center text-sm font-bold">7</span>
+                <span>การวัดและประเมินผล</span>
+              </h3>
+              <button onclick="addAssessmentRow()" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-[#742B90] text-xs font-bold transition flex items-center gap-1.5 border border-purple-200">
+                <i class="fa-solid fa-plus"></i>
+                <span>เพิ่มแถวประเมินผล</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-purple-200">
+              <table class="w-full text-sm text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#742B90] text-white">
+                    <th class="p-3 font-bold w-1/4">จุดประสงค์ (K-P-A)</th>
+                    <th class="p-3 font-bold w-1/4">วิธีการวัดผล</th>
+                    <th class="p-3 font-bold w-1/4">เครื่องมือวัดผล</th>
+                    <th class="p-3 font-bold w-1/5">เกณฑ์การผ่าน</th>
+                    <th class="p-3 font-bold w-12 text-center">ลบ</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-purple-100 bg-white">
+                  ${plan.assessment.map((row, idx) => `
+                    <tr class="hover:bg-purple-50/30">
+                      <td class="p-2 align-top">
+                        <textarea rows="2" oninput="autoGrow(this); updateAssessmentRow(${idx}, 'aspect', this.value)"
+                          class="w-full p-2 rounded-lg border border-gray-200 focus:border-[#742B90] text-sm font-semibold text-[#742B90]">${escapeHtml(row.aspect)}</textarea>
+                      </td>
+                      <td class="p-2 align-top">
+                        <textarea rows="2" oninput="autoGrow(this); updateAssessmentRow(${idx}, 'method', this.value)"
+                          class="w-full p-2 rounded-lg border border-gray-200 focus:border-[#742B90] text-sm">${escapeHtml(row.method)}</textarea>
+                      </td>
+                      <td class="p-2 align-top">
+                        <textarea rows="2" oninput="autoGrow(this); updateAssessmentRow(${idx}, 'tool', this.value)"
+                          class="w-full p-2 rounded-lg border border-gray-200 focus:border-[#742B90] text-sm">${escapeHtml(row.tool)}</textarea>
+                      </td>
+                      <td class="p-2 align-top">
+                        <textarea rows="2" oninput="autoGrow(this); updateAssessmentRow(${idx}, 'criteria', this.value)"
+                          class="w-full p-2 rounded-lg border border-gray-200 focus:border-[#742B90] text-sm font-medium text-emerald-700">${escapeHtml(row.criteria)}</textarea>
+                      </td>
+                      <td class="p-2 text-center align-middle">
+                        <button onclick="removeAssessmentRow(${idx})" class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">
+                          <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 8. บันทึกผลหลังการจัดการเรียนรู้ -->
+          <section class="space-y-4 rounded-2xl border-2 border-amber-200 bg-amber-50/30 p-5 sm:p-6">
+            <div class="border-b border-amber-200 pb-2">
+              <h3 class="text-base sm:text-lg font-bold text-[#742B90] flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-400 text-[#561D6C] flex items-center justify-center text-sm font-bold">8</span>
+                <span>บันทึกผลหลังการจัดการเรียนรู้ (Post-Teaching Reflection)</span>
+              </h3>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">1) ผลการจัดการเรียนรู้</label>
+                <textarea rows="2" oninput="autoGrow(this); updateReflectionField('result', this.value)"
+                  class="w-full p-3 rounded-xl border border-gray-300 bg-white focus:border-[#742B90] text-sm">${escapeHtml(plan.reflection.result)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">2) ปัญหา / อุปสรรค</label>
+                <textarea rows="2" oninput="autoGrow(this); updateReflectionField('problems', this.value)"
+                  class="w-full p-3 rounded-xl border border-gray-300 bg-white focus:border-[#742B90] text-sm">${escapeHtml(plan.reflection.problems)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">3) แนวทางแก้ไข / พัฒนา</label>
+                <textarea rows="2" oninput="autoGrow(this); updateReflectionField('solutions', this.value)"
+                  class="w-full p-3 rounded-xl border border-gray-300 bg-white focus:border-[#742B90] text-sm">${escapeHtml(plan.reflection.solutions)}</textarea>
+              </div>
+            </div>
+
+            <!-- Signature Block Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-amber-200/80">
+              <div class="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2">
+                <p class="text-xs font-bold text-[#742B90]">ส่วนลงชื่อผู้สอน</p>
+                <input type="text" value="${escapeHtml(plan.reflection.teacherSignName)}" oninput="updateReflectionField('teacherSignName', this.value)"
+                  class="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-sm text-center" placeholder="(ชื่อ-นามสกุลผู้สอน)" />
+                <input type="text" value="${escapeHtml(plan.reflection.teacherSignPosition)}" oninput="updateReflectionField('teacherSignPosition', this.value)"
+                  class="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs text-center text-gray-600" placeholder="ตำแหน่ง / วิทยฐานะ" />
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-gray-200 space-y-2">
+                <p class="text-xs font-bold text-[#742B90]">ส่วนลงชื่อผู้บริหาร / หัวหน้ากลุ่มสาระฯ</p>
+                <input type="text" value="${escapeHtml(plan.reflection.directorName)}" oninput="updateReflectionField('directorName', this.value)"
+                  class="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-sm text-center" placeholder="(ชื่อ-นามสกุลผู้บริหาร)" />
+                <input type="text" value="${escapeHtml(plan.reflection.directorPosition)}" oninput="updateReflectionField('directorPosition', this.value)"
+                  class="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs text-center text-gray-600" placeholder="ตำแหน่งผู้บริหาร" />
+              </div>
+            </div>
+          </section>
+
+        </div>
+      `;
+    }
+
+    function renderObjectiveBlock(type, title, boxClass, titleClass, items) {
+      return `
+        <div class="p-4 rounded-2xl border ${boxClass} space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm ${titleClass}">${title}</h4>
+            <button onclick="addObjective('${type}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-gray-50 ${titleClass} text-xs font-bold border border-gray-200 shadow-2xs transition">
+              + เพิ่มข้อ
+            </button>
+          </div>
+          <div class="space-y-2">
+            ${items.map((text, idx) => `
+              <div class="flex items-start gap-2">
+                <span class="text-xs font-bold ${titleClass} mt-2.5">${idx + 1}.</span>
+                <textarea rows="1" oninput="autoGrow(this); updateObjective('${type}', ${idx}, this.value)"
+                  class="flex-1 px-3 py-2 rounded-xl border border-gray-300 bg-white text-sm focus:outline-none focus:border-[#742B90]"
+                  placeholder="ระบุจุดประสงค์การเรียนรู้...">${escapeHtml(text)}</textarea>
+                <button onclick="removeObjective('${type}', ${idx})" class="p-2 text-gray-400 hover:text-red-500 transition">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // PREVIEW / OFFICIAL DOCUMENT TEMPLATE (Also used for Print & Google Docs)
+    // -------------------------------------------------------------------------
+    function renderPreviewHTML(plan) {
+      const h = plan.header;
+      const allCompetencies = [...plan.competencies, ...plan.customCompetencies.filter(Boolean)];
+      const allAttributes = [...plan.attributes, ...plan.customAttributes.filter(Boolean)];
+
+      return `
+        <div class="text-gray-900 leading-relaxed space-y-6 text-[15px]">
+
+          <!-- Official Header -->
+          <div class="text-center border-b-2 border-[#742B90] pb-4">
+            <h2 class="text-xl font-bold text-[#742B90]">${escapeHtml(h.planNumber)}</h2>
+            <p class="font-bold text-base mt-1">กลุ่มสาระการเรียนรู้${escapeHtml(h.learningArea)} • ${escapeHtml(h.semester)}</p>
+          </div>
+
+          <!-- Metadata Table -->
+          <table class="w-full border-collapse border border-gray-400 text-sm">
+            <tbody>
+              <tr>
+                <td class="border border-gray-400 p-2.5 bg-purple-50/60 font-bold w-1/4">รายวิชา / รหัสวิชา</td>
+                <td class="border border-gray-400 p-2.5 w-1/4">${escapeHtml(h.subject)}</td>
+                <td class="border border-gray-400 p-2.5 bg-purple-50/60 font-bold w-1/5">ระดับชั้น</td>
+                <td class="border border-gray-400 p-2.5">${escapeHtml(h.grade)}</td>
+              </tr>
+              <tr>
+                <td class="border border-gray-400 p-2.5 bg-purple-50/60 font-bold">หน่วยการเรียนรู้</td>
+                <td class="border border-gray-400 p-2.5" colspan="3">${escapeHtml(h.unit)}</td>
+              </tr>
+              <tr>
+                <td class="border border-gray-400 p-2.5 bg-purple-50/60 font-bold">เรื่อง</td>
+                <td class="border border-gray-400 p-2.5 font-bold text-[#561D6C]" colspan="2">${escapeHtml(h.topic)}</td>
+                <td class="border border-gray-400 p-2.5"><span class="font-bold">เวลา:</span> ${escapeHtml(h.hours)}</td>
+              </tr>
+              <tr>
+                <td class="border border-gray-400 p-2.5 bg-purple-50/60 font-bold">ผู้สอน</td>
+                <td class="border border-gray-400 p-2.5" colspan="3">${escapeHtml(h.teacherName)} (${escapeHtml(h.teacherPosition)})</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 1. มาตรฐานการเรียนรู้ / ตัวชี้วัด -->
+          <div class="page-break-inside-avoid">
+            <h3 class="font-bold text-base text-[#742B90] mb-1.5">1. มาตรฐานการเรียนรู้ / ตัวชี้วัด</h3>
+            <ul class="list-disc pl-6 space-y-1">
+              ${plan.standards.map(s => `
+                <li><strong>${escapeHtml(s.code)}:</strong> ${escapeHtml(s.description)}</li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <!-- 2. สาระสำคัญ / ความคิดรวบยอด -->
+          <div class="page-break-inside-avoid">
+            <h3 class="font-bold text-base text-[#742B90] mb-1.5">2. สาระสำคัญ / ความคิดรวบยอด</h3>
+            <p class="indent-8 text-justify">${escapeHtml(plan.coreConcept)}</p>
+          </div>
+
+          <!-- 3. จุดประสงค์การเรียนรู้ (K-P-A) -->
+          <div class="page-break-inside-avoid">
+            <h3 class="font-bold text-base text-[#742B90] mb-1.5">3. จุดประสงค์การเรียนรู้ (K - P - A)</h3>
+            <div class="space-y-2 pl-2">
+              <div>
+                <p class="font-bold">3.1 ด้านความรู้ (K - Knowledge)</p>
+                <ol class="list-decimal pl-7">
+                  ${plan.objectives.k.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                </ol>
+              </div>
+              <div>
+                <p class="font-bold">3.2 ด้านทักษะ/กระบวนการ (P - Process)</p>
+                <ol class="list-decimal pl-7">
+                  ${plan.objectives.p.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                </ol>
+              </div>
+              <div>
+                <p class="font-bold">3.3 ด้านคุณลักษณะอันพึงประสงค์ (A - Attitude)</p>
+                <ol class="list-decimal pl-7">
+                  ${plan.objectives.a.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. สมรรถนะสำคัญของผู้เรียน และคุณลักษณะอันพึงประสงค์ -->
+          <div class="page-break-inside-avoid">
+            <h3 class="font-bold text-base text-[#742B90] mb-1.5">4. สมรรถนะสำคัญของผู้เรียน และคุณลักษณะอันพึงประสงค์</h3>
+            <ul class="list-disc pl-6 space-y-1">
+              <li><strong>สมรรถนะสำคัญของผู้เรียน:</strong> ${allCompetencies.length ? escapeHtml(allCompetencies.join(', ')) : '-'}</li>
+              <li><strong>คุณลักษณะอันพึงประสงค์:</strong> ${allAttributes.length ? escapeHtml(allAttributes.join(', ')) : '-'}</li>
+            </ul>
+          </div>
+
+          <!-- 5. กิจกรรมการเรียนรู้ -->
+          <div>
+            <h3 class="font-bold text-base text-[#742B90] mb-2">5. กิจกรรมการเรียนรู้ (รูปแบบ Active Learning)</h3>
+            <div class="space-y-3 pl-2">
+              ${plan.activities.map(step => `
+                <div class="page-break-inside-avoid">
+                  <p class="font-bold text-gray-900">${escapeHtml(step.stepName)} <span class="text-[#742B90]">(${escapeHtml(step.duration)})</span></p>
+                  <ul class="list-disc pl-6 space-y-1 mt-1">
+                    ${step.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
+                  </ul>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 6. สื่อและแหล่งการเรียนรู้ -->
+          <div class="page-break-inside-avoid">
+            <h3 class="font-bold text-base text-[#742B90] mb-1.5">6. สื่อและแหล่งการเรียนรู้</h3>
+            <ol class="list-decimal pl-6 space-y-1">
+              ${plan.media.map(m => `<li>${escapeHtml(m)}</li>`).join('')}
+            </ol>
+          </div>
+
+          <!-- 7. การวัดและประเมินผล -->
+          <div class="page-break-inside-avoid">
+            <h3 class="font-bold text-base text-[#742B90] mb-2">7. การวัดและประเมินผล</h3>
+            <table class="w-full border-collapse border border-gray-400 text-sm">
+              <thead>
+                <tr class="bg-purple-100 text-gray-900">
+                  <th class="border border-gray-400 p-2 text-left font-bold">จุดประสงค์ (K-P-A)</th>
+                  <th class="border border-gray-400 p-2 text-left font-bold">วิธีการวัดผล</th>
+                  <th class="border border-gray-400 p-2 text-left font-bold">เครื่องมือวัดผล</th>
+                  <th class="border border-gray-400 p-2 text-left font-bold">เกณฑ์การผ่าน</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${plan.assessment.map(row => `
+                  <tr>
+                    <td class="border border-gray-400 p-2 font-bold">${escapeHtml(row.aspect)}</td>
+                    <td class="border border-gray-400 p-2">${escapeHtml(row.method)}</td>
+                    <td class="border border-gray-400 p-2">${escapeHtml(row.tool)}</td>
+                    <td class="border border-gray-400 p-2">${escapeHtml(row.criteria)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 8. บันทึกผลหลังการจัดการเรียนรู้ -->
+          <div class="page-break-inside-avoid pt-2">
+            <h3 class="font-bold text-base text-[#742B90] mb-2">8. บันทึกผลหลังการจัดการเรียนรู้</h3>
+            <div class="border border-gray-400 p-4 space-y-2.5 text-sm">
+              <p><strong>ผลการจัดการเรียนรู้:</strong> ${escapeHtml(plan.reflection.result)}</p>
+              <p><strong>ปัญหา / อุปสรรค:</strong> ${escapeHtml(plan.reflection.problems)}</p>
+              <p><strong>แนวทางแก้ไข / พัฒนา:</strong> ${escapeHtml(plan.reflection.solutions)}</p>
+
+              <div class="grid grid-cols-2 gap-6 pt-8 text-center">
+                <div>
+                  <p>ลงชื่อ..........................................................ผู้สอน</p>
+                  <p class="mt-1">${escapeHtml(plan.reflection.teacherSignName)}</p>
+                  <p class="text-xs text-gray-700">${escapeHtml(plan.reflection.teacherSignPosition)}</p>
+                </div>
+                <div>
+                  <p>ลงชื่อ..........................................................ผู้บริหาร</p>
+                  <p class="mt-1">${escapeHtml(plan.reflection.directorName)}</p>
+                  <p class="text-xs text-gray-700">${escapeHtml(plan.reflection.directorPosition)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. EXPORT TO GOOGLE DOCS, WORD (.DOC) & PRINT
+    // =========================================================================
+    function generateOfficialExportHTML(plan) {
+      const h = plan.header;
+      const allCompetencies = [...plan.competencies, ...plan.customCompetencies.filter(Boolean)];
+      const allAttributes = [...plan.attributes, ...plan.customAttributes.filter(Boolean)];
+
+      return `
+        <div style="font-family: 'Sarabun', 'TH Sarabun New', sans-serif; font-size: 16pt; line-height: 1.45; color: #000000;">
+          <h2 style="text-align: center; color: #742B90; font-size: 18pt; margin-bottom: 4px;">${escapeHtml(h.planNumber)}</h2>
+          <p style="text-align: center; font-weight: bold; margin-top: 0; margin-bottom: 12px;">
+            กลุ่มสาระการเรียนรู้${escapeHtml(h.learningArea)} • ${escapeHtml(h.semester)}
+          </p>
+
+          <table border="1" cellpadding="6" cellspacing="0" style="width: 100%; border-collapse: collapse; border: 1px solid #333333; margin-bottom: 14px; font-size: 15pt;">
+            <tr>
+              <td style="background-color: #F6EEFA; font-weight: bold; width: 22%;">รายวิชา / รหัสวิชา</td>
+              <td style="width: 28%;">${escapeHtml(h.subject)}</td>
+              <td style="background-color: #F6EEFA; font-weight: bold; width: 18%;">ระดับชั้น</td>
+              <td style="width: 32%;">${escapeHtml(h.grade)}</td>
+            </tr>
+            <tr>
+              <td style="background-color: #F6EEFA; font-weight: bold;">หน่วยการเรียนรู้</td>
+              <td colspan="3">${escapeHtml(h.unit)}</td>
+            </tr>
+            <tr>
+              <td style="background-color: #F6EEFA; font-weight: bold;">เรื่อง</td>
+              <td colspan="2" style="font-weight: bold;">${escapeHtml(h.topic)}</td>
+              <td><strong>เวลา:</strong> ${escapeHtml(h.hours)}</td>
+            </tr>
+            <tr>
+              <td style="background-color: #F6EEFA; font-weight: bold;">ผู้สอน</td>
+              <td colspan="3">${escapeHtml(h.teacherName)} (${escapeHtml(h.teacherPosition)})</td>
+            </tr>
+          </table>
+
+          <h3 style="color: #742B90; font-size: 16pt; margin-bottom: 4px;">1. มาตรฐานการเรียนรู้ / ตัวชี้วัด</h3>
+          <ul style="margin-top: 0; margin-bottom: 12px;">
+            ${plan.standards.map(s => `<li><strong>${escapeHtml(s.code)}:</strong> ${escapeHtml(s.description)}</li>`).join('')}
+          </ul>
+
+          <h3 style="color: #742B90; font-size: 16pt; margin-bottom: 4px;">2. สาระสำคัญ / ความคิดรวบยอด</h3>
+          <p style="margin-top: 0; margin-bottom: 12px; text-indent: 36px;">${escapeHtml(plan.coreConcept)}</p>
+
+          <h3 style="color: #742B90; font-size: 16pt; margin-bottom: 4px;">3. จุดประสงค์การเรียนรู้ (K - P - A)</h3>
+          <p style="font-weight: bold; margin: 4px 0;">3.1 ด้านความรู้ (K - Knowledge)</p>
+          <ol style="margin-top: 0; margin-bottom: 6px;">
+            ${plan.objectives.k.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ol>
+          <p style="font-weight: bold; margin: 4px 0;">3.2 ด้านทักษะ/กระบวนการ (P - Process)</p>
+          <ol style="margin-top: 0; margin-bottom: 6px;">
+            ${plan.objectives.p.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ol>
+          <p style="font-weight: bold; margin: 4px 0;">3.3 ด้านคุณลักษณะอันพึงประสงค์ (A - Attitude)</p>
+          <ol style="margin-top: 0; margin-bottom: 12px;">
+            ${plan.objectives.a.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ol>
+
+          <h3 style="color: #742B90; font-size: 16pt; margin-bottom: 4px;">4. สมรรถนะสำคัญของผู้เรียน และคุณลักษณะอันพึงประสงค์</h3>
+          <ul style="margin-top: 0; margin-bottom: 12px;">
+            <li><strong>สมรรถนะสำคัญของผู้เรียน:</strong> ${allCompetencies.length ? escapeHtml(allCompetencies.join(', ')) : '-'}</li>
+            <li><strong>คุณลักษณะอันพึงประสงค์:</strong> ${allAttributes.length ? escapeHtml(allAttributes.join(', ')) : '-'}</li>
+          </ul>
+
+          <h3 style="color: #742B90; font-size: 16pt; margin-bottom: 4px;">5. กิจกรรมการเรียนรู้ (รูปแบบ Active Learning)</h3>
+          ${plan.activities.map(step => `
+            <p style="font-weight: bold; margin: 6px 0 2px 0;">${escapeHtml(step.stepName)} (${escapeHtml(step.duration)})</p>
+            <ul style="margin-top: 0; margin-bottom: 8px;">
+              ${step.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}
+            </ul>
+          `).join('')}
+
+          <h3 style="color: #742B90; font-size: 16pt; margin-bottom: 4px;">6. สื่อและแหล่งการเรียนรู้</h3>
+          <ol style="margin-top: 0; margin-bottom: 12px;">
+            ${plan.media.map(m => `<li>${escapeHtml(m)}</li>`).join('')}
+          </ol>
+
+          <h3 style="color: #742B90; font-size: 16pt; margin-bottom: 6px;">7. การวัดและประเมินผล</h3>
+          <table border="1" cellpadding="6" cellspacing="0" style="width: 100%; border-collapse: collapse; border: 1px solid #333333; margin-bottom: 14px; font-size: 15pt;">
+            <thead>
+              <tr style="background-color: #F6EEFA;">
+                <th style="text-align: left; font-weight: bold;">จุดประสงค์ (K-P-A)</th>
+                <th style="text-align: left; font-weight: bold;">วิธีการวัดผล</th>
+                <th style="text-align: left; font-weight: bold;">เครื่องมือวัดผล</th>
+                <th style="text-align: left; font-weight: bold;">เกณฑ์การผ่าน</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${plan.assessment.map(row => `
+                <tr>
+                  <td style="font-weight: bold;">${escapeHtml(row.aspect)}</td>
+                  <td>${escapeHtml(row.method)}</td>
+                  <td>${escapeHtml(row.tool)}</td>
+                  <td>${escapeHtml(row.criteria)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <h3 style="color: #742B90; font-size: 16pt; margin-bottom: 6px;">8. บันทึกผลหลังการจัดการเรียนรู้</h3>
+          <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse; border: 1px solid #333333; font-size: 15pt;">
+            <tr>
+              <td colspan="2">
+                <p style="margin: 0 0 6px 0;"><strong>ผลการจัดการเรียนรู้:</strong> ${escapeHtml(plan.reflection.result)}</p>
+                <p style="margin: 0 0 6px 0;"><strong>ปัญหา / อุปสรรค:</strong> ${escapeHtml(plan.reflection.problems)}</p>
+                <p style="margin: 0;"><strong>แนวทางแก้ไข / พัฒนา:</strong> ${escapeHtml(plan.reflection.solutions)}</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="width: 50%; text-align: center; padding-top: 24px;">
+                ลงชื่อ..........................................................ผู้สอน<br/>
+                ${escapeHtml(plan.reflection.teacherSignName)}<br/>
+                <span style="font-size: 13pt;">${escapeHtml(plan.reflection.teacherSignPosition)}</span>
+              </td>
+              <td style="width: 50%; text-align: center; padding-top: 24px;">
+                ลงชื่อ..........................................................ผู้บริหาร<br/>
+                ${escapeHtml(plan.reflection.directorName)}<br/>
+                <span style="font-size: 13pt;">${escapeHtml(plan.reflection.directorPosition)}</span>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+    }
+
+    function copyRichLessonPlanToClipboard(silent = false) {
+      const plan = getCurrentPlan();
+      if (!plan) return;
+
+      const htmlContent = generateOfficialExportHTML(plan);
+      const buffer = document.getElementById('hidden-export-buffer');
+      buffer.innerHTML = htmlContent;
+
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(buffer);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        const success = document.execCommand('copy');
+        selection.removeAllRanges();
+        buffer.innerHTML = '';
+
+        if (success && !silent) {
+          showToast('คัดลอกรูปแบบเอกสารลงคลิปบอร์ดเรียบร้อย! พร้อมวางใน Google Docs', 'success');
+        }
+      } catch (err) {
+        console.error('Copy failed:', err);
+        if (!silent) {
+          showToast('กรุณากดดาวน์โหลดไฟล์ .doc หากเบราว์เซอร์บล็อกการคัดลอก', 'warning');
+        }
+      }
+    }
+
+    function openGoogleDocsModal() {
+      copyRichLessonPlanToClipboard(true);
+      const modal = document.getElementById('gdocs-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGoogleDocsModal() {
+      const modal = document.getElementById('gdocs-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function downloadWordDoc() {
+      const plan = getCurrentPlan();
+      if (!plan) return;
+
+      const htmlBody = generateOfficialExportHTML(plan);
+      const fullDoc = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office'
+              xmlns:w='urn:schemas-microsoft-com:office:word'
+              xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+          <meta charset='utf-8'>
+          <title>${escapeHtml(plan.header.planNumber)}</title>
+          <style>
+            @page { size: A4 portrait; margin: 2cm; }
+            body { font-family: 'Sarabun', 'TH Sarabun New', sans-serif; }
+          </style>
+        </head>
+        <body>${htmlBody}</body>
+        </html>
+      `;
+
+      const blob = new Blob(['\ufeff', fullDoc], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const safeFileName = `${plan.header.planNumber}_${plan.header.topic}`
+        .replace(/[^\u0E00-\u0E7Fa-zA-Z0-9_-]/g, '_')
+        .slice(0, 60);
+
+      link.href = url;
+      link.download = `${safeFileName}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('ดาวน์โหลดไฟล์ .doc เรียบร้อย สามารถอัปโหลดเข้า Google Drive ได้ทันที', 'success');
+    }
+
+    function printDocument() {
+      const prevMode = state.viewMode;
+      if (prevMode !== 'preview') {
+        setViewMode('preview');
+      }
+      setTimeout(() => {
+        window.print();
+      }, 150);
+    }
+
+    // =========================================================================
+    // 7. MODALS & TOAST NOTIFICATIONS
+    // =========================================================================
+    let confirmCallback = null;
+
+    function openConfirmModal(title, message, okText, okBtnClass, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okText;
+      okBtn.className = `px-4 py-2 rounded-xl text-white font-semibold text-sm shadow-sm transition ${okBtnClass}`;
+      confirmCallback = onConfirm;
+
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-[#561D6C] text-white border-amber-400',
+        warning: 'bg-amber-600 text-white border-amber-200',
+        error: 'bg-red-600 text-white border-red-200'
+      };
+      const icons = {
+        success: 'fa-circle-check text-amber-300',
+        warning: 'fa-triangle-exclamation text-white',
+        error: 'fa-circle-xmark text-white'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border-l-4 text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type] || styles.success}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.success} text-base"></i>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 8. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderSidebar();
+      renderMainDocument();
+    });
+  </script>
+</body>
+</html>
